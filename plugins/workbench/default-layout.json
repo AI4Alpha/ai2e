@@ -1,0 +1,133 @@
+{
+  "format": "workbench-organizer-layout@1",
+  "note": "dsh-sidebar-organizer 0.11.2 的默认布局（宿主文档 layout 部分）。左侧栏由 Workbench 侧栏接管，不在此预置。",
+  "layout": {
+    "version": 4,
+    "scopes": {
+      "footer": {
+        "order": [
+          "cordis-panel"
+        ],
+        "hidden": []
+      },
+      "tabs": {
+        "order": [
+          "chat",
+          "taskboard",
+          "fleet",
+          "ide-git",
+          "architecture-map",
+          "trajectory",
+          "@dsh-local/experiment-board:workspace",
+          "context",
+          "host:ssh"
+        ],
+        "hidden": []
+      },
+      "composer": {
+        "order": [
+          "activity",
+          "usage",
+          "ai2e-balance"
+        ],
+        "hidden": []
+      },
+      "header": {
+        "order": [
+          "host:本会话的变更请求",
+          "host:提醒",
+          "host:任务进度-n-个运行中",
+          "host:更多操作"
+        ],
+        "hidden": []
+      },
+      "settings": {
+        "order": [
+          "general",
+          "models",
+          "plugins",
+          "grafana",
+          "agent-presets",
+          "agency-agents",
+          "zotero",
+          "ssh-ops-resources",
+          "layout-organizer",
+          "market",
+          "dsh-redline",
+          "@dsh-local/workbench",
+          "@dsh-local/linear-agent",
+          "@dsh-local/review",
+          "@dsh-local/config-board",
+          "@dsh-local/experiment-board",
+          "@dsh-local/architecture-map",
+          "@dsh-local/workflow",
+          "@dsh-local/account",
+          "@dsh-local/image-limits",
+          "@dsh-local/workbench-patches"
+        ],
+        "hidden": []
+      },
+      "right": {
+        "order": [
+          "workbench-architecture-map",
+          "workbench-experiment-board"
+        ],
+        "hidden": []
+      }
+    },
+    "aliases": {
+      "footer": {
+        "打开工具箱面板": "cordis-panel"
+      },
+      "tabs": {
+        "对话": "chat",
+        "任务看板": "taskboard",
+        "编队": "fleet",
+        "git": "ide-git",
+        "架构图": "architecture-map",
+        "轨迹": "trajectory",
+        "实验面板": "@dsh-local/experiment-board:workspace",
+        "上下文": "context",
+        "ssh": "host:ssh"
+      },
+      "composer": {
+        "n-轮-n-步-n-tok-s": "activity",
+        "n-nm-tok-缓存命中-n": "usage",
+        "今日-n-n-n": "ai2e-balance",
+        "余额加载中": "ai2e-balance",
+        "nk-tok-缓存命中-n": "usage",
+        "nm-tok-缓存命中-n": "usage",
+        "余额获取失败": "ai2e-balance"
+      },
+      "header": {
+        "本会话的变更请求": "host:本会话的变更请求",
+        "提醒": "host:提醒",
+        "任务进度-n-个运行中": "host:任务进度-n-个运行中",
+        "更多操作": "host:更多操作",
+        "任务进度": "host:任务进度"
+      },
+      "settings": {
+        "通用设置": "general",
+        "模型": "models",
+        "内置插件": "plugins",
+        "grafana": "grafana",
+        "agent-预设": "agent-presets",
+        "专家": "agency-agents",
+        "zotero文献库": "zotero",
+        "ssh-资源": "ssh-ops-resources",
+        "布局整理": "layout-organizer",
+        "插件市场": "market",
+        "redline": "dsh-redline"
+      }
+    },
+    "drag": {
+      "sidebar": true,
+      "footer": true,
+      "tabs": true,
+      "composer": true,
+      "header": true,
+      "right": true,
+      "settings": true
+    }
+  }
+}

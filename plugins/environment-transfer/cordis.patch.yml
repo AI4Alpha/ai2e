@@ -1,0 +1,4 @@
+# 环境迁移：组件行，在 DSH「插件 → Workbench → 包含的组件」里可开关；界面在全局设置「环境迁移」。
+- insert:
+    - id: environment-transfer
+      name: '@dsh-local/environment-transfer'

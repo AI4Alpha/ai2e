@@ -1,0 +1,10 @@
+{
+  "name": "@dsh-local/review-client-dev",
+  "private": true,
+  "description": "Development-only sources of the review panel Client. Not shipped; the build writes ../client.js.",
+  "type": "commonjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check"
+  }
+}

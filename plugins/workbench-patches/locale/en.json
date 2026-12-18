@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Workbench patches",
+    "description": "DSH and third-party adaptations; read-only state and explicit local maintenance. Disabling does not revert installed patches."
+  }
+}

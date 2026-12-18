@@ -1,0 +1,42 @@
+{
+  "name": "@dsh-local/workbench-patches",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Workbench补丁：DSH与第三方插件适配、只读状态及显式本地维护脚本。",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./maintenance": "./maintenance/apply.mjs",
+    "./approval-bootstrap": "./maintenance/dual-channel-bootstrap.mjs"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "maintenance/",
+    "README.md",
+    "NOTICE",
+    "licenses/"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node scripts/check.mjs",
+    "check:release": "node scripts/check-release.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "dsh": {
+    "component": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    }
+  }
+}

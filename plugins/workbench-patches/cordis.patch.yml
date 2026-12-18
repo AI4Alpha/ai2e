@@ -1,0 +1,3 @@
+- insert:
+    - id: '@dsh-local/hide-contact-feedback:main'
+      name: '@dsh-local/workbench-patches'

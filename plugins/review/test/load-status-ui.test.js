@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url), React = require('react'), { JSDOM } = require('jsdom');
+const ui = require('../client/src/ui.js');
+let load;
+ui.useLoad = () => load;
+const { ListView } = require('../client/src/page-list.js');
+const { DetailView } = require('../client/src/page-detail.js');
+const { zh } = require('../client/src/i18n.js');
+const t = (k,p) => String(zh[k] || k).replace(/{(w+)}/g, (_,n) => p?.[n] ?? '');
+test('review list and detail retain DOM during stale refresh failure and retry reads only', async ctx => {
+ const dom = new JSDOM('<div id="root"></div>', { url: 'http://fixture.invalid' });
+ const saved = new Map(['window','document','IS_REACT_ACT_ENVIRONMENT'].map(k => [k,Object.getOwnPropertyDescriptor(globalThis,k)]));
+ for(const [k,v] of Object.entries({window:dom.window,document:dom.window.document,IS_REACT_ACT_ENVIRONMENT:true})) Object.defineProperty(globalThis,k,{value:v,configurable:true});
+ const root = require('react-dom/client').createRoot(document.getElementById('root'));
+ ctx.after(async()=>{await React.act(async()=>root.unmount());dom.window.close();for(const[k,v]of saved){if(v)Object.defineProperty(globalThis,k,v);else delete globalThis[k];}});
+ let retries=0;
+ const workspace={id:'w',title:'fixture'}, review={id:'r',title:'Retained review',type:'commit',status:'executed',round:1,workspace,source:{kind:'ai'},rounds:[{n:1,submittedAt:'2026-12-01T00:00:00Z',summary:'Body retained',content:'Body retained',risk:{level:'low',tags:[]},decisions:[],executions:[]}]};
+ for(const View of [ListView,DetailView]) {
+  const value={reviews:[review],workspaces:[workspace],review,workspace,sessions:{}};
+  load={status:'ready',value,error:null,updatedAt:1796000000000,refreshing:false,stale:false,reload:()=>{retries++;}};
+  const props={api:{},t,nav:{list(){},open(){}},scoped:true,view:{status:'all'},setView(){},workspaceId:'w',reviewId:'r'};
+  const readyLoad=load;
+  load={...load,value:null,status:'error',updatedAt:null,error:{code:'TIMEOUT'}};
+  await React.act(async()=>root.render(React.createElement(View,props)));
+  const coldSlot=document.querySelector('.wb-load-status'),alert=document.querySelector('[role=alert]');
+  assert.ok(alert);assert.match(alert.textContent,/超时/);assert.ok(alert.querySelector('button'));assert.doesNotMatch(coldSlot.textContent,/刷新失败/);
+  await React.act(async()=>alert.querySelector('button').click());
+  load=readyLoad;
+  await React.act(async()=>root.render(React.createElement(View,props)));
+  assert.equal(document.querySelector('.wb-load-status'),coldSlot);assert.equal(document.querySelector('[role=alert]'),null);
+  const slot=document.querySelector('.wb-load-status'), content=document.querySelector(View===ListView?'.rvw-item':'[data-rvw-detail]');
+  assert.ok(content);assert.ok(slot.querySelector('time'));assert.equal(slot.style.height,'28px');
+  load={...load,error:{code:'INTERNAL',message:'secret-token'},stale:true};
+  await React.act(async()=>root.render(React.createElement(View,props)));
+  assert.equal(document.querySelector('.wb-load-status'),slot);assert.equal(document.querySelector(View===ListView?'.rvw-item':'[data-rvw-detail]'),content);
+  assert.match(slot.textContent,/刷新失败.*数据已过期/);assert.doesNotMatch(document.body.textContent,/secret-token/);assert.equal(slot.querySelector('[role=alert]'),null);
+  await React.act(async()=>slot.querySelector('button').click());
+ }
+ assert.equal(retries,4);
+});

@@ -1,0 +1,54 @@
+{
+  "name": "@dsh-local/workbench",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Workbench 项目组合包：在 DSH 插件详情管理全部组件与技能；保留各业务面板入口。",
+  "type": "module",
+  "engines": {
+    "dsh": ">=0.2.0-rc.1 <0.4.0-0",
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/*.js",
+    "catalog.json",
+    "ads.json",
+    "third-party-baseline.json",
+    "default-layout.json",
+    "bootstrap.mjs",
+    "cordis.patch.yml",
+    "components.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    },
+    "bundle": {
+      "patch": [
+        "./cordis.patch.yml",
+        "./components.patch.yml"
+      ]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Image size limit",
+    "description": "Stores new conversation images with their long edge at most the set size (default 2000 px), and larger images already in old conversations are scaled to it when a request is sent, so image-heavy sessions do not fail with a per-side limit; change the limit in the component settings."
+  }
+}

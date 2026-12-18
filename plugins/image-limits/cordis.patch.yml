@@ -1,0 +1,5 @@
+# 图片尺寸上限：组件行，在 DSH「插件 → Workbench → 包含的组件」里可开关、可设置上限。
+# 运行时把内置附件存储（attachment-local）的规范化长边上限改为设置值（默认 2000），停用时恢复原值。
+- insert:
+    - id: image-limits
+      name: '@dsh-local/image-limits'

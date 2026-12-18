@@ -1,0 +1,5 @@
+- insert:
+    - id: '@dsh-local/architecture-map:main'
+      name: '@dsh-local/architecture-map'
+      config:
+        root: '~/.dsh/architecture-map'

@@ -1,0 +1,42 @@
+{
+  "name": "@dsh-local/environment-transfer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "环境迁移：把 DSH 插件机状态、插件数据、工作区与对话导出为 tar.gz 迁移包，并在另一台机器导入（先写回滚包，导入后重启生效）（见 Linear A4A-2226）。",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "dsh": ">=0.2.0-rc.1 <0.4.0-0",
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/*.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "component": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    }
+  }
+}

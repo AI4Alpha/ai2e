@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "pkg": "@deepseek-ai/dsh-user-approval",
+  "version": "0.2.2-rc.3",
+  "license": "MIT",
+  "sourceMetadata": "dsh-user-approval-source.json",
+  "patchSha256": "ef59caa206e2906e23b7cba93fa56447cf3ec0b41a8d09fad75fe46272f40ca7",
+  "status": "isolated-request-integration-only",
+  "hostPorts": "configureHostPorts({bindApprovalPresentation,timeoutMs}); registerExternalAnswerer({matches,open,verify})",
+  "limitations": [
+    "Not installed; no ASAR/CLI change",
+    "No real gateway or Linear E2E",
+    "Source/declaration mappings manually maintained; compiler and source maps not regenerated"
+  ],
+  "hashes": {
+    "lib/index.js": {
+      "sha256": "45b7c170b6897f15a338037b1951997a1b99018c30b5fc95f7e08ad798075be2",
+      "patchedSha256": "5d4700a3c6a54ef4793ecdec1e5a75367441a1f06568ead3657e8e209aa1d2ec"
+    },
+    "lib/types/index.d.ts": {
+      "sha256": "03c031620e9047c9bfe3c38b1c6602a772cfa542921ce38fc846b0b7272d7bdd",
+      "patchedSha256": "ff4f6c2731f809be6d7d2545d9d791a194e47a9a15dba6097f414205dc74f8e4"
+    },
+    "src/index.ts": {
+      "sha256": "afa2f16553b8dcf5ea74f4bf09555cc8aa633d8203146d3e369210a5ef043cff",
+      "patchedSha256": "837f7d67328abb633f29c6a13c51d68bfc38c47e0263f70fbd889abac6e0f24f"
+    },
+    "lib/approval-channel.mjs": {
+      "sha256": null,
+      "patchedSha256": "938d773ba8469c0d6dab509314a8bd753e1cc443d95dde8744fa585dac775965"
+    }
+  },
+  "sessionAppendEvidence": {
+    "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-session/-/dsh-session-0.2.2-rc.3.tgz",
+    "sha256": "92c8ee914d464566af061f25e877fd24acd9163ac07494816394f3b0155f4dbe",
+    "source": "src/index.ts:853-870",
+    "contract": "append(type,data) commits synchronously and returns SessionEvent with type and data"
+  }
+}

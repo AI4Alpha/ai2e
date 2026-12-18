@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "title": "Workbench",
+    "description": "Workbench 项目组合包：在 DSH 插件详情管理全部组件与技能，保留各业务面板入口。"
+  },
+  "settings": {
+    "language": "zh",
+    "settingsSummary": "组件设置",
+    "componentSettings": "指定组件设置",
+    "componentSettingsTitle": "{name}设置",
+    "backToComponents": "返回组件列表",
+    "closeSettings": "关闭",
+    "componentUnavailable": "组件设置暂不可用，请先在下方组件列表启用组件，或重新加载后重试。",
+    "globalTitle": "Workbench",
+    "githubTitle": "GitHub 同步仓库",
+    "modelTitle": "全局默认调用模型",
+    "modelProvider": "提供商",
+    "modelName": "模型",
+    "modelLevel": "思考等级",
+    "modelLevelDefault": "模型默认",
+    "modelLevelNone": "不支持思考等级",
+    "modelGone": "（不可用）",
+    "modelSave": "保存",
+    "modelClear": "清除",
+    "modelUndo": "撤销",
+    "modelRetry": "重试",
+    "modelLoadFailed": "无法读取默认模型设置。",
+    "modelSaved": "已保存",
+    "modelSaveFailed": "保存失败，请检查模型是否可用后重试。",
+    "modelUnavailable": "默认模型或思考等级已不可用，请重新选择。",
+    "modelNoCatalog": "没有可用的模型目录，请先配置模型提供商。",
+    "adLabel": "广告"
+  }
+}

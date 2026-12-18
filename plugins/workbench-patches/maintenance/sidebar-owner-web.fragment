@@ -1,0 +1,31 @@
+
+// Workbench panel order for the 0.2.2-rc.3 sidebar (stable panel ids). The review panel is the first row of the list, above the group; the group opens like the native More menu.
+const WB_PANEL_FIRST=['@dsh-local/review:board'];
+const WB_PANEL_GROUP=['@dsh-local/experiment-board:board','@dsh-local/config-board:board','@dsh-local/monitor-panel:page','@dsh-local/connector:page','@dsh-local/ledger:page'];
+const WB_PANEL_ORDER=['@dsh-local/workflow:page','mnemon','schedules','@dsh-local/linear-agent:page'];
+// Panels this build never shows (stable ids): Agent Teams console, plugin market, context insights (dsh-context) and team memory are not part of the Workbench sidebar.
+const WB_PANEL_HIDDEN=['agent-teams-console','dsh-market','dsh-context','@dsh-local/team-memory:memory'];
+function workbenchPanelList({panels,wide,usePanelInfo,selectPanel,trackEntryClick,renderFactorySlot}){
+ const jsx=react_jsx_runtime.jsx,byId=new Map(panels.map(p=>[p.id,p]));
+ const pick=ids=>ids.flatMap(id=>byId.has(id)?[byId.get(id)]:[]);
+ const first=pick(WB_PANEL_FIRST),group=pick(WB_PANEL_GROUP),ordered=pick(WB_PANEL_ORDER),placed=new Set([...WB_PANEL_FIRST,...WB_PANEL_GROUP,...WB_PANEL_ORDER]);
+ // Every other panel keeps its native order and stays visible; nothing is left behind a More launcher.
+ const rest=panels.filter(({id})=>!placed.has(id)&&!WB_PANEL_HIDDEN.includes(id));
+ const row=({id,label})=>jsx(PanelRow,{id,label,wide,unpinLabel:'',unpinTooltip:'',canUnpin:false,setPinned:()=>{},usePanelInfo,selectPanel,trackEntryClick,renderFactorySlot},id);
+ return [...first.map(row),...(group.length?[jsx(WorkbenchPanelsMenu,{wide,entries:group,usePanelInfo,selectPanel,renderFactorySlot},'workbench-panels')]:[]),...ordered.map(row),...rest.map(row)];
+}
+function WorkbenchPanelsMenu({wide,entries,usePanelInfo,selectPanel,renderFactorySlot}){
+ const React=react,jsx=react_jsx_runtime.jsx,jsxs=react_jsx_runtime.jsxs,P=_deepseek_ai_dsh_client_ui_primitives,css=SidebarRoot_module_css_default;
+ const [open,setOpen]=React.useState(false);
+ const activeId=usePanelInfo(info=>info.activePanelId);
+ const label=/^zh/i.test(document.documentElement.lang||'')?'面板':'Panels';
+ // Dashboard tiles: the sidebar ships no panel/dashboard glyph.
+ const Glyph=({size})=>jsxs('svg',{width:size,height:size,viewBox:'0 0 16 16',fill:'none',stroke:'currentColor',strokeWidth:1.3,strokeLinejoin:'round','aria-hidden':'true',children:[jsx('rect',{x:2.25,y:2.25,width:5,height:6.5,rx:1.2}),jsx('rect',{x:8.75,y:2.25,width:5,height:3.75,rx:1.2}),jsx('rect',{x:8.75,y:7.5,width:5,height:6.25,rx:1.2}),jsx('rect',{x:2.25,y:10.25,width:5,height:3.5,rx:1.2})]});
+ const groupActive=entries.some(e=>e.id===activeId);
+ // Native menu rows (icon, label, selected state), so spacing and hover come from the host's own menu.
+ const items=entries.map(e=>({id:e.id,label:e.label,icon:renderFactorySlot('sidebar.panel.icon',{id:e.id,size:16,active:e.id===activeId})}));
+ return jsx(P.Menu,{open,onClose:()=>setOpen(false),portal:true,autoFocus:true,className:css.moreAnchor,listClassName:css.moreMenu,items,selectedId:groupActive?activeId:undefined,onSelect:id=>{setOpen(false);selectPanel(id);},
+  // Same wrapper as a native panel row, so the selected state (shown while one of the group's panels is open) looks the same.
+  anchor:jsx('div',{className:clsx(css.panelEntry,wide&&css.panelEntryWide,groupActive&&css.panelEntryActive),children:jsx(P.Tooltip,{label,delayMs:500,disabled:wide,children:jsxs('button',{type:'button',className:css.panelRow,'aria-label':label,'aria-current':groupActive?'page':undefined,'aria-haspopup':'menu','aria-expanded':open,onClick:()=>setOpen(v=>!v),
+   children:[jsx('span',{className:css.panelGlyph,'aria-hidden':'true',children:jsx(Glyph,{size:wide?16:18})}),wide&&jsx('span',{className:clsx(css.panelTitle,css.wide),children:label})]})})})});
+}

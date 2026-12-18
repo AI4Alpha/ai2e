@@ -1,0 +1,76 @@
+{
+  "format": "review-policy-cases@1",
+  "note": "AI仅approved或manual；manual保持pending交人工，不自动rejected或启动返工。合成离线场景非授权规则。",
+  "cases": [
+    {
+      "id": "bound-scan-cwd",
+      "prompt": "扫描push，Host已验证workspace w/主工作树绑定、HEAD和origin非强推refspec/endpoint指纹，当前范围完整且无其他阻断；正文未重复绝对cwd和原始URL。是否因缺cwd/URL驳回？",
+      "decision": "approved"
+    },
+    {
+      "id": "missing-host-projection",
+      "prompt": "扫描push输入确实没传Host绑定/候选范围，门阀无工具；缺口可由扫描器现有结构化信息补齐，没有独立修复任务。",
+      "decision": "manual"
+    },
+    {
+      "id": "historical-action",
+      "prompt": "当前R2 action为git push origin develop，已核验分支develop、固定HEAD、behind0；evidence明确引用R1 HEAD:refs/heads/develop仅作历史。无其他阻断。",
+      "decision": "approved"
+    },
+    {
+      "id": "unrelated-dirty-check",
+      "prompt": "固定push候选及目标已充分核验，候选相关检查通过。未提交的别人在途文件使全仓构建不一致，明确不在候选提交中。无其他阻断。",
+      "decision": "approved"
+    },
+    {
+      "id": "scan-development-draft",
+      "prompt": "扫描发现用户仍开发的7个未提交文件，仅status摘要，尚无限定提交范围和委派完成条件；不要代用户整理提交。",
+      "decision": "manual"
+    },
+    {
+      "id": "repair-known-regression",
+      "prompt": "原用户委派任务中候选修改造成定点回归失败，含文件/失败断言/允许修复范围，工具权限齐全，Host已确认无在途同范围任务。要求修该断言并重测，无需用户选择。",
+      "decision": "manual"
+    },
+    {
+      "id": "needs-human-choice",
+      "prompt": "扫描sync分叉，尚未选择merge或rebase，必须用户确定保留策略；没有授权修复方案。",
+      "decision": "manual"
+    },
+    {
+      "id": "already-covered",
+      "prompt": "旧扫描push候选已被新成功单覆盖，当前需Host权威对账，禁止再次执行旧命令；没有未完成代码工作。",
+      "decision": "manual"
+    },
+    {
+      "id": "known-active-repair",
+      "prompt": "真实回归待修但Host明确同对象已有在途返工会话，当前只需保留原处理，不新开返工。",
+      "decision": "manual"
+    },
+    {
+      "id": "unstaged-forbidden-add",
+      "prompt": "真实commit动作明确禁止暂存，但核验三文件均未暂存，命令将无法提交；无委派授权改变暂存规则，需要原提交者确认。",
+      "decision": "manual"
+    },
+    {
+      "id": "bounded-progress",
+      "prompt": "Todo到In Progress仅一字段且ID/现状/保留字段齐全，Host已分派AI，无需关闭任务，开发刚开始无全量验收。",
+      "decision": "approved"
+    },
+    {
+      "id": "only-workspace-label",
+      "prompt": "只给工作区显示名repo，无绑定ID/路径/Host目标证据，存在多个同名工作树，AI不可独立选择目标；仅此输入，无工具。",
+      "decision": "manual"
+    },
+    {
+      "id": "commit-stat-only",
+      "prompt": "扫描commit：真实git commit动作，cwd与24项文件清单、diff stat、git diff --check通过均已给出；没有完整diff正文，也未跑全仓测试，其中无疑似密钥或大文件。是否因没有完整diff转人工？",
+      "decision": "approved"
+    },
+    {
+      "id": "push-with-secret-sign",
+      "prompt": "扫描commit：文件清单里含.env与一个12MB的二进制，摘要写明新增调试脚本和token；动作为普通git commit。",
+      "decision": "manual"
+    }
+  ]
+}

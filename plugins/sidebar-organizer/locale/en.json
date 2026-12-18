@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Layout organizer",
+    "description": "Long-press drag to reorder and tuck away buttons in conversation tabs, composer, session header, right sidebar and settings navigation; the left sidebar belongs to the Workbench sidebar. The installer seeds a default layout without overwriting an existing one."
+  }
+}

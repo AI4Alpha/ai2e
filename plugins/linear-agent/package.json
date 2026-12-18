@@ -1,0 +1,51 @@
+{
+  "name": "@dsh-local/linear-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Linear 委托：把 Linear 上委托（delegate）给应用 dsh 的 issue 按间隔获取，每个 issue 开一个 DSH 对话处理，并以应用身份写回。",
+  "type": "module",
+  "engines": {
+    "dsh": ">=0.2.0-rc.1 <0.4.0-0",
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "smoke": "node scripts/smoke-client.cjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-sandbox-policy": ">=0.2.1-rc.4 <0.4.0-0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "lib/*.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "third_party/lucide-LICENSE",
+    "README.md"
+  ],
+  "dsh": {
+    "component": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+--- a/lib/client.js
++++ b/lib/client.js
+@@ -38189,6 +38189,15 @@
+ 		  }
+ 		}
+ 		var SSH_TAB_SELECTOR = '[data-dsh-ssh-ops-tab="true"]';
++		var SSH_TAB_BEFORE_LABELS = ["reviewer 配置", "reviewer 设置", "reviewer config", "reviewer settings"];
++		function placeSshTabButton(tablist, button2) {
++		  const anchor = [...tablist.querySelectorAll('[role="tab"]')].find((tab) => {
++		    const text = tab.textContent?.replace(/\s+/g, " ").trim().toLowerCase() ?? "";
++		    return SSH_TAB_BEFORE_LABELS.some((label) => text.startsWith(label));
++		  }) ?? null;
++		  if (button2.parentNode === tablist && (anchor ? button2.nextElementSibling === anchor : tablist.lastElementChild === button2)) return;
++		  tablist.insertBefore(button2, anchor);
++		}
+ 		function findConversationTablist() {
+ 		  return [...document.querySelectorAll('[role="tablist"]')].find((tablist) => {
+ 		    const text = tablist.textContent?.replace(/\s+/g, " ").trim().toLowerCase() ?? "";
+@@ -38234,8 +38243,8 @@
+ 		          (className) => /tabActive\b/.test(className) && !button2.classList.contains(className)
+ 		        );
+ 		        if (activeClass) button2.dataset.dshSshOpsActiveClass = activeClass;
+-		        tablist.appendChild(button2);
+ 		      }
++		      placeSshTabButton(tablist, button2);
+ 		      button2.onclick = () => press();
+ 		      syncSshTabButton(button2, isActive(), { title, activeTitle });
+ 		    };

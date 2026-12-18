@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Linear 委托",
+    "description": "按间隔获取 Linear 上委托给应用 dsh 的 issue，每个 issue 开一个对话处理，并以 dsh 的身份在 issue 上留言、更新状态和 Workpad。"
+  }
+}

@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "profile": "web",
+  "packages": [
+    {
+      "id": "task-board",
+      "name": "@etony668/dsh-task-board",
+      "version": "1.1.5",
+      "optional": false,
+      "source": {
+        "type": "github",
+        "spec": "github:etony668/dsh-task-board#a4fb549560b619b8881512c8cc52d8843bb20a21",
+        "repository": "https://github.com/etony668/dsh-task-board",
+        "commit": "a4fb549560b619b8881512c8cc52d8843bb20a21",
+        "metadata": "https://raw.githubusercontent.com/etony668/dsh-task-board/a4fb549560b619b8881512c8cc52d8843bb20a21/package.json"
+      },
+      "license": "MIT",
+      "default": true
+    },
+    {
+      "id": "context",
+      "name": "dsh-context",
+      "version": "0.85.1",
+      "optional": false,
+      "source": {
+        "type": "npm",
+        "spec": "0.85.1",
+        "repository": "git+https://github.com/bowenliang123/dsh-context.git",
+        "metadata": "https://registry.npmjs.org/dsh-context/0.85.1",
+        "tarball": "https://registry.npmjs.org/dsh-context/-/dsh-context-0.85.1.tgz",
+        "integrity": "sha512-M0Ycbx86SQF19HYRe7zlfsvagtkVGInFUDSZ9je8ti1aSQbxwoECKk0xDd5YcbUCgJLZXMWAgEx61tE0tCkSPA=="
+      },
+      "license": "Apache-2.0",
+      "default": true
+    },
+    {
+      "id": "git",
+      "name": "dsh-ide-git",
+      "version": "0.34.3",
+      "optional": false,
+      "source": {
+        "type": "npm",
+        "spec": "0.34.3",
+        "repository": "git+https://github.com/KannaKuron/dsh-ide-git.git",
+        "metadata": "https://registry.npmjs.org/dsh-ide-git/0.34.3",
+        "tarball": "https://registry.npmjs.org/dsh-ide-git/-/dsh-ide-git-0.34.3.tgz",
+        "integrity": "sha512-uEjNicxt7D+LbuDKk0AHnZ0rKB2fmoNVVBUz2HiFtNYTcZ0xVamTINdY4QwQN2JeyX0Ct7qvXn8zrgba7HrR2w=="
+      },
+      "license": "MIT"
+    },
+    {
+      "id": "worktree",
+      "name": "dsh-git-worktree",
+      "version": "0.12.5",
+      "optional": false,
+      "source": {
+        "type": "npm",
+        "spec": "0.12.5",
+        "repository": "git+https://github.com/wloops/dsh-git-worktree.git",
+        "metadata": "https://registry.npmjs.org/dsh-git-worktree/0.12.5",
+        "tarball": "https://registry.npmjs.org/dsh-git-worktree/-/dsh-git-worktree-0.12.5.tgz",
+        "integrity": "sha512-S9gEV95abLGZvYi68fOzM21MoZpX0jZAlHn0W1R7ygDUjC8Z5azQJrGL88H5QPeOoF7WYQuT3ma1ZO5trBDq9g=="
+      },
+      "license": "MIT"
+    },
+    {
+      "id": "ssh",
+      "name": "dsh-ssh-ops",
+      "version": "0.4.10",
+      "optional": false,
+      "source": {
+        "type": "npm",
+        "spec": "0.4.10",
+        "repository": "git+https://github.com/caoyiwei850/dsh-ssh-ops.git",
+        "metadata": "https://registry.npmjs.org/dsh-ssh-ops/0.4.10",
+        "tarball": "https://registry.npmjs.org/dsh-ssh-ops/-/dsh-ssh-ops-0.4.10.tgz",
+        "integrity": "sha512-GjM3HrwNKgY5jvGskdTnpujFxJixEqH/RJaDJMH9XgFPQM9ih+bsTayFUc3xZoZvkWn9ssGReM+lKnY6Kd2E4w=="
+      },
+      "license": "MIT",
+      "default": true
+    },
+    {
+      "id": "toolbox",
+      "name": "dsh-toolbox-ui",
+      "version": "1.12.0",
+      "optional": true,
+      "source": {
+        "type": "npm",
+        "spec": "1.12.0",
+        "repository": "git+https://github.com/Imzl-zl/dsh-toolbox-ui.git",
+        "metadata": "https://registry.npmjs.org/dsh-toolbox-ui/1.12.0",
+        "tarball": "https://registry.npmjs.org/dsh-toolbox-ui/-/dsh-toolbox-ui-1.12.0.tgz",
+        "integrity": "sha512-VT72UjBWeXH+GxMXkvY0qux6jftyTPUZZoapYiedlyt3Set9KMKY1wqz4asXbmp7/eHAyADkj8WcDTUR+kPprQ=="
+      },
+      "license": "MIT"
+    }
+  ],
+  "defaults": [
+    {
+      "name": "dsh-remote",
+      "version": "1.6.5",
+      "source": {
+        "type": "npm",
+        "spec": "1.6.5",
+        "repository": "git+https://github.com/flymysql/dsh-remote.git",
+        "metadata": "https://registry.npmjs.org/dsh-remote/1.6.5",
+        "integrity": "sha512-3SRdIOeUKTb6q4G7DFKcWUYzDlvBki40g57Yo4/XRBYlp7qcuvQiVkSJQWSYJNVtUX8R32BgtmNOtttqZSORHg=="
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "dsh-office-kit",
+      "version": "0.4.8",
+      "source": {
+        "type": "npm",
+        "spec": "0.4.8",
+        "repository": "git+https://github.com/hairyf/dsh-office-kit.git",
+        "metadata": "https://registry.npmjs.org/dsh-office-kit/0.4.8",
+        "integrity": "sha512-+QdS2XnCCRX2PN3wwDZFSQHcmbGXitAg1nEFY5TtZkp0zJd/SUW+1GfkdChejrvWmGuV8MiPR63yqxFSiSSf0A=="
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "dsh-context7",
+      "version": "0.2.0",
+      "source": {
+        "type": "npm",
+        "spec": "0.2.0",
+        "repository": "git+https://github.com/Nrxous/dsh-context7.git",
+        "metadata": "https://registry.npmjs.org/dsh-context7/0.2.0",
+        "integrity": "sha512-yvB2cNt2E+zr4kbkC0EjHBTY9B/fkL6oskrp+sUGdiqOxNrO50x8YNFWNyJNrtS4fa2LMqIIoq6cKVbAh3/81w=="
+      },
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "dsh-model-think-level",
+      "version": "2.6.7",
+      "source": {
+        "type": "npm",
+        "spec": "2.6.7",
+        "repository": "git+https://github.com/GaoHu1997/dsh-model-think-level.git",
+        "metadata": "https://registry.npmjs.org/dsh-model-think-level/2.6.7",
+        "integrity": "sha512-KCJZLmTRbPzhjjuVnKCbbVayHkdwI+B4M5bLzZsbAo+qvhEfHA7LKyeHYu5WJmFSZ9x/273TdxKOtKR4RTaJLw=="
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "dsh-client-ui-quote",
+      "version": "0.14.4",
+      "source": {
+        "type": "npm",
+        "spec": "0.14.4",
+        "repository": "git+https://github.com/BangBang-03/dsh-client-ui-quote.git",
+        "metadata": "https://registry.npmjs.org/dsh-client-ui-quote/0.14.4",
+        "integrity": "sha512-8mxx+oSjMuKYtB00vujAI5OoqQzqh8poDFWPpW3WSbCBJ91zhhPou9AlvZicRT5Yigy60ZsKIfO0rB6RRtqJog=="
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "dsh-univer-office",
+      "version": "0.4.0",
+      "source": {
+        "type": "npm",
+        "spec": "0.4.0",
+        "repository": "git+https://github.com/dream-num/dsh-univer-office.git",
+        "metadata": "https://registry.npmjs.org/dsh-univer-office/0.4.0",
+        "integrity": "sha512-VSKiVZvHvlON27KWxamP5EWNty/aGJQNMaLWTJb2R4S2pERloJCm2r3KwuDPMrSChKMX0QQhX8EUcHGx9jmgnA=="
+      },
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "dsh-genui",
+      "version": "0.3.3",
+      "source": {
+        "type": "npm",
+        "spec": "0.3.3",
+        "repository": "git+https://github.com/lhuans/dsh-genui.git",
+        "metadata": "https://registry.npmjs.org/dsh-genui/0.3.3",
+        "integrity": "sha512-DD87XTVTIt5G7wQ/T2+3qxIU+SHCBYfyZRyDANwYlXlnPwhMqJNrQimOtVHn7jAyvjhQW+64n01O6uDGbD0kzg=="
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "dsh-db-tool",
+      "version": "1.9.13",
+      "source": {
+        "type": "npm",
+        "spec": "1.9.13",
+        "repository": "git+https://github.com/mengqi1436/dsh-db-tool.git",
+        "metadata": "https://registry.npmjs.org/dsh-db-tool/1.9.13",
+        "integrity": "sha512-dXkZgJwbcjrtgAKKDS6wj5m1MYiN+if9oGQELYjJZcpVL4Rj3itQGsRGXPejJ5OGBXrNMEhMJs2ElmLRikQb0g=="
+      },
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "@nanmicoder/dsh-agent-teams",
+      "version": "0.1.30",
+      "source": {
+        "type": "npm",
+        "spec": "0.1.30",
+        "repository": "git+https://github.com/NanmiCoder/dsh-agent-teams.git",
+        "metadata": "https://registry.npmjs.org/@nanmicoder/dsh-agent-teams/0.1.30",
+        "integrity": "sha512-oaFjaIVjSsyU83QuHhsGuVxrNIWxerTL3sP8r1hrey2c7bqimK8PnSPJDPGUHcgjpWDSx/tbRuXuts0E7EONGA=="
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "@michengai/dsh-agency-agents",
+      "version": "1.2.34",
+      "source": {
+        "type": "npm",
+        "spec": "1.2.34",
+        "repository": "git+https://github.com/MichengAI/dsh-agency-agents.git",
+        "metadata": "https://registry.npmjs.org/@michengai/dsh-agency-agents/1.2.34",
+        "integrity": "sha512-RTaoLiSiaovIuXYwDnUkthQKfxsdbhry5aJODtLtJU4NdGISrhA52BAACnE1oWg4Lt6Ul0XAmzM/qmPlhH1yyA=="
+      },
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "@deepseek-ai/dsh-subagent-claude-code",
+      "version": "host",
+      "source": {
+        "type": "host",
+        "repository": "git+https://github.com/deepseek-ai/deepseek-harness.git"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "@deepseek-ai/dsh-subagent-codex",
+      "version": "host",
+      "source": {
+        "type": "host",
+        "repository": "git+https://github.com/deepseek-ai/deepseek-harness.git"
+      },
+      "license": "MIT"
+    }
+  ]
+}

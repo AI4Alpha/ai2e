@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Architecture map",
+    "description": "Browse the current workspace project as a directory tree, an architecture (module dependency) diagram and a class diagram in the \"Architecture\" session view. Generated offline from the source; nodes open their file and line; facts read from code are shown apart from inferred relations. Refresh on demand or on the plugin's own schedule."
+  }
+}

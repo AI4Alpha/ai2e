@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Linear Delegation",
+    "description": "Polls Linear issues delegated to the dsh app, opens one conversation per issue, and writes status, comments and a Workpad back as dsh."
+  }
+}

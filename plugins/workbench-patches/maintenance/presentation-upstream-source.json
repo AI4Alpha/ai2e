@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "status": "isolated-contract-only",
+  "api": "bindApprovalPresentation(request,onHandle): unbind",
+  "artifactGeneration": "Targeted source and distributed artifact edits; not an upstream compiler rebuild. Existing source maps are not regenerated and must not be used for patched positions.",
+  "packages": [
+    {
+      "name": "@deepseek-ai/dsh-api-remotes",
+      "version": "0.2.2-rc.3",
+      "repository": {
+        "type": "git",
+        "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+        "directory": "packages/api/remotes"
+      },
+      "license": "MIT",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-api-remotes/-/dsh-api-remotes-0.2.2-rc.3.tgz",
+      "integrity": "sha512-sbZuWn1ZK/dh7tWf02SWAK+6gNPLldjPLmaL73QSVzwHOqlm27sIB8PbJ1Nwg9eTQYI7DyPcTawftKG1pl+nTg==",
+      "licenseSha256": "ebb4f09972aee8608be255debaf78451a68e95c290f55c240dec2ecfa16ea6be",
+      "files": [
+        {
+          "path": "src/index.ts",
+          "beforeSha256": "6f20d6945dfe057b3de08ce2a225abf7e1632212976eff25aec1aec819a1d7df",
+          "afterSha256": "60dddaa0f484e7fef7054d7c607cd0c5793ec66d462fdad80cbe040212fc672b"
+        },
+        {
+          "path": "lib/index.js",
+          "beforeSha256": "44315170905d12db840659d5e31586d0749d62bff0d5258c6c8a6590bad46816",
+          "afterSha256": "a041f1c0d8919c7a905fe85362d4ddf83370e621aa2d2aacd6ff01cf726f4e1f"
+        },
+        {
+          "path": "lib/types/index.d.ts",
+          "beforeSha256": "defef2b5508361c76484ee00e9311df398c16f8bf693939e1508fb1299cb8e66",
+          "afterSha256": "16125effe8e7404bed2a09f5003ee207d34ae0e8f18de75d99dde92c923f677d"
+        }
+      ]
+    },
+    {
+      "name": "@deepseek-ai/dsh-api-gateway",
+      "version": "0.2.2-rc.3",
+      "repository": {
+        "type": "git",
+        "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+        "directory": "packages/api/gateway"
+      },
+      "license": "MIT",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-api-gateway/-/dsh-api-gateway-0.2.2-rc.3.tgz",
+      "integrity": "sha512-+VePedVzTuHyZ7oZircdb05BxSRvw0ya32bB/tTMW7fnI6F/nhEbwrEXM2Wh2PCwfzTwPQzLx1vkuRGYnHK7lQ==",
+      "licenseSha256": "ebb4f09972aee8608be255debaf78451a68e95c290f55c240dec2ecfa16ea6be",
+      "files": [
+        {
+          "path": "src/index.ts",
+          "beforeSha256": "ff9c0de37a8810c6ea2fe9d5a285425017c5cfbc3902d5f90315796c76285686",
+          "afterSha256": "fd73eb51e412a2e44623a7e26b5963be95139c9a477a98089cddbffcd3f62795"
+        },
+        {
+          "path": "src/types.ts",
+          "beforeSha256": "4d534cdaeb5c4ea9cbaabda4870fcc6317a04860d196bab5bd40760a4aba7af7",
+          "afterSha256": "1f1665a001572ad49a1b9fa6db68b95c8529b1dae29475ff7036004508c1ff6f"
+        },
+        {
+          "path": "lib/index.js",
+          "beforeSha256": "91abae7edfaa2bf3154680829e77b1f341aa01ba9094795aa70b96ff3e15f52b",
+          "afterSha256": "9d0c3f48060a03450864268a4123e185eb71938a4fa9a4ddc80901fba2ff9134"
+        },
+        {
+          "path": "lib/types/types.d.ts",
+          "beforeSha256": "d880fae3a75e230eb7146d81a116940193e8e3251b1b417fbfa4e5b3d2910c15",
+          "afterSha256": "5e28971a9201d3a3e0c8711a75d5cbd3523058d31e1d15aa897a63d88be6fe3a"
+        }
+      ]
+    }
+  ]
+}

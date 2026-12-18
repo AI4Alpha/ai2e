@@ -1,0 +1,61 @@
+{
+  "name": "@dsh-local/review",
+  "version": "0.1.0",
+  "private": true,
+  "description": "审核插件：AI 提交审核单，用户在面板通过或驳回；通过后 AI 执行 commit、push、PR 合并、任务标记等原操作并回报。",
+  "type": "module",
+  "engines": {
+    "dsh": ">=0.2.0-rc.1 <0.4.0-0",
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "cd client && node build.mjs",
+    "test": "node --test --test-force-exit --test-timeout=180000 \"test/*.test.js\"",
+    "check": "for f in *.js lib/*.js lib/host/*.js lib/scan/*.js test/*.js client/src/*.js; do node --check \"$f\" || exit 1; done && (cd client && node build.mjs --check >/dev/null) && node scripts/check.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./remote": "./remote.js",
+    "./client": "./client.js",
+    "./lib": "./lib/index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./remote/icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "remote.js",
+    "contract.js",
+    "client.js",
+    "lib/*.js",
+    "lib/host/*.js",
+    "lib/scan/*.js",
+    "skills/**",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "third_party/**",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "@deepseek-ai/dsh-typert-protocol": ">=0.2.0-rc.1 <0.4.0-0"
+  },
+  "dsh": {
+    "component": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  }
+}

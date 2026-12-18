@@ -1,0 +1,94 @@
+{
+  "@etony668/dsh-task-board@1.1.5": {
+    "lib/client.js": {
+      "sha256": "65f776191a0c141c6df49da400b2eea14e376443ff14b6f784200e188480b1f6",
+      "patchedSha256": "27b2e344c05fd5f2483aaa2ce6a886faff2e6bb591d6e9ffda16e0a984bcf480"
+    },
+    "lib/index.js": {
+      "sha256": "f2b2ecb3486a9fb0de14ab002716b3cec9a8be7fd8da4fef9e2a099096286406",
+      "patchedSha256": "07cf23093fdbce2f551888b5c87639eebbadfc65a8fc2a8b435d1fb11f8e1f7f"
+    }
+  },
+  "dsh-context@0.85.1": {
+    "lib/client.js": {
+      "sha256": "4f87bfd9a080d1d688a55b8e008dae4313c625edc479b0310685d0bd746324e1",
+      "patchedSha256": "12eb15526a5fcd7a041cfc10a693cbbbae24191fd8a91d7fa0f3b3c350be78ed"
+    }
+  },
+  "dsh-ide-git@0.27.4": {
+    "src/client.js": {
+      "sha256": "582017df4b5b1a267bfa1cad9b1078de998337f6c1820f66bc9ede2b30d0601d",
+      "patchedSha256": "75e4ca69fd8150b9cabdcc1ef6f93822db607a6372edabc94f403147c48052ac",
+      "previousPatchedSha256": [
+        "5067064e92d87b1eb7c7a6b8d38685e7f00327b516ddf789567034a407a8f4f9",
+        "00ac4c42ac06e1284a0eefbe0a9264d4407df1c596d5ab2adc787f38edea61ea",
+        "589dae41ce9834f3231d0d5c6c2d40acecd3e305f2d5d1298a1b5ebc530a12de"
+      ]
+    },
+    "src/host/read.js": {
+      "sha256": "11ab050e10840f03f1473d393ef18ab4407b7ba455ef2f52c0a3b3eba9e383ab",
+      "patchedSha256": "255ae625cbef5d8f969ad50e2a3e45538f6d448a62de784f72816f97b3140f7c"
+    },
+    "src/host/repos.js": {
+      "sha256": "01cedc9c5160113cbd79d26b2910e25733ba5ae20e7a6bcd1af654d93efb6c97",
+      "patchedSha256": "35cd3750d9d14bc5c5b8bea7968a4022a01a1bb5e0e6f744b3aba9c34ee4a66f"
+    }
+  },
+  "dsh-ssh-ops@0.4.10": {
+    "lib/client.js": {
+      "sha256": "fe1d8f9efcd08afef5f18ede338af920eeb0b364374aeefe0ba37eb1b0c15dfd",
+      "patchedSha256": "9fbc46f4f7ee3e35bb4c69867a2c3880b3cf5bb5f823072aa49614b078a60251"
+    }
+  },
+  "dsh-toolbox-ui@1.9.0": {
+    "lib/client.js": {
+      "sha256": "bff70bddb3d61e82bc8e8d22136f885750168665f4c9c4e82c016431986612b2",
+      "patchedSha256": "4b677c88cd1020ec6aac444aa8810d82905c7adcbeeb2a516f1cdf4afd9c71ba"
+    }
+  },
+  "dsh-ide-git@0.34.3": {
+    "src/client.js": {
+      "sha256": "9558e563193cdf636d8948691a6af400dd8b9d97643d1aad0e8f713c55e50161",
+      "patchedSha256": "1cfd4d092c11a2dcb1a833f320941af457135b17f776be9200eb96ce85a849cb",
+      "previousPatchedSha256": [
+        "6e2c9ef863e6391eda1f05676fa01459b8017c541eff3c85b18ef5b83432a3ac",
+        "672167aefbcc29251ac2f0d36fb81d4ac32d65d66fcfe45031941a1be3d6dc73",
+        "5ea97c2b1af6ee8eb16bc882e2da32285863a359704e760436cdb83ab3ecd958"
+      ]
+    },
+    "src/host/read.js": {
+      "sha256": "9bc0000aece7f5e45e236fe3dd2d0ad0daa419100155215ea1a8ae98884d1722",
+      "patchedSha256": "44850f166af3f8653a57b62fa31815ba74cc60d97c872c93dc8093b5282f08c2"
+    },
+    "src/host/repos.js": {
+      "sha256": "0b6de896cc410debc375cd04d41f74593b6ec21502b04984d93a48b0ba0efe3f",
+      "patchedSha256": "57e7a376c953b178f9bfd18881dd9dd585126346fef83b13bfaf98154b514581"
+    }
+  },
+  "dsh-toolbox-ui@1.12.0": {
+    "lib/client.js": {
+      "sha256": "a3bb62aa3c3eb751229c3fe944fb93b1ac63284e2b0f79dc154af5f89d6f0f3d",
+      "patchedSha256": "21cf6241937d0aab8e0dd4d25c49bea4aa656b3ece22fd9f0d8e1fe846972f21"
+    }
+  },
+  "dsh-git-worktree@0.12.5": {
+    "lib/client.js": {
+      "sha256": "aa889c5df73c557ff56a2311374dc3f7ad2a52577c5798441f082a783c4acb40",
+      "patchedSha256": "6a16fe8c33214208e6d40deed02c092be5abed23edece730cad74606a9b60341",
+      "previousPatchedSha256": [
+        "e622b940dc16580c87c970a282c4e210810f5099e3c67a67626383ec881907b7",
+        "c553a2810c8dea9b338d3ed934c0d4412d254147ec657dd1a9979d10b29934be"
+      ]
+    }
+  },
+  "@etony668/dsh-task-board@1.1.5#fixed-upstream": {
+    "lib/client.js": {
+      "sha256": "2b01e8ad542b9f83cfccb838506965bdf564b7acdab0e6ed19ee14d901f4e685",
+      "patchedSha256": "9bc987f7415a9f7925327484aea93474dce486302aedb6c8f4762c2f337b8c29"
+    },
+    "lib/index.js": {
+      "sha256": "f2b2ecb3486a9fb0de14ab002716b3cec9a8be7fd8da4fef9e2a099096286406",
+      "patchedSha256": "07cf23093fdbce2f551888b5c87639eebbadfc65a8fc2a8b435d1fb11f8e1f7f"
+    }
+  }
+}

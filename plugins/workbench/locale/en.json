@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "title": "Workbench",
+    "description": "Workbench project bundle: manage every component and skill in native DSH plugin details; business panels keep their own entries."
+  },
+  "settings": {
+    "language": "en",
+    "settingsSummary": "Component settings",
+    "componentSettings": "Selected component settings",
+    "componentSettingsTitle": "{name} settings",
+    "backToComponents": "Back to components",
+    "closeSettings": "Close",
+    "componentUnavailable": "Component settings are unavailable. Enable the component in the list below, or reload and try again.",
+    "globalTitle": "Workbench",
+    "githubTitle": "GitHub sync repository",
+    "modelTitle": "Default model for Workbench calls",
+    "modelProvider": "Provider",
+    "modelName": "Model",
+    "modelLevel": "Thinking level",
+    "modelLevelDefault": "Model default",
+    "modelLevelNone": "No thinking levels",
+    "modelGone": " (unavailable)",
+    "modelSave": "Save",
+    "modelClear": "Clear",
+    "modelUndo": "Undo",
+    "modelRetry": "Retry",
+    "modelLoadFailed": "Could not load the default model settings.",
+    "modelSaved": "Saved",
+    "modelSaveFailed": "Could not save. Check that the model is available and try again.",
+    "modelUnavailable": "The default model or level is unavailable. Choose another.",
+    "modelNoCatalog": "No model catalog is available. Configure a model provider first.",
+    "adLabel": "Ad"
+  }
+}

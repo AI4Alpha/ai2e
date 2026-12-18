@@ -1,0 +1,88 @@
+{
+  "plugins": {
+    "workbench": {
+      "default": true,
+      "self": true
+    },
+    "review": {
+      "default": true,
+      "setup": {
+        "panel": "@dsh-local/review:board",
+        "hint": "先在 DSH 插件 → Workbench → 审核 →「配置」里为初审、扫描描述、处理对话各选提供商、模型和思考等级（没有默认值，没选齐审核不可用）；之后 AI 通过 review_submit 提交审核单，在审核面板通过或驳回"
+      }
+    },
+    "linear-agent": {
+      "default": true,
+      "setup": {
+        "panel": "@dsh-local/linear-agent:page",
+        "hint": "在 DSH 插件 → Workbench → Linear 委托组件「配置」中填写应用凭据、确认本人账号、绑定项目工作区，并为处理 Issue 的对话选择提供商、模型和思考等级（没有默认值，选定前不开始新的 issue 对话）"
+      }
+    },
+    "architecture-map": {
+      "default": true,
+      "setup": {
+        "hint": "先在 DSH 插件 → Workbench → 架构图「配置」里为生成架构图的对话选择提供商、模型和思考等级（没有默认值），再在会话头部打开「架构图」视图，选择项目后生成"
+      }
+    },
+    "workbench-skills": {
+      "default": true,
+      "setup": {
+        "hint": "无需配置，技能出现在技能目录"
+      }
+    },
+    "image-limits": {
+      "default": true,
+      "setup": {
+        "hint": "在组件设置里修改长边上限（默认 2000 像素）；新进入对话的图片长边压到该值以内"
+      }
+    },
+    "prompt-rewrite": {
+      "default": true,
+      "setup": {
+        "hint": "无需配置：发给模型的请求里 DeepSeek Harness 改为 DSH（路径保留）；规则、生效线路在本组件「配置」里修改"
+      }
+    },
+    "environment-transfer": {
+      "default": true,
+      "setup": {
+        "hint": "在「设置 → 环境迁移」导出迁移包或导入备份；凭据不导出，导入前写回滚包，导入后重启 DSH 生效"
+      }
+    },
+    "account": {
+      "default": true,
+      "setup": {
+        "hint": "在侧栏账号菜单用 AI4A 账号登录并授权 ai2e（操作权限选「读写」）；连接地址已预置为正式环境，可在本组件「配置」修改；输入框下显示 AI2E 余额，「AI2E 账户」页管理套餐、用量与密钥；停用本组件即恢复 DSH 官方账号菜单"
+      },
+      "legacyNames": [
+        "@local/sub2api-balance",
+        "@local/ai2e-balance"
+      ],
+      "legacyRowIds": [
+        "sub2api-balance",
+        "ai2e-balance"
+      ]
+    },
+    "sidebar-organizer": {
+      "default": true,
+      "setup": {
+        "hint": "长按拖动排序、收纳各位置按钮；默认布局由安装器预置（已有布局不覆盖）；左侧栏由 Workbench 侧栏接管，设置在「设置 → 布局整理」"
+      }
+    },
+    "workbench-patches": {
+      "default": false,
+      "legacyNames": [
+        "@dsh-local/hide-contact-feedback"
+      ],
+      "setup": {
+        "hint": "在组件配置查看workbench:DSH补丁及第三方补丁只读状态；用户显式执行本地脚本，停用组件不撤销落盘补丁"
+      }
+    },
+    "team-memory": {
+      "default": true,
+      "setup": {
+        "panel": "@dsh-local/team-memory:memory",
+        "hint": "先在左下角登录 AI4A 账号，再在左侧栏「记忆」页面（或「设置 → 记忆」、本组件配置页）填写记忆服务（cognee-ai4a）地址；之后每轮自动召回个人、项目和团队记忆，团队在同一页面创建并按邮箱加成员"
+      }
+    }
+  }
+}

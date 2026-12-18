@@ -1,0 +1,13 @@
+# 审核插件 @dsh-local/review（Linear A4A-2195）。
+# Remote 服务必须是独立的顶层行，api-gateway 才能从根服务表解析到 `review`（与部署面板同样的写法）。
+# 审核单按工作区分目录存放在 ~/.dsh/review/（行配置 root 可改，绝对路径）。
+# 初审、扫描描述、处理对话用哪个模型由用户在插件设置页里选（没有默认值，没选齐审核插件不可用）；这里的 reviewer.auto: false 可关闭自动初审。
+# 其它可选行配置（都写在 review-remote 的 config 下，默认值见 README）：
+#   notifyOnApprove: true            通过后向对话投递「请执行」消息
+#   scan: { enabled: true, intervalMinutes: 30, gitChanges: false }   定时扫描（多个进程只有领导者扫描）
+#   guidance: { enabled: true, types: [pr_merge] }   系统提示里哪些动作要先提交审核
+- insert:
+    - id: review-remote
+      name: '@dsh-local/review/remote'
+    - id: review
+      name: '@dsh-local/review'

@@ -1,0 +1,34 @@
+{
+  "description": "桌面工具箱原生打开动作的可选 Cordis 客户端服务（A4A-2169）",
+  "file": "lib/client.js",
+  "replacements": [
+    {
+      "from": "const panelVisibility = createPanelVisibility();",
+      "to": "const panelVisibility = createPanelVisibility();\nconst openToolbox = () => panelVisibility.set(true);"
+    },
+    {
+      "from": "onClick: () => panelVisibility.set(true),",
+      "to": "onClick: openToolbox,"
+    },
+    {
+      "from": "    panelVisibility.set(true);\n  };\n\n  const style =",
+      "to": "    openToolbox();\n  };\n\n  const style ="
+    },
+    {
+      "from": "const McpOverlay = ({ call, callSkills, timer, pluginManager }) => {\n  const open = usePanelOpen();",
+      "to": "const McpOverlay = ({ call, callSkills, timer, pluginManager, mountNavigation }) => {\n  const open = usePanelOpen();\n  useEffect(() => mountNavigation(), [mountNavigation]);"
+    },
+    {
+      "from": "    const pluginManager = (typeof ctx.get",
+      "to": "    // Client-only opener; the actual overlay owns the service lifetime.\n    const mountNavigation = () => {\n      const key = 'toolboxNavigation';\n      if (ctx.get(key, false)) return;\n      let live = true;\n      const dispose = ctx.provide(key, {\n        open() {\n          if (!live || !ctx.get(key)) return false;\n          openToolbox();\n          return true;\n        },\n      });\n      return () => {\n        live = false;\n        void dispose();\n      };\n    };\n    const pluginManager = (typeof ctx.get"
+    },
+    {
+      "from": "inject: () => ({ call, callSkills, timer, pluginManager }) }, McpOverlay)",
+      "to": "inject: () => ({ call, callSkills, timer, pluginManager, mountNavigation }) }, McpOverlay)"
+    },
+    {
+      "from": "        timer?.dispose();\n      } finally {",
+      "to": "        try { panelVisibility.set(false); } finally { timer?.dispose(); }\n      } finally {"
+    }
+  ]
+}

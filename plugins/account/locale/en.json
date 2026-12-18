@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "AI4A Account",
+    "description": "Open the sidebar account menu to sign in with your AI4A account (Casdoor) in the browser; ai2e is then authorized read-write automatically and the menu shows your nickname, email and balance (when ai2e has not enabled token exchange, the ai2e MCP authorization page opens instead; choose read-write permission). The AI2E balance shows under the composer; open it for the daily, weekly and monthly subscription limits and the wallet balance. \"API management\" in the account menu opens the \"AI2E account\" page: on its Keys tab choose an Agent protocol and the plugin creates an API key and adds it as a model route (the key is stored only in the credential store); these keys follow API Keys on the ai2e website: deleting a key on the ai2e account page deletes it on the website together with its route, a key deleted on the website takes its route with it, and a key created on the website gets a route for a group that has none; signing out keeps them. Defaults point to account.ai4a.dev and ai2e.ai4a.dev; ai2e must enable MCP_PUBLIC_URL. This bundle replaces the account menu and disables official account model routing, while retaining the official account Host required for Desktop startup. Removing it restores the prior profile configuration."
+  }
+}

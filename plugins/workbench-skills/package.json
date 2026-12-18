@@ -1,0 +1,37 @@
+{
+  "name": "@dsh-local/workbench-skills",
+  "version": "0.1.0",
+  "description": "Workbench agent skills (design and motion, reverse engineering, Figma, Playwright, CI) registered as a DSH skill provider.",
+  "private": true,
+  "type": "module",
+  "license": "SEE LICENSE IN README.md",
+  "engines": {
+    "dsh": ">=0.2.0-rc.1 <0.4.0-0",
+    "node": ">=22"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "lib/*.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "skills/**",
+    "third_party/**",
+    "skills-lock.json",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "dsh": {
+    "component": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

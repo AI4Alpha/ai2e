@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Review",
+    "description": "The AI submits work for review. Below threshold, AI only auto-approves; non-approval, model failure or missing configuration leaves it pending for human approval/rejection and a rework choice, without automatic rejection. After approval the AI executes the original action and reports. Initial review is opinion-only; high-risk actions always need the user."
+  }
+}

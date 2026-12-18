@@ -1,0 +1,27 @@
+# AI4A账号 @dsh-local/account（Linear A4A-2116）。
+# 用 AI4A 账号（Casdoor OIDC）登录，再授权 ai2e MCP：账号菜单显示昵称、邮箱、余额，可一键创建 ai2e API Key 并写入模型线路。
+# 令牌与 Key 存进 DSH 凭据，不写在这里。侧栏账号菜单以更高的插槽优先级替换 DSH 官方账号菜单，
+# 不改 DSH 内置组件；停用本组件即恢复官方菜单。下面的地址也可在组件「配置」页修改。
+- insert:
+    - id: account
+      name: '@dsh-local/account'
+      config:
+        # ai2e 源站（只接受 HTTPS；localhost 本机联调可用 HTTP）
+        baseUrl: https://ai2e.ai4a.dev
+        identity:
+          # Casdoor 签发方地址，必须与其 OIDC discovery 的 issuer 完全一致
+          issuer: https://account.ai4a.dev
+          # Casdoor 为 DSH 创建的公开客户端（组织 ai4a、应用 app-dsh），不需要 client secret
+          clientId: 9add067a62984a0f06c67c9fc438ab46
+        # 余额与 AI2E 账户页（原 ai2e-balance 组件，已并入本组件）；以下都是可选项。
+        # 自动刷新间隔（秒，最少 10）与后台缓存（秒）。
+        # refreshSeconds: 60
+        # cacheSeconds: 20
+        # 「充值」「续费」按钮地址；默认取站点公开设置，否则 <ai2e>/purchase。
+        # rechargeUrl: https://example.com/purchase
+        # renewUrl: https://example.com/purchase
+        # 额外或覆盖的模型线路：{ <线路 id>: { baseURL, apiKeyEnv } }；@deepseek-ai/dsh-llm-pi-ai 的线路会自动发现。
+        # providers: {}
+        # 账户页「更多套餐」之外的套餐数据：省略时读 ai2e 在售套餐（user_list_subscription_plans），
+        # 读不到再用内置的购买页套餐（2026-11-24）。字段：id、name、platform、price、originalPrice、currency、months、rate、limits、groupIds。
+        # plans: []

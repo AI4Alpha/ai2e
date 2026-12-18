@@ -1,0 +1,21 @@
+# 提示词改写 @dsh-local/prompt-rewrite：发给模型的请求在出站前按规则替换文本。
+# 用途：部分线路（如 Gemini）遇到提示词里的 "DeepSeek Harness" 会限流 429，默认改成 "DSH"。
+# 改写范围：系统提示词、运行时上下文、工作区说明、技能目录、工具结果、历史回复的文本，以及工具描述；
+# 不改 reasoning 块、工具调用参数。keepPaths 默认 false：路径里的命中也改（每轮运行时上下文都带
+# /Applications/<应用名>.app 路径，保留就仍会发出关键词）；改为 true 则前面是 /、或后面紧跟 .app 的命中保留。
+# 会话日志保存的是改写前的原文，只有出站请求被改写。
+# 以下是默认值；在「插件 → Workbench → 提示词改写」设置页修改后存到 ~/.dsh/prompt-rewrite/settings.json 并立即生效，
+# 设置页「恢复默认」删除该文件、回到这里的值。
+- insert:
+    - id: prompt-rewrite
+      name: '@dsh-local/prompt-rewrite'
+      config:
+        enabled: true
+        keepPaths: false
+        # 只对这些线路生效：provider 或 model 名包含任一项（不分大小写）；空列表表示所有线路。
+        routes: []
+        # 规则按顺序执行。from 默认按字面、不分大小写匹配；regex: true 时按正则，to 可用 $1、$&。
+        # caseSensitive: true 时区分大小写。
+        rules:
+          - from: DeepSeek Harness
+            to: DSH

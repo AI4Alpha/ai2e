@@ -1,0 +1,77 @@
+--- dsh-api-remotes/src/index.ts
++++ dsh-api-remotes/src/index.ts
+@@ -0,0 +1,10 @@
++
++const approvalPresentations = new WeakMap<object, { active: boolean; onHandle: (close: () => void) => void }>();
++/** Host-only identity binding. Never attaches data to the borrowed request. */
++export function bindApprovalPresentation(request: object, onHandle: (close: () => void) => void): () => void {
++  if (!request || typeof request !== 'object' || typeof onHandle !== 'function') throw new TypeError('presentation binding required');
++  if (approvalPresentations.has(request)) throw new Error('presentation already bound');
++  const entry = { active: true, onHandle };
++  approvalPresentations.set(request, entry);
++  return () => { entry.active = false; if (approvalPresentations.get(request) === entry) approvalPresentations.delete(request); };
++}
+@@ -41,0 +52 @@
++  ctx.provide('approvalPresentation', Object.freeze({ bindApprovalPresentation }))
+@@ -144,0 +156 @@
++  const presentationEntry = event === 'approval/request' ? approvalPresentations.get(request) : undefined
+@@ -157,0 +170 @@
++    ...(presentationEntry !== undefined ? { presentation: { bind: (close: () => void) => { if (presentationEntry.active) presentationEntry.onHandle(close); else close(); } } } : {}),
+--- dsh-api-remotes/lib/index.js
++++ dsh-api-remotes/lib/index.js
+@@ -0,0 +1,10 @@
++
++const approvalPresentations = new WeakMap();
++/** Host-only identity binding. Never attaches data to the borrowed request. */
++function bindApprovalPresentation(request, onHandle) {
++  if (!request || typeof request !== 'object' || typeof onHandle !== 'function') throw new TypeError('presentation binding required');
++  if (approvalPresentations.has(request)) throw new Error('presentation already bound');
++  const entry = { active: true, onHandle };
++  approvalPresentations.set(request, entry);
++  return () => { entry.active = false; if (approvalPresentations.get(request) === entry) approvalPresentations.delete(request); };
++}
+@@ -158,0 +169 @@
++	ctx.provide("approvalPresentation", Object.freeze({ bindApprovalPresentation }));
+@@ -245,0 +257 @@
++	const presentationEntry = event === 'approval/request' ? approvalPresentations.get(request) : undefined;
+@@ -258 +270,2 @@
+-		reject: settled.reject
++		reject: settled.reject,
++        ...(presentationEntry !== undefined ? { presentation: { bind: close => { if (presentationEntry.active) presentationEntry.onHandle(close); else close(); } } } : {})
+@@ -269 +282 @@
+-export { API_REMOTE_FORWARDED_EVENTS, apply, inject };
++export { bindApprovalPresentation, API_REMOTE_FORWARDED_EVENTS, apply, inject };
+--- dsh-api-remotes/lib/types/index.d.ts
++++ dsh-api-remotes/lib/types/index.d.ts
+@@ -7,0 +8,2 @@
++/** Host-only identity binding, absent from client exports. */
++export declare function bindApprovalPresentation(request: object, onHandle: (closePresentation: () => void) => void): () => void;
+--- dsh-api-gateway/src/index.ts
++++ dsh-api-gateway/src/index.ts
+@@ -689,0 +690,7 @@
++      if (source.presentation !== undefined) {
++        const closed = Object.assign(new Error('Approval presentation closed'), { code: 'approval/presentation-closed' })
++        try {
++          source.presentation.bind(() => this.cancelRemoteEvent(pending, closed))
++        } catch { this.cancelRemoteEvent(pending, closed) }
++        if (this.pendingRemoteEvents.get(id) !== pending) return
++      }
+--- dsh-api-gateway/src/types.ts
++++ dsh-api-gateway/src/types.ts
+@@ -65,0 +66,2 @@
++  /** Host-only presentation close binding; never projected into a wire request. */
++  readonly presentation?: { readonly bind: (closePresentation: () => void) => void };
+--- dsh-api-gateway/lib/index.js
++++ dsh-api-gateway/lib/index.js
+@@ -1133,0 +1134,6 @@
++            if (source.presentation !== undefined) {
++                const closed = Object.assign(new Error('Approval presentation closed'), { code: 'approval/presentation-closed' });
++                try { source.presentation.bind(() => this.cancelRemoteEvent(pending, closed)); }
++                catch { this.cancelRemoteEvent(pending, closed); }
++                if (this.pendingRemoteEvents.get(id) !== pending) return;
++            }
+--- dsh-api-gateway/lib/types/types.d.ts
++++ dsh-api-gateway/lib/types/types.d.ts
+@@ -62,0 +63,2 @@
++  /** Host-only presentation close binding; never projected into a wire request. */
++  readonly presentation?: { readonly bind: (closePresentation: () => void) => void };

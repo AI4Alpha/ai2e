@@ -1,0 +1,46 @@
+{
+  "name": "dsh-sidebar-organizer",
+  "version": "0.11.2",
+  "description": "DSH 七区域布局整理器（上游 TLEWA/dsh-sidebar-organizer 0.11.2，MIT），随 Workbench 一并安装；Workbench 侧栏接管时不再整理左侧栏，设置页复用 Workbench 控件与原生配置入口。",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/*.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "README.md",
+    "README.upstream.md",
+    "LICENSE",
+    "NOTICE.md",
+    "NOTICE.en.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TLEWA/dsh-sidebar-organizer.git"
+  },
+  "engines": {
+    "dsh": ">=0.2.1-rc.4 <0.4.0-0",
+    "node": ">=22"
+  },
+  "dsh": {
+    "component": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}

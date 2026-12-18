@@ -1,0 +1,16 @@
+{
+  "description": "会话视图标签顺序（A4A-2153）：编队 order 30→4，上下文 order 20→45",
+  "file": "lib/client.js",
+  "sha256": "4f87bfd9a080d1d688a55b8e008dae4313c625edc479b0310685d0bd746324e1",
+  "patchedSha256": "12eb15526a5fcd7a041cfc10a693cbbbae24191fd8a91d7fa0f3b3c350be78ed",
+  "replacements": [
+    {
+      "from": "id:`fleet`,order:30,",
+      "to": "id:`fleet`,order:4,"
+    },
+    {
+      "from": "id:Tt,order:20,locale:Z_,label:()=>t(`tab.context`)",
+      "to": "id:Tt,order:45,locale:Z_,label:()=>t(`tab.context`)"
+    }
+  ]
+}

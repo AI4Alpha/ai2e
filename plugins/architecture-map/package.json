@@ -1,0 +1,50 @@
+{
+  "name": "@dsh-local/architecture-map",
+  "version": "0.1.0",
+  "description": "Architecture map: offline scan of a workspace project into directory-tree, architecture and class diagrams drawn by the bundled Archify renderers, refreshed on demand or on the plugin's own schedule.",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "lib/*.js",
+    "lib/*.py",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "third_party/**",
+    "vendor/babel-parser.cjs",
+    "runtime/archify-3.2.0-workbench.1.zip",
+    "runtime/pin.cjs",
+    "runtime/NOTICE.md",
+    "runtime/sources.json"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "dsh": {
+    "component": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  }
+}

@@ -1,0 +1,567 @@
+--- a/lib/client.js
++++ b/lib/client.js
+@@ -10003,25 +10003,43 @@
+ 			return session === void 0 ? [] : [session];
+ 		});
+ 	}
+-	function groupByWorkspace(list, workspaces, archived, archivedFilter, ungroupedOrder) {
++	function groupByWorkspace(list, workspaces, archived, archivedFilter, ungroupedOrder, projection) {
+ 		const current = mainSessionId(list);
+ 		const groups = [];
+-		const accounted = /* @__PURE__ */ new Set();
++		const accounted = new Set();
++		const moved = new Map();
++		const place = (id, nativeKey, members) => {
++			const summary = list.byId[id];
++			if (summary === void 0 || accounted.has(id)) return;
++			accounted.add(id);
++			if (!sessionVisible(summary, current, archived, archivedFilter)) return;
++			const key = projection?.groupForSession.get(id);
++			if (key === void 0 || key === nativeKey) members.push(summary);
++			else {
++				const incoming = moved.get(key) ?? [];
++				incoming.push(summary);
++				moved.set(key, incoming);
++			}
++		};
+ 		for (const workspace of workspaces) {
+ 			const members = [];
+-			for (const id of workspace.sessionIds) {
+-				const summary = list.byId[id];
+-				if (summary === void 0) continue;
+-				accounted.add(id);
+-				if (!sessionVisible(summary, current, archived, archivedFilter)) continue;
+-				members.push(summary);
+-			}
+-			if (archivedFilter === `only` && members.length === 0) continue;
++			for (const id of workspace.sessionIds) place(id, workspace.workspaceId, members);
+ 			groups.push(buildGroup(workspace.workspaceId, workspace.workspaceId, workspace.path, Date.parse(workspace.createdAt), workspace.title, members));
+ 		}
+-		const stray = list.ids.map((id) => list.byId[id]).filter((s) => s !== void 0 && !accounted.has(s.id) && sessionVisible(s, current, archived, archivedFilter));
++		const stray = [];
++		for (const id of list.ids) place(id, ``, stray);
+ 		if (stray.length > 0) groups.push(buildGroup(``, void 0, void 0, void 0, ``, orderedUngrouped(stray, ungroupedOrder, list.byId)));
+-		return groups;
++		for (const group of groups) {
++			const incoming = moved.get(group.key);
++			if (incoming !== void 0) group.sessions.push(...orderedUngrouped(incoming, void 0, list.byId));
++		}
++		for (const [key, path] of projection?.paths ?? []) {
++			const members = moved.get(key);
++			if (members !== void 0) groups.push(buildGroup(key, void 0, path, void 0, wbTreeBaseName(path), orderedUngrouped(members, void 0, list.byId)));
++		}
++		if (archivedFilter !== `only`) return groups;
++		const keepParents = new Set(groups.filter((group) => group.sessions.length > 0).map((group) => projection?.worktreeParents.get(group.key)));
++		return groups.filter((group) => group.sessions.length > 0 || keepParents.has(group.key));
+ 	}
+ 	function visiblePendingKind(kind) {
+ 		switch (kind) {
+@@ -10052,14 +10070,14 @@
+ 			...pendingInteraction === void 0 ? {} : { pendingInteraction }
+ 		};
+ 	}
+-	function deriveGroups(list, workspaces, rowState, statuses, view) {
++	function deriveGroups(list, workspaces, rowState, statuses, view, projection) {
+ 		const archived = new Set(rowState.archivedSessionIds);
+ 		const pinned = new Set(rowState.pinnedSessionIds);
+ 		const expandedGroups = new Set(view.expandedGroups);
+ 		const current = mainSessionId(list);
+-		const currentGroup = current === void 0 ? void 0 : owningGroupKey(workspaces, current);
++		const currentGroup = current === void 0 ? void 0 : wbTreeGroupKey(workspaces, projection, current);
+ 		const groups = [];
+-		for (const g of groupByWorkspace(list, workspaces, archived, rowState.archivedFilter, view.ungroupedOrder)) {
++		for (const g of groupByWorkspace(list, workspaces, archived, rowState.archivedFilter, view.ungroupedOrder, projection)) {
+ 			const expanded = expandedGroups.has(g.key);
+ 			groups.push({
+ 				key: g.key,
+@@ -10165,6 +10183,228 @@
+ 		}
+ 		return owner;
+ 	}
++	/* workbench-worktree-tree:begin (A4A-2199, A4A-2204) */
++	/* Group by the Git plugin's verified checkout root and primaryPath, not directory naming or workspace membership.
++	   Without evidence, keep native grouping; managed worktrees keep their separate projection. */
++	function wbTreePathKey(value) {
++		return String(value === void 0 || value === null ? "" : value).replace(/\\/g, "/").replace(/\/+$/, "");
++	}
++	function wbTreeBaseName(value) {
++		return wbTreePathKey(value).split("/").pop() || "";
++	}
++	function wbWorktreeManagedPath(value) {
++		return /--[a-z0-9]+--worktree$/i.test(wbTreePathKey(value));
++	}
++	function wbWorktreePrimary(rows) {
++		if (!Array.isArray(rows)) return null;
++		const self = rows.find((row) => row && row.kind === "workspace" && typeof row.path === "string");
++		if (!wbTreeLocalPath(self?.path) || !wbTreeLocalPath(self.primaryPath)) return null;
++		return {
++			self: self.path,
++			primary: self.primaryPath
++		};
++	}
++	async function wbQueryWorktreePrimary(path, signal) {
++		try {
++			const response = await fetch("/dsh-ide-git/api/repos", {
++				method: "POST",
++				headers: { "content-type": "application/json" },
++				body: JSON.stringify({ cwd: path }),
++				signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(5000)]) : AbortSignal.timeout(5000)
++			});
++			if (response?.status === 400) return null;
++			if (!response || response.ok === false) return void 0;
++			const body = await response.json();
++			if (!body || body.ok !== true || !body.data || !Array.isArray(body.data.repos)) return void 0;
++			return wbWorktreePrimary(body.data.repos);
++		} catch (error) {
++			return void 0;
++		}
++	}
++	const wbWorktreeState = {
++		cache: /* @__PURE__ */ new Map(),
++		unavailableUntil: 0
++	};
++	function wbWorktreeInfoFor(workspaces, state = wbWorktreeState) {
++		const info = /* @__PURE__ */ new Map();
++		for (const workspace of workspaces) {
++			const entry = state.cache.get(wbTreePathKey(workspace.path));
++			if (entry !== void 0 && entry.value) info.set(workspace.workspaceId, entry.value);
++		}
++		return info;
++	}
++	async function wbRefreshWorktreeInfo(workspaces, state, signal, onChange, sessionPaths = []) {
++		const now = Date.now();
++		const todo = [];
++		const seen = /* @__PURE__ */ new Set();
++		for (const path of [...sessionPaths, ...workspaces.filter(wbTreeEligibleWorkspace).map((workspace) => workspace.path)]) {
++			if (!wbTreeLocalPath(path) || wbWorktreeManagedPath(path)) continue;
++			const key = wbTreePathKey(path);
++			const entry = state.cache.get(key);
++			if (seen.has(key)) continue;
++			seen.add(key);
++			if (entry !== void 0 && entry.expires > now) continue;
++			todo.push({
++				key,
++				path
++			});
++		}
++		let next = 0;
++		let changed = false;
++		const worker = async () => {
++			while (next < todo.length && !(signal && signal.aborted)) {
++				if (state.unavailableUntil > Date.now()) return;
++				const item = todo[next++];
++				const value = await wbQueryWorktreePrimary(item.path, signal);
++				if (signal && signal.aborted) return;
++				if (value === void 0) {
++					state.unavailableUntil = Date.now() + 30000;
++					return;
++				}
++				state.cache.set(item.key, {
++					value,
++					expires: Date.now() + 300000
++				});
++				changed = true;
++			}
++		};
++		await Promise.all([
++			worker(),
++			worker(),
++			worker()
++		]);
++		if (signal && signal.aborted) return Infinity;
++		if (changed) onChange();
++		// Recheck only the current inputs. A route outage holds even uncached paths until its backoff ends.
++		let nextExpiry = Infinity;
++		for (const key of seen) nextExpiry = Math.min(nextExpiry, state.cache.get(key)?.expires ?? 0);
++		return Math.max(nextExpiry, state.unavailableUntil);
++	}
++	function wbComputeWorktreeParents(workspaces, info, pathParents) {
++		const parents = new Map(pathParents);
++		const worktrees = /* @__PURE__ */ new Map();
++		const byKey = /* @__PURE__ */ new Map();
++		const byId = new Map(workspaces.map((workspace) => [workspace.workspaceId, workspace]));
++		for (const workspace of workspaces) {
++			const key = wbTreePathKey(workspace.path);
++			if (key !== "" && !byKey.has(key)) byKey.set(key, workspace.workspaceId);
++		}
++		for (const [id, entry] of info) {
++			const alias = wbTreePathKey(entry.self);
++			if (alias !== "" && !byKey.has(alias)) byKey.set(alias, id);
++		}
++		for (const [id, entry] of info) {
++			const workspace = byId.get(id);
++			const primary = wbTreePathKey(entry.primary);
++			if (workspace === void 0 || workspace.__dshGitWorktreeProtected === true || wbWorktreeManagedPath(workspace.path) || primary === "" || primary === wbTreePathKey(entry.self) || primary === wbTreePathKey(workspace.path)) continue;
++			const parentId = byKey.get(primary);
++			const parent = parentId === void 0 ? void 0 : byId.get(parentId);
++			if (parent === void 0 || parentId === id || !wbTreeEligibleWorkspace(parent)) continue;
++			const parentInfo = info.get(parentId);
++			if (parentInfo !== void 0 && wbTreePathKey(parentInfo.primary) !== wbTreePathKey(parentInfo.self)) continue;
++			const previous = parents.get(id);
++			parents.set(id, parentId);
++			let cyclic = false;
++			let hops = 0;
++			for (let key = parentId; key !== void 0; key = parents.get(key)) {
++				if (key === id || ++hops > workspaces.length) {
++					cyclic = true;
++					break;
++				}
++			}
++			if (cyclic) {
++				if (previous === void 0) parents.delete(id);
++				else parents.set(id, previous);
++			} else worktrees.set(id, parentId);
++		}
++		return {
++			parents,
++			worktrees
++		};
++	}
++	function wbWorktreeLabels(groups, workspaces, worktrees) {
++		if (worktrees.size === 0) return groups;
++		const byId = new Map(workspaces.map((workspace) => [workspace.workspaceId, workspace]));
++		return groups.map((group) => {
++			const parent = group.workspaceId === void 0 ? void 0 : byId.get(worktrees.get(group.workspaceId));
++			const name = wbTreeBaseName(group.cwd);
++			if (parent === void 0 || name === "" || name === group.label) return group;
++			if (group.label !== "" && group.label !== parent.title && group.label !== wbTreeBaseName(parent.path)) return group;
++			return {
++				...group,
++				label: name
++			};
++		});
++	}
++
++	function wbTreeLocalPath(path) {
++		return typeof path === "string" && /^(?:\/(?!\/)|[a-z]:[\\/]|\\\\)/i.test(path);
++	}
++	function wbTreeEligibleWorkspace(workspace) {
++		return wbTreeLocalPath(workspace.path) && workspace.__dshGitWorktreeProtected !== true && !wbWorktreeManagedPath(workspace.path);
++	}
++	function wbTreeSessionPath(summary, protectedIds) {
++		return summary && summary.origin !== "subagent" && summary.__dshGitWorktree === void 0 && !protectedIds.has(summary.id) && wbTreeLocalPath(summary.cwd) && !wbWorktreeManagedPath(summary.cwd) ? summary.cwd : "";
++	}
++	function wbTreeProtectedIds(workspaces) {
++		return new Set(workspaces.filter((workspace) => workspace.__dshGitWorktreeProtected === true || wbWorktreeManagedPath(workspace.path)).flatMap((workspace) => workspace.sessionIds));
++	}
++	function wbProjectWorktreeSessions(list, workspaces, info, links, state, protectedIds) {
++		const primaryWorkspaces = new Map();
++		const registered = new Map();
++		const parents = new Map(links.parents);
++		const worktreeParents = new Map(links.worktrees);
++		const groupForSession = new Map();
++		const paths = new Map();
++		const workspaceIds = new Set(workspaces.map((workspace) => workspace.workspaceId));
++		for (const workspace of workspaces) {
++			if (!wbTreeEligibleWorkspace(workspace)) continue;
++			const id = workspace.workspaceId;
++			const row = info.get(id);
++			const self = wbTreePathKey(row?.self);
++			const primary = wbTreePathKey(row?.primary);
++			if (self === "") continue;
++			if (self !== primary) {
++				if (worktreeParents.has(id) || !registered.has(self)) registered.set(self, id);
++				continue;
++			}
++			const key = wbTreePathKey(workspace.path);
++			const previous = primaryWorkspaces.get(primary);
++			// A scope inside the primary checkout is not itself the primary project. Allow a verified path alias.
++			if (!key.startsWith(self + "/") && (previous === void 0 || key === self && wbTreePathKey(previous.path) !== self)) primaryWorkspaces.set(primary, workspace);
++		}
++		for (const id of list.ids) {
++			const cwd = wbTreeSessionPath(list.byId[id], protectedIds);
++			const row = cwd === "" ? void 0 : state.cache.get(wbTreePathKey(cwd))?.value;
++			if (!row) continue;
++			const self = wbTreePathKey(row.self);
++			const primary = wbTreePathKey(row.primary);
++			const parent = primaryWorkspaces.get(primary)?.workspaceId;
++			if (self === "" || parent === void 0 || wbWorktreeManagedPath(self)) continue;
++			if (self === primary) {
++				groupForSession.set(id, parent);
++				continue;
++			}
++			const existing = registered.get(self);
++			let key = existing;
++			if (existing !== void 0) {
++				if (worktreeParents.get(existing) !== parent) continue;
++			} else {
++				// A rendered child, not a workspace: do not pass this key to workspace services.
++				key = "workbench:worktree:" + self;
++				if (workspaceIds.has(key) || paths.has(key) && parents.get(key) !== parent) continue;
++				paths.set(key, row.self);
++				parents.set(key, parent);
++				worktreeParents.set(key, parent);
++			}
++			groupForSession.set(id, key);
++		}
++		return { groupForSession, parents, paths, worktreeParents };
++	}
++	function wbTreeGroupKey(workspaces, projection, sessionId) {
++		return projection?.groupForSession.get(sessionId) ?? owningGroupKey(workspaces, sessionId);
++	}
++	/* workbench-worktree-tree:end */
+ 	const FLAT_SESSION_ORDER_KEY = `__flat_session_order__`;
+ 	function copySessionOrders(orders) {
+ 		return Object.fromEntries(Object.entries(orders).map(([key, order]) => [key, [...order]]));
+@@ -10193,7 +10433,7 @@
+ 				},
+ 				retainAccountKeys: (d, workspaceKeys) => {
+ 					const retained = new Set(workspaceKeys);
+-					d.groupExpansion = Object.fromEntries(Object.entries(d.groupExpansion).filter(([key]) => retained.has(key)));
++					d.groupExpansion = Object.fromEntries(Object.entries(d.groupExpansion).filter(([key]) => retained.has(key) || key.startsWith("workbench:worktree:")));
+ 					d.sessionOrderByAccount = Object.fromEntries(Object.entries(d.sessionOrderByAccount).filter(([key]) => retained.has(key)));
+ 					delete d.sessionUpdatedAtByAccount;
+ 				},
+@@ -10972,9 +11212,9 @@
+ 		const drag = actions.reorder ? offeredDrag : void 0;
+ 		const create = actions.create;
+ 		const row = group;
+-		const label = row.workspaceId === void 0 ? t(`group.ungrouped`) : row.label;
++		const label = row.key === `` ? t(`group.ungrouped`) : row.label;
+ 		const active = containsCurrentDescendant || group.expanded && group.containsCurrent;
+-		const menuOpen = useContextMenuTarget((target) => target?.kind === `workspace` && target.value.workspaceId === row.workspaceId);
++		const menuOpen = useContextMenuTarget((target) => row.workspaceId !== void 0 && target?.kind === `workspace` && target.value.workspaceId === row.workspaceId);
+ 		const dragPreview = (0, _deepseek_ai_dsh_client_ui_primitives.useRowDragPreview)(Rows_module_css_default.dragPreview, DRAG_PREVIEW_PROPERTIES);
+ 		const workspaceMenuTarget = row.workspaceId !== void 0 && row.cwd !== void 0 ? {
+ 			workspaceId: row.workspaceId,
+@@ -11822,7 +12062,6 @@
+ 		const panelActive = usePanelInfo((info) => info.activePanelId !== null);
+ 		const statuses = useSessionStatus((s) => s);
+ 		const current = panelActive ? void 0 : Object.values(list.byId).find((session) => (session.retainedBy.mainView ?? 0) > 0)?.id;
+-		const revealGroup = revealSessionId === void 0 || !workspaceReady ? void 0 : owningGroupKey(workspaces, revealSessionId);
+ 		const [storedWatermarks, setStoredWatermarks] = (0, react$1.useState)({});
+ 		const [watermarkMotionKey, setWatermarkMotionKey] = (0, react$1.useState)(0);
+ 		const [drag, setDrag] = (0, react$1.useState)(null);
+@@ -11831,17 +12070,33 @@
+ 		const workspaceDropCommitted = (0, react$1.useRef)(false);
+ 		const nativeDragActive = drag !== null || workspaceDrag !== null;
+ 		useNativeDragAcceptance(nativeDragActive);
+-		const currentGroup = current === void 0 || !workspaceReady ? void 0 : owningGroupKey(workspaces, current);
++		const worktreePaths = (0, react$1.useMemo)(() => {
++			const protectedIds = wbTreeProtectedIds(workspaces);
++			return [...new Set([current, revealSessionId, ...list.ids].map((id) => wbTreeSessionPath(list.byId[id], protectedIds)).filter(Boolean))];
++		}, [workspaces, list, current, revealSessionId]);
++		const [settledWorktree, setSettledWorktree] = (0, react$1.useState)(null);
++		const worktreeKey = JSON.stringify([workspaceReady, workspaces.map((workspace) => [workspace.workspaceId, workspace.path, wbTreeEligibleWorkspace(workspace)]), [...worktreePaths].sort()]);
+ 		(0, react$1.useEffect)(() => {
+-			if (current === void 0 || currentGroup === void 0 || Object.hasOwn(groupExpansion, currentGroup)) return;
+-			setGroupExpanded(currentGroup, true);
+-		}, [
+-			current,
+-			currentGroup,
+-			setGroupExpanded,
+-			groupExpansion
+-		]);
+-		const parents = (0, react$1.useMemo)(() => {
++			if (!workspaceReady) return;
++			const controller = new AbortController();
++			let timer;
++			const settle = (nextAt) => {
++				if (controller.signal.aborted) return;
++				// New state identity invalidates the projection even when the inputs did not change.
++				setSettledWorktree({ key: worktreeKey });
++				if (Number.isFinite(nextAt)) timer = setTimeout(refresh, Math.max(1, nextAt - Date.now()));
++			};
++			const refresh = () => {
++				if (controller.signal.aborted) return;
++				wbRefreshWorktreeInfo(workspaces, wbWorktreeState, controller.signal, () => {}, worktreePaths).then(settle, () => settle(Date.now() + 30000));
++			};
++			refresh();
++			return () => {
++				clearTimeout(timer);
++				controller.abort();
++			};
++		}, [worktreeKey]);
++		const pathParents = (0, react$1.useMemo)(() => {
+ 			if (!nestWorkspaces) return /* @__PURE__ */ new Map();
+ 			const keysByPath = new Map(workspaces.map((workspace) => [workspace.path, workspace.workspaceId]));
+ 			const paths = [...keysByPath.keys()];
+@@ -11850,6 +12105,27 @@
+ 				return [workspace.workspaceId, path === void 0 ? void 0 : keysByPath.get(path)];
+ 			}));
+ 		}, [nestWorkspaces, workspaces]);
++		const treeData = (0, react$1.useMemo)(() => {
++			const info = wbWorktreeInfoFor(workspaces);
++			const links = wbComputeWorktreeParents(workspaces, info, pathParents);
++			const protectedIds = wbTreeProtectedIds(workspaces);
++			return { links, projection: wbProjectWorktreeSessions(list, workspaces, info, links, wbWorktreeState, protectedIds), protectedIds };
++		}, [pathParents, workspaces, list, settledWorktree]);
++		const { links: worktreeLinks, projection, protectedIds } = treeData;
++		const parents = projection.parents;
++		const currentGroup = current === void 0 || !workspaceReady ? void 0 : wbTreeGroupKey(workspaces, projection, current);
++		const revealCwd = wbTreeSessionPath(list.byId[revealSessionId], protectedIds);
++		// Do not acknowledge a reveal from its old workspace while Git is resolving its new group.
++		const revealPending = revealCwd !== "" && settledWorktree?.key !== worktreeKey && !projection.groupForSession.has(revealSessionId);
++		const revealGroup = revealSessionId === void 0 || !workspaceReady || revealPending ? void 0 : wbTreeGroupKey(workspaces, projection, revealSessionId);
++		(0, react$1.useEffect)(() => {
++			if (currentGroup === void 0 || Object.hasOwn(groupExpansion, currentGroup)) return;
++			setGroupExpanded(currentGroup, true);
++		}, [currentGroup, setGroupExpanded, groupExpansion]);
++		const accountMembers = (0, react$1.useMemo)(() => new Map([
++			[``, new Set(ungroupedSessionIds)],
++			...workspaces.map((workspace) => [workspace.workspaceId, new Set(workspace.sessionIds)])
++		]), [ungroupedSessionIds, workspaces]);
+ 		const currentAncestors = (0, react$1.useMemo)(() => {
+ 			const keys = /* @__PURE__ */ new Set();
+ 			for (let key = currentGroup === void 0 ? void 0 : parents.get(currentGroup); key !== void 0; key = parents.get(key)) keys.add(key);
+@@ -11857,22 +12133,25 @@
+ 		}, [currentGroup, parents]);
+ 		const expandedGroups = (0, react$1.useMemo)(() => {
+ 			const ancestorKeys = new Set(parents.values());
+-			return [...workspaces.map((workspace) => workspace.workspaceId), ``].filter((key) => groupExpansion[key] ?? ancestorKeys.has(key));
++			return [...workspaces.map((workspace) => workspace.workspaceId), ...projection.paths.keys(), ``].filter((key) => groupExpansion[key] ?? ancestorKeys.has(key));
+ 		}, [
+ 			groupExpansion,
+ 			parents,
+-			workspaces
++			workspaces,
++			projection
+ 		]);
+-		const groups = (0, react$1.useMemo)(() => deriveGroups(list, workspaces, rowState, statuses, {
++		const groups = (0, react$1.useMemo)(() => wbWorktreeLabels(deriveGroups(list, workspaces, rowState, statuses, {
+ 			expandedGroups,
+ 			ungroupedOrder: ungroupedSessionIds
+-		}), [
++		}, projection), workspaces, worktreeLinks.worktrees), [
+ 			list,
+ 			workspaces,
+ 			rowState,
+ 			statuses,
+ 			expandedGroups,
+-			ungroupedSessionIds
++			ungroupedSessionIds,
++			worktreeLinks,
++			projection
+ 		]);
+ 		(0, react$1.useEffect)(() => {
+ 			for (let key = revealGroup; key !== void 0; key = parents.get(key)) if (groupExpansion[key] === false || key === revealGroup && groupExpansion[key] !== true) setGroupExpanded(key, true);
+@@ -11907,10 +12186,10 @@
+ 			setDrag(null);
+ 			const group = groups.find((candidate) => candidate.key === activeDrag.accountKey);
+ 			if (group === void 0) return;
+-			if (over.id === activeDrag.sessionId) return;
++			if (over.id === activeDrag.sessionId || !accountMembers.get(group.key)?.has(activeDrag.sessionId) || !accountMembers.get(group.key)?.has(over.id)) return;
+ 			const accountSessionIds = activeDrag.accountKey === `` ? ungroupedSessionIds : workspaces.find((workspace) => workspace.workspaceId === activeDrag.accountKey)?.sessionIds;
+ 			if (accountSessionIds === void 0) return;
+-			const renderedSessions = watermarkRows(group.sessions, sessionWatermarks[group.key] ?? SESSION_WATERMARK_BASE).rows;
++			const renderedSessions = watermarkRows(group.sessions, sessionWatermarks[group.key] ?? SESSION_WATERMARK_BASE).rows.filter((node) => accountMembers.get(group.key)?.has(node.id));
+ 			const nextOrder = sessionDragOrder(accountSessionIds, renderedSessions, activeDrag, over);
+ 			if (nextOrder !== void 0) setSessionOrder(activeDrag.accountKey, nextOrder);
+ 		};
+@@ -12047,7 +12326,7 @@
+ 						const sameGroupDrag = drag !== null && drag.accountKey === group.key;
+ 						const compatibleTarget = sameGroupDrag && drag.pinned === node.pinned;
+ 						const normalizeHalf = (half) => node.blank ? `after` : half;
+-						const dragProps = {
++						const dragProps = !accountMembers.get(group.key)?.has(node.id) ? void 0 : {
+ 							start: () => {
+ 								sessionDropCommitted.current = false;
+ 								setDrag({
+@@ -22190,7 +22469,53 @@
+ });
+ function shortOid$2(value) {
+ 	return value === "unversioned" ? value : value.slice(0, 7);
++}
++/* workbench-worktree-switch:begin (A4A-2197) */
++/* Existing worktrees of the session's project, offered in the Session Target menu. Choosing one opens a session in that
++   worktree's workspace, like the repository picker of the Git plugin; once the conversation has started the worktree is fixed
++   and nothing is offered. The list comes from the Git plugin's repository route; without it the menu simply has no rows. */
++function wbPathKey(value) {
++	return String(value === void 0 || value === null ? "" : value).replace(/\\/g, "/").replace(/\/+$/, "");
+ }
++function wbSessionBlank(services, sessionId) {
++	try {
++		const entry = services.sessions.list.getSnapshot().byId[sessionId];
++		return entry !== void 0 && entry !== null && entry.blank === true ? entry : null;
++	} catch (error) {
++		return null;
++	}
++}
++async function wbListWorktrees(services, sessionId, signal) {
++	const entry = wbSessionBlank(services, sessionId);
++	if (entry === null || typeof entry.cwd !== "string" || entry.cwd === "") return [];
++	const response = await fetch("/dsh-ide-git/api/repos", {
++		method: "POST",
++		headers: { "content-type": "application/json" },
++		body: JSON.stringify({ cwd: entry.cwd }),
++		signal
++	});
++	const body = await response.json();
++	if (!body || body.ok !== true || !body.data || !Array.isArray(body.data.repos)) return [];
++	return body.data.repos.filter((row) => row && row.kind === "worktree" && typeof row.path === "string" && !/--[a-z0-9]+--worktree$/i.test(wbPathKey(row.path))).map((row) => ({
++		path: row.path,
++		name: wbPathKey(row.path).split("/").pop(),
++		branch: typeof row.branch === "string" ? row.branch : ""
++	}));
++}
++async function wbOpenWorktreeSession(services, path) {
++	const key = wbPathKey(path);
++	let workspace = services.workspaces.list.getSnapshot().items.find((item) => wbPathKey(item.path) === key);
++	if (workspace === void 0) workspace = await services.workspaces.create({ path });
++	const snapshot = services.sessions.list.getSnapshot();
++	const blank = snapshot.ids.find((id) => {
++		const summary = snapshot.byId[id];
++		return summary !== void 0 && summary.blank === true && wbPathKey(summary.cwd) === key && Array.isArray(workspace.sessionIds) && workspace.sessionIds.includes(id);
++	});
++	const sessionId = blank !== void 0 ? blank : await services.sessions.create({ workspaceId: workspace.workspaceId });
++	services.sessions.open(sessionId);
++	return sessionId;
++}
++/* workbench-worktree-switch:end */
+ /** Interactive Session Target capsule with source-linked management actions. */
+ function TargetStatusAction({ sessionId, adapter, services }) {
+ 	const t = useClientTranslator();
+@@ -22204,6 +22529,7 @@
+ 	const [managerOpen, setManagerOpen] = (0, react.useState)(false);
+ 	const [cleanupConfirmOpen, setCleanupConfirmOpen] = (0, react.useState)(false);
+ 	const [pendingAction, setPendingAction] = (0, react.useState)(null);
++	const [existingWorktrees, setExistingWorktrees] = (0, react.useState)([]);
+ 	const actionScope = (0, react.useRef)(0);
+ 	const activeSession = (0, react.useRef)(sessionId);
+ 	if (activeSession.current !== sessionId) {
+@@ -22221,6 +22547,17 @@
+ 		requestWorktreeReviewRefresh(sessionId);
+ 	}, [sessionId]);
+ 	(0, react.useEffect)(() => {
++		if (!menuOpen || target?.state !== "local") {
++			setExistingWorktrees([]);
++			return;
++		}
++		const controller = new AbortController();
++		wbListWorktrees(services, sessionId, controller.signal).then((rows) => {
++			if (!controller.signal.aborted) setExistingWorktrees(rows);
++		}, () => {});
++		return () => controller.abort();
++	}, [menuOpen, target?.state, sessionId, services]);
++	(0, react.useEffect)(() => {
+ 		setTarget(null);
+ 		setLoading(true);
+ 		setError(null);
+@@ -22408,7 +22745,15 @@
+ 			id: "manager",
+ 			icon: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ReviewIcon, { name: "manager" }),
+ 			label: t("manage.linked.worktrees")
+-		}] : []
++		}] : [],
++		...existingWorktrees.length > 0 ? [{
++			type: "separator",
++			id: "existing-worktrees-separator"
++		}, ...existingWorktrees.map((row) => ({
++			id: "wt:" + row.path,
++			icon: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ReviewIcon, { name: "branch" }),
++			label: row.branch === "" ? row.name : row.name + " · " + row.branch
++		}))] : []
+ 	];
+ 	const footer = target?.capabilities.retryCleanup ? [{
+ 		id: "retry_cleanup",
+@@ -22440,6 +22785,10 @@
+ 					setMenuOpen(false);
+ 					setManagerOpen(true);
+ 				}
++				if (typeof id === "string" && id.startsWith("wt:")) {
++					setMenuOpen(false);
++					wbOpenWorktreeSession(services, id.slice(3)).catch((reason) => setError(reason instanceof Error ? reason.message : String(reason)));
++				}
+ 				if (id === "retry_cleanup") retryCleanup();
+ 				if (id === "discard") {
+ 					setMenuOpen(false);

@@ -1,0 +1,247 @@
+--- dsh-user-approval/lib/index.js
++++ dsh-user-approval/lib/index.js
+@@ -0,0 +1,1 @@
++import { ApprovalChannels } from "./approval-channel.mjs";
+@@ -92,0 +94,3 @@
++	channels = new ApprovalChannels();
++	hostPorts;
++	externalAnswerers;
+@@ -152,0 +157,56 @@
++	// Host-only ports: no capability is attached to the borrowed wire request.
++	configureHostPorts(ports) {
++		if (this.externalAnswerers?.size) throw new Error("unregister adapters before replacing ports");
++		if (!ports || typeof ports.bindApprovalPresentation !== "function" || !Number.isSafeInteger(ports.timeoutMs) || ports.timeoutMs < 1) throw new TypeError("explicit presentation port and timeout required");
++		this.hostPorts = ports;
++	}
++	registerExternalAnswerer(adapter) {
++		if (!adapter || [adapter.matches, adapter.open, adapter.verify].some(fn => typeof fn !== "function")) throw new TypeError("trusted adapter callbacks required");
++		this.externalAnswerers ??= new Set();
++		const admitted = new WeakSet();
++		const registration = this.channels.registerExternalAnswerer({matches: req => admitted.has(req), open: adapter.open});
++		const entry = { adapter, registration, admitted };
++		this.externalAnswerers.add(entry);
++		return () => { this.externalAnswerers.delete(entry); registration.unregister(); };
++	}
++	async requestWithExternal(req, session, id, entry) {
++		let active = true, arbitration, nativeOutcome, closeHandle;
++		const expiresAt = Date.now() + this.hostPorts.timeoutMs;
++		const nativeEvidence = Object.freeze({});
++		const externalDone = Promise.withResolvers();
++		const commit = ({outcome}) => {
++			const event = session.append("approval/decided", {id, outcome});
++			if (event?.type !== "approval/decided") return undefined;
++			return {askedID: event.data?.id, outcome: event.data?.outcome};
++		};
++		const unbind = this.hostPorts.bindApprovalPresentation(req, close => {
++			if (typeof close !== "function") throw new TypeError("close hook required");
++			if (!active || Date.now() >= expiresAt) { close(); return; }
++			if (closeHandle) throw new Error("duplicate presentation handle");
++			closeHandle = close;
++			arbitration = this.channels.request(req, {
++				askedID: id, owner: entry.registration.owner,
++				expiresAt,
++				valid: () => active && this.approvalStateOf(session).turnOpen && this.effectivePolicy(session) !== "never",
++				verify: input => input.evidence === nativeEvidence || entry.adapter.verify(input, req) === true,
++				commit, closePresentation: close,
++			});
++			arbitration.outcome.then(externalDone.resolve);
++		});
++		try {
++			nativeOutcome = await Promise.race([
++				this.decide(req, session).then(outcome => {
++					if (arbitration) {
++						if (outcome === "allowed-once" || outcome === "rejected") arbitration.capability.settle({outcome,evidence:nativeEvidence});
++						else arbitration.capability.invalidate();
++					}
++					return outcome;
++				}),
++				// The handle is supplied during dispatch. Polling is deliberately absent.
++				externalDone.promise,
++			]);
++			if (arbitration) return await arbitration.outcome;
++			const receipt = commit({outcome:nativeOutcome});
++			return receipt?.askedID === id && receipt.outcome === nativeOutcome ? nativeOutcome : "unavailable";
++		} finally { active = false; unbind(); }
++	}
+@@ -162,0 +223,11 @@
++		let entry;
++		if (!req.signal?.aborted && this.effectivePolicy(session) !== "never" && this.hostPorts) {
++			for (const candidate of [...(this.externalAnswerers ?? [])]) {
++				let timer, abort;
++				try {
++					const stopped = new Promise(resolve => { timer = setTimeout(() => resolve(false), this.hostPorts.timeoutMs); abort = () => resolve(false); req.signal?.addEventListener("abort", abort, {once:true}); if(req.signal?.aborted) abort(); });
++					if (await Promise.race([Promise.resolve().then(() => candidate.adapter.matches(req)).catch(() => false), stopped]) === true && !req.signal?.aborted && req.agent.session === session && this.approvalStateOf(session).turnOpen && this.effectivePolicy(session) === "ask" && this.externalAnswerers.has(candidate)) { candidate.admitted.add(req); entry = candidate; break; }
++				} finally { clearTimeout(timer); req.signal?.removeEventListener("abort", abort); }
++			}
++		}
++		if (entry) return this.requestWithExternal(req, session, id, entry);
+--- /dev/null
++++ dsh-user-approval/lib/approval-channel.mjs
+@@ -0,0 +1,128 @@
++/** Host-only arbitration primitive. Not an installed DSH integration or authentication provider. */
++export class ApprovalChannels {
++  #entries = new Map();
++  #disposed = false;
++  #owners = new Map();
++  constructor({ clock = Date.now, schedule = setTimeout, cancel = clearTimeout, maxEntries = 1024, closeTimeoutMs = 1000 } = {}) {
++    if (!Number.isSafeInteger(maxEntries) || maxEntries < 1 || maxEntries > 100000 || !Number.isSafeInteger(closeTimeoutMs) || closeTimeoutMs < 1 || closeTimeoutMs > 60000) throw new TypeError('positive bounds required');
++    Object.defineProperties(this, { maxEntries: { value: maxEntries }, closeTimeoutMs: { value: closeTimeoutMs } });
++    this.clock = clock; this.schedule = schedule; this.cancel = cancel;
++  }
++  registerExternalAnswerer({ matches, open }) {
++    if (this.#disposed) throw new Error('channels disposed');
++    if (this.#owners.size >= this.maxEntries) throw new Error('owner capacity exhausted');
++    if (typeof matches !== 'function' || typeof open !== 'function') throw new TypeError('callbacks required');
++    const owner = { active: true, matches, open, pending: new Set() };
++    const token = Object.freeze({});
++    this.#owners.set(token, owner);
++    return Object.freeze({
++      owner: token,
++      unregister: () => {
++        if (!owner.active) return;
++        owner.active = false;
++        this.#owners.delete(token);
++        for (const stop of [...owner.pending]) stop();
++      },
++    });
++  }
++  /**
++   * verify is trusted in-process verification, never a caller-supplied authority string.
++   * commit must synchronously return { askedID, outcome } from its accepted log event.
++   * An invalid receipt is an adapter contract violation: the log may already contain
++   * an event, but no grant is released, no retry is made, and no log rewrite is claimed.
++   * Terminal IDs retain bounded tombstones until dispose; capacity exhaustion fails closed.
++   */
++  request(request, { askedID, owner, expiresAt, valid, verify, commit, closePresentation }) {
++    if (typeof askedID !== 'string' || !askedID || !Number.isFinite(expiresAt)) throw new TypeError('binding required');
++    for (const fn of [valid, verify, commit, closePresentation]) if (typeof fn !== 'function') throw new TypeError('explicit callbacks required');
++    if (this.#entries.has(askedID)) throw new Error('duplicate askedID');
++    owner = this.#owners.get(owner);
++    if (this.#disposed || !owner?.active) throw new Error('inactive owner');
++    if (this.#entries.size >= this.maxEntries) throw new Error('askedID capacity exhausted');
++    const completion = Promise.withResolvers();
++    const closed = Promise.withResolvers();
++    const presentation = Promise.withResolvers();
++    const entry = { state: 'pending', terminal: null };
++    this.#entries.set(askedID, entry);
++    let timer, presentationClosed = false;
++    const close = () => {
++      if (presentationClosed) return;
++      presentationClosed = true;
++      let settled = false;
++      const report = result => { if (settled) return; settled = true; clearTimeout(deadline); presentation.resolve(Object.freeze(result)); };
++      const deadline = setTimeout(() => report({ closed: false, reason: 'close-timeout' }), this.closeTimeoutMs);
++      try {
++        Promise.resolve(closePresentation()).then(
++          () => report({ closed: true }),
++          () => report({ closed: false, reason: 'close-failed' }),
++        );
++      } catch { report({ closed: false, reason: 'close-failed' }); }
++    };
++    const current = () => {
++      try { return !this.#disposed && owner.active && valid(request) === true; } catch { return false; }
++    };
++    const finish = (outcome, reason, evidence) => {
++      if (entry.state !== 'pending') return { accepted: false, state: entry.state };
++      if (request.signal?.aborted) { outcome = 'cancelled'; reason = 'abort'; }
++      else if (this.clock() >= expiresAt) { outcome = 'cancelled'; reason = 'expired'; }
++      else if (!current()) { outcome = 'unavailable'; reason = 'invalidated'; }
++      // A trusted validator may synchronously reenter; never overwrite its winner.
++      if (entry.state !== 'pending') return { accepted: false, state: entry.state };
++      entry.state = 'committing';
++      let committed = false, observedAudit;
++      try {
++        const event = commit(Object.freeze({ askedID, outcome, reason, evidence }));
++        if (event && typeof event.then === 'function') { Promise.resolve(event).catch(() => {}); throw new Error('synchronous commit required'); }
++        if (!event || event.askedID !== askedID || event.outcome !== outcome) {
++          if (event && ['allowed-once', 'rejected', 'cancelled', 'unavailable'].includes(event.outcome)) observedAudit = Object.freeze({ askedIDMatches: event.askedID === askedID, outcome: event.outcome });
++          outcome = 'unavailable'; reason = 'audit-contract-violation';
++        } else committed = true;
++      } catch { outcome = 'unavailable'; reason = 'audit-commit-failed'; }
++      // The synchronous commit is the linearization point. Postcommit invalidation cannot rewrite it.
++      entry.state = 'terminal';
++      delete entry.invalidate;
++      entry.terminal = Object.freeze({ accepted: committed, committed, askedID, outcome, reason, ...(observedAudit ? { observedAudit } : {}) });
++      if (!this.#disposed) this.#entries.set(askedID, Object.freeze({ state: 'terminal' }));
++      this.cancel(timer); request.signal?.removeEventListener('abort', abort); owner.pending.delete(unload);
++      closed.resolve(entry.terminal); completion.resolve(outcome); close();
++      return entry.terminal;
++    };
++    const abort = () => finish('cancelled', 'abort');
++    const unload = () => finish('unavailable', 'unregistered');
++    const capability = Object.freeze({
++      askedID,
++      closed: closed.promise,
++      presentation: presentation.promise,
++      settle: input => {
++        if (entry.state !== 'pending') return { accepted: false, state: entry.state };
++        if (!input || !['allowed-once', 'rejected'].includes(input.outcome)) return { accepted: false, reason: 'invalid-decision' };
++        let verified = false;
++        try { verified = verify(input, request) === true; } catch { /* invalid evidence does not claim CAS */ }
++        if (!verified) return { accepted: false, reason: 'unverified' };
++        const receipt = finish(input.outcome, 'decision', input.evidence);
++        return receipt.outcome === input.outcome ? receipt : { ...receipt, accepted: false };
++      },
++      invalidate: () => finish('unavailable', 'invalidated'),
++    });
++    entry.invalidate = capability.invalidate;
++    owner.pending.add(unload); request.signal?.addEventListener('abort', abort, { once: true });
++    timer = this.schedule(() => finish('cancelled', 'expired'), Math.max(0, expiresAt - this.clock()));
++    if (request.signal?.aborted || !current() || this.clock() >= expiresAt) finish('unavailable', 'invalidated');
++    else {
++      try {
++        if (owner.matches(request) !== true) finish('unavailable', 'owner-mismatch');
++        else Promise.resolve(owner.open(request, capability)).catch(() => finish('unavailable', 'open-failed'));
++      } catch { finish('unavailable', 'open-failed'); }
++    }
++    return Object.freeze({ outcome: completion.promise, capability });
++  }
++  /** Bounded non-sensitive lifecycle diagnostics. */
++  get counts() { return Object.freeze({ entries: this.#entries.size, owners: this.#owners.size }); }
++  dispose() {
++    if (this.#disposed) return;
++    this.#disposed = true;
++    // Pending invalidation closures are retained only for live requests.
++    for (const entry of this.#entries.values()) entry.invalidate?.();
++    this.#entries.clear(); this.#owners.clear();
++  }
++}
+--- dsh-api-remotes/lib/index.js
++++ dsh-api-remotes/lib/index.js
+@@ -0,0 +1,10 @@
++
++const approvalPresentations = new WeakMap();
++/** Host-only identity binding. Never attaches data to the borrowed request. */
++function bindApprovalPresentation(request, onHandle) {
++  if (!request || typeof request !== 'object' || typeof onHandle !== 'function') throw new TypeError('presentation binding required');
++  if (approvalPresentations.has(request)) throw new Error('presentation already bound');
++  const entry = { active: true, onHandle };
++  approvalPresentations.set(request, entry);
++  return () => { entry.active = false; if (approvalPresentations.get(request) === entry) approvalPresentations.delete(request); };
++}
+@@ -106,0 +117,1 @@
++
+@@ -142,1 +153,2 @@
+-	}
++	},
++
+@@ -150,0 +163,1 @@
++	ctx.provide("approvalPresentation", Object.freeze({ bindApprovalPresentation }));
+@@ -237,0 +251,1 @@
++	const presentationEntry = event === 'approval/request' ? approvalPresentations.get(request) : undefined;
+@@ -250,1 +264,2 @@
+-		reject: settled.reject
++		reject: settled.reject,
++        ...(presentationEntry !== undefined ? { presentation: { bind: close => { if (presentationEntry.active) presentationEntry.onHandle(close); else close(); } } } : {})
+@@ -261,1 +276,1 @@
+-export { API_REMOTE_FORWARDED_EVENTS, apply, inject };
++export { bindApprovalPresentation, API_REMOTE_FORWARDED_EVENTS, apply, inject };
+--- dsh-api-gateway/lib/index.js
++++ dsh-api-gateway/lib/index.js
+@@ -1133,0 +1134,6 @@
++            if (source.presentation !== undefined) {
++                const closed = Object.assign(new Error('Approval presentation closed'), { code: 'approval/presentation-closed' });
++                try { source.presentation.bind(() => this.cancelRemoteEvent(pending, closed)); }
++                catch { this.cancelRemoteEvent(pending, closed); }
++                if (this.pendingRemoteEvents.get(id) !== pending) return;
++            }

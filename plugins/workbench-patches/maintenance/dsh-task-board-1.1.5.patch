@@ -1,0 +1,603 @@
+--- a/lib/client.js
++++ b/lib/client.js
+@@ -1,5 +1,5 @@
+ // DSH 项目任务看板 — browser half（手工构建的 web bundle，仅依赖基线外部模块 react）。
+-// 注册到 conversation.view（order 20 → 对话 → 轨迹 → 任务看板）；数据经 /api/task-board 走 host。
++// 注册到 conversation.view（order 2：对话之后、编队之前；Workbench 补丁，原版 20）；数据经 /api/task-board 走 host。
+ window.__ModuleLoader__.load({
+ 	id: '@etony668/dsh-task-board',
+ 	factory: (require) => {
+@@ -28,7 +28,7 @@
+ 		}
+ 		var I18N = {
+ 			zh: {
+-				tabLabel: '任务看板',
++				tabLabel: '任务看板', unreadDot: '有未读更新',
+ 				kindMain: '主任务', kindSub: '子任务', kindTmp: '临时任务',
+ 				boundaryEmpty: '尚未定义任务边界。', editTip: '编辑标题与任务边界',
+ 				boundary: '任务边界', addSub: '+ 子任务', addTmp: '+ 临时任务', del: '删除',
+@@ -38,7 +38,7 @@
+ 				titlePh: '输入任务标题', rootTitlePh: '输入主任务标题',
+ 				addRoot: '添加主任务', cancel: '取消',
+ 				boardTitleSuffix: '项目任务看板', noProject: '未选择项目',
+-				switchProject: '切换项目', switchProjectHint: '选择或输入项目目录（每个项目独立存储看板）',
++				switchProject: '切换项目', switchProjectHint: '临时查看其他项目（仅当前会话；同工作区共享任务）', returnWorkspace: '返回当前工作区', followingWorkspace: '跟随当前工作区', viewingProject: '临时查看其他项目',
+ 				switchProjectPh: '例如 D:\\work\\myproject 或 /Users/me/project',
+ 				switchProjectGo: '切换', switchProjectCancel: '取消', switchProjectNone: '（没有可选的已知目录）',
+ 				switchProjectBrowse: '浏览…', switchProjectNoPicker: '当前环境不支持目录选择器，请直接粘贴或输入路径',
+@@ -63,7 +63,7 @@
+ 				jumpText: '查看最新任务看板',
+ 			},
+ 			en: {
+-				tabLabel: 'Task Board',
++				tabLabel: 'Task Board', unreadDot: 'Unread updates',
+ 				kindMain: 'Main task', kindSub: 'Subtask', kindTmp: 'Temporary task',
+ 				boundaryEmpty: 'No task boundary defined yet.', editTip: 'Edit title and task boundary',
+ 				boundary: 'Boundary', addSub: '+ Subtask', addTmp: '+ Temporary task', del: 'Delete',
+@@ -73,7 +73,7 @@
+ 				titlePh: 'Task title', rootTitlePh: 'Main task title',
+ 				addRoot: 'Add main task', cancel: 'Cancel',
+ 				boardTitleSuffix: 'Task Board', noProject: 'No project selected',
+-				switchProject: 'Switch project', switchProjectHint: 'Pick or type a project directory (each project keeps its own board)',
++				switchProject: 'Switch project', switchProjectHint: 'View another project in this session only', returnWorkspace: 'Return to workspace', followingWorkspace: 'Following workspace', viewingProject: 'Viewing another project',
+ 				switchProjectPh: 'e.g. D:\\work\\myproject or /Users/me/project',
+ 				switchProjectGo: 'Switch', switchProjectCancel: 'Cancel', switchProjectNone: '(no known directories)',
+ 				switchProjectBrowse: 'Browse…', switchProjectNoPicker: 'Directory picker unavailable here — paste or type the path instead',
+@@ -247,9 +247,28 @@
+ 					children.map(function (child) { return el(TaskNode, { task: child, api: api, all: all, depth: depth + 1, key: child.id }); })) : null);
+ 		}
+ 
++		function tbWorkspace(ctx, id) {
++			try {
++				var sessions = ctx.get('sessions'), snapshot = sessions.list.getSnapshot();
++				var row = snapshot.byId[id];
++				return row && (row.projectionValues && row.projectionValues.workingDirectory || row.cwd) || '';
++			} catch (e) { return ''; }
++		}
++		function tbOverride(id, value) {
++			var key = 'dsh-taskboard-session-project:' + id;
++			try {
++				if (value === undefined) return window.sessionStorage.getItem(key) || '';
++				if (value) window.sessionStorage.setItem(key, value);
++				else window.sessionStorage.removeItem(key);
++			} catch (e) { }
++			return value || '';
++		}
+ 		function TaskBoardView(props) {
+ 			var sessionId = props.sessionId, tctx = props.tctx, actions = props.actions;
+ 			var state = React.useState(''), projectPath = state[0], setProjectPath = state[1];
++			var ws = React.useState(function () { return tbWorkspace(tctx, sessionId); }), workspacePath = ws[0], setWorkspacePath = ws[1];
++			var ov = React.useState(function () { return tbOverride(sessionId); }), overridePath = ov[0], setOverridePath = ov[1];
++			var requestRef = React.useRef(0), mountedRef = React.useRef(true);
+ 			var state2 = React.useState(null), board = state2[0], setBoard = state2[1];
+ 			var state3 = React.useState(''), error = state3[0], setError = state3[1];
+ 			var statePicker = React.useState(false), pickerOpen = statePicker[0], setPickerOpen = statePicker[1];
+@@ -294,9 +313,10 @@
+ 			var childPanelRefs = React.useRef({});
+ 
+ 			var MAIN_WIDTH = 280, CHILD_WIDTH = 280, GAP = 20, MAIN_KEY = '__main__';
+-			var TB_SHORT_REV = 'b9';
++			var TB_SHORT_REV = 'b10-session';
+ 
+ 			function refreshBoard(next) {
++				if (!mountedRef.current || next.project_path !== projectPathRef.current) return;
+ 				setBoard(function (current) { return !current || next.revision !== current.revision ? next : current; });
+ 			}
+ 
+@@ -337,20 +357,15 @@
+ 				}).catch(function () { setPickerList([]); });
+ 			}
+ 
+-			async function switchProject(target) {
++			function switchProject(target) {
+ 				var next = String(target || '').trim();
+ 				if (!next) return;
+-				try {
+-					var r = await tbApi('pickProject', { projectPath: next });
+-					try { window.localStorage.setItem('dsh-taskboard-project-path', r.projectPath); } catch (e2) { }
+-					setProjectPath(r.projectPath);
+-					refreshBoard(r.board);
+-					setError('');
+-					setPickerOpen(false);
+-				} catch (e) {
+-					setError(String((e && e.message) || e));
+-				}
++				var override = next === workspacePath ? '' : next;
++				tbOverride(sessionId, override); setOverridePath(override); setPickerOpen(false);
+ 			}
++			function returnWorkspace() {
++				tbOverride(sessionId, ''); setOverridePath(''); setPickerOpen(false);
++			}
+ 
+ 			function renderPicker() {
+ 				return el('div', { className: 'dsh-tb-picker' },
+@@ -376,49 +391,56 @@
+ 
+ 			async function refreshQuiet() {
+ 				if (!projectPath) return;
++				var request = requestRef.current;
+ 				try {
+ 					var r = await tbApi('get', { projectPath: projectPath });
++					if (request !== requestRef.current) return;
+ 					refreshBoard(r.board);
+ 				} catch (e) { /* keep last board */ }
+ 			}
+ 
+ 			React.useEffect(function () {
+-				var alive = true;
++				mountedRef.current = true;
++				var sessions = tctx.get('sessions');
++				function syncWorkspace() { setWorkspacePath(tbWorkspace(tctx, sessionId)); }
++				syncWorkspace();
++				var unsubscribe = sessions && sessions.list && sessions.list.subscribe(syncWorkspace);
++				return function () {
++					mountedRef.current = false;
++					requestRef.current += 1;
++					if (typeof unsubscribe === 'function') unsubscribe();
++				};
++			}, [sessionId]);
++
++			React.useEffect(function () {
++				var alive = true, request = ++requestRef.current;
++				projectPathRef.current = '';
++				layoutHydratedRef.current = false;
++				dragRef.current = null;
++				setProjectPath(''); setBoard(null); setPositions({}); setLayers({}); setCollapsed({});
++				setManual(null); setEditTask(null); setError('');
+ 				async function boot() {
+ 					try {
+-						// 把本机记住的项目路径一并上报：新版 DSH 的会话 header.cwd 是可选字段，
+-						// 很多会话（从工作区打开/恢复/子代理）没有它，客户端这个来源最可靠。
+-						var rememberedPath = null;
+-						try { rememberedPath = window.localStorage.getItem('dsh-taskboard-project-path') || null; } catch (e1) { rememberedPath = null; }
+-						var r = await tbApi('init', rememberedPath ? { sessionId: sessionId, projectPath: rememberedPath } : { sessionId: sessionId });
+-						if (!alive) return;
+-						tbProjectPath = r.projectPath;
+-						try { window.localStorage.setItem('dsh-taskboard-project-path', r.projectPath); } catch (e0) { }
+-						var serverPositions = r.board && r.board.layout && r.board.layout.positions && typeof r.board.layout.positions === 'object' ? r.board.layout.positions : {};
+-						var serverLayers = r.board && r.board.layout && r.board.layout.layers && typeof r.board.layout.layers === 'object' ? r.board.layout.layers : {};
+-						var hasServerLayout = Object.keys(serverPositions).length > 0 || Object.keys(serverLayers).length > 0;
+-						var restoredPositions = serverPositions;
+-						var restoredLayers = serverLayers;
+-						if (!hasServerLayout) {
+-							try {
+-								var stored = window.localStorage.getItem('dsh-taskboard-pos:' + r.projectPath);
+-								if (stored) restoredPositions = JSON.parse(stored) || {};
+-							} catch (e1) { restoredPositions = {}; }
+-							try {
+-								var stored2 = window.localStorage.getItem('dsh-taskboard-layers:' + r.projectPath);
+-								if (stored2) restoredLayers = JSON.parse(stored2) || {};
+-							} catch (e2) { restoredLayers = {}; }
++						var r = await tbApi('init', overridePath ? { sessionId: sessionId, projectPath: overridePath } : { sessionId: sessionId });
++						if (!alive || request !== requestRef.current) return;
++						var restoredPositions = r.board && r.board.layout && r.board.layout.positions || {};
++						var restoredLayers = r.board && r.board.layout && r.board.layout.layers || {};
++						if (!Object.keys(restoredPositions).length && !Object.keys(restoredLayers).length) {
++							try { restoredPositions = JSON.parse(window.localStorage.getItem('dsh-taskboard-pos:' + r.projectPath) || '{}') || {}; } catch (e) { restoredPositions = {}; }
++							try { restoredLayers = JSON.parse(window.localStorage.getItem('dsh-taskboard-layers:' + r.projectPath) || '{}') || {}; } catch (e) { restoredLayers = {}; }
+ 						}
++						projectPathRef.current = r.projectPath;
+ 						layoutHydratedRef.current = true;
+-						setProjectPath(r.projectPath); setBoard(r.board); setError('');
++						setProjectPath(r.projectPath); setBoard(r.board);
+ 						setPositions(restoredPositions); setLayers(restoredLayers);
++						if (tbSessionId === sessionId) tbProjectPath = r.projectPath;
+ 					} catch (e) {
+-						if (alive) setError(String(e && e.message || e));
++						if (alive && request === requestRef.current) setError(String(e && e.message || e));
+ 					}
+ 				}
+ 				boot();
+ 				return function () { alive = false; };
+-			}, [sessionId]);
++			}, [sessionId, workspacePath, overridePath]);
+ 
+ 			// 键盘返回：Tab（或 Esc）切回「对话」视图；焦点在输入类元素时不劫持。
+ 			React.useEffect(function () {
+@@ -443,28 +465,17 @@
+ 			}, []);
+ 			React.useEffect(function () {
+ 				if (!projectPath) return;
+-				// 切进看板 5 秒后标记已读（避免快进快出误标）。
+-				// 必须走 DSH 的 timer 服务：沙箱里 window.setTimeout / 裸定时器都不会触发。
++				// Workbench 补丁（A4A-2187）：切进看板立刻标记已读并立刻去掉点；原版等 5 秒才标记，点消失得慢。
+ 				function markSeen() {
++					var request = requestRef.current;
++					// 本地的点先去掉；接口失败时，离开看板后的下一次轮询按服务端的未读状态重新判断。
++					if (tbUnread === 'red') { tbUnread = ''; tbUpdateDot(); }
+ 					tbApi('markSeen', { projectPath: projectPath }).then(function () {
+-						if (tbUnread === 'red') { tbUnread = 'green'; tbUpdateDot(); }
++						if (!mountedRef.current || request !== requestRef.current || tbSessionId !== sessionId || tbProjectPath !== projectPath) return;
++						if (tbUnread === 'red') { tbUnread = ''; tbUpdateDot(); }
+ 					}).catch(function () { });
+ 				}
+-				var tctx = props.tctx;
+-				var dispose = null;
+-				try {
+-					if (tctx && tctx.timer && typeof tctx.timer.timeout === 'function') {
+-						dispose = tctx.timer.timeout(markSeen, 5000);
+-					} else {
+-						dispose = window.setTimeout(markSeen, 5000);
+-					}
+-				} catch (e) { dispose = null; }
+-				return function () {
+-					try {
+-						if (typeof dispose === 'function') dispose();
+-						else if (dispose) window.clearTimeout(dispose);
+-					} catch (e2) { /* ignore */ }
+-				};
++				markSeen();
+ 			}, [projectPath]);
+ 
+ 			React.useEffect(function () {
+@@ -557,9 +568,10 @@
+ 				return tctx.interval(async function () {
+ 					try {
+ 						var r = await tbApi('revision', { projectPath: projectPath });
++						if (!mountedRef.current || projectPathRef.current !== projectPath) return;
+ 						if (tbLastRev === null) tbLastRev = r.revision;
+ 						else if (r.revision !== tbLastRev) {
+-							if (tbUnread === 'red') { tbUnread = 'green'; tbUpdateDot(); }
++							if (tbUnread === 'red') { tbUnread = ''; tbUpdateDot(); }
+ 							tbLastRev = r.revision;
+ 						}
+ 						if (r.revision !== board.revision || r.updated_at_ms !== board.updated_at_ms) await refreshQuiet();
+@@ -744,33 +756,41 @@
+ 			}
+ 
+ 			async function toggle(task) {
++				var request = requestRef.current;
+ 				try {
+ 					var r = await tbApi('update', { projectPath: projectPath, taskId: task.id, patch: { completed: !task.completed } });
++					if (!mountedRef.current || request !== requestRef.current) return;
+ 					refreshBoard(r.board); setError('');
+-				} catch (e) { setError(String(e && e.message || e)); }
++				} catch (e) { if (!mountedRef.current || request !== requestRef.current) return; setError(String(e && e.message || e)); }
+ 			}
+ 			async function saveEdit() {
+ 				if (!editTask) return;
+ 				var title = editTitle.trim();
+ 				if (!title) { setError(t('titleRequired')); return; }
++				var request = requestRef.current;
+ 				try {
+ 					var r = await tbApi('update', { projectPath: projectPath, taskId: editTask.id, patch: { title: title, boundary: editBoundary } });
++					if (!mountedRef.current || request !== requestRef.current) return;
+ 					refreshBoard(r.board); setEditTask(null); setError('');
+-				} catch (e) { setError(String(e && e.message || e)); }
++				} catch (e) { if (!mountedRef.current || request !== requestRef.current) return; setError(String(e && e.message || e)); }
+ 			}
+ 			async function deleteTask(task) {
++				var request = requestRef.current;
+ 				try {
+ 					var r = await tbApi('delete', { projectPath: projectPath, taskId: task.id });
++					if (!mountedRef.current || request !== requestRef.current) return;
+ 					refreshBoard(r.board); setManual(null); setError('');
+-				} catch (e) { setError(String(e && e.message || e)); }
++				} catch (e) { if (!mountedRef.current || request !== requestRef.current) return; setError(String(e && e.message || e)); }
+ 			}
+ 			async function createTask(kind, parent) {
+ 				var title = manualTitle.trim();
+ 				if (!title) { setError(t('titleRequired')); return; }
++				var request = requestRef.current;
+ 				try {
+ 					var r = await tbApi('create', { projectPath: projectPath, parentId: parent ? parent.id : null, title: title, details: '', boundary: t('boundaryTpl'), kind: kind });
++					if (!mountedRef.current || request !== requestRef.current) return;
+ 					refreshBoard(r.board); setManual(null); setError('');
+-				} catch (e) { setError(String(e && e.message || e)); }
++				} catch (e) { if (!mountedRef.current || request !== requestRef.current) return; setError(String(e && e.message || e)); }
+ 			}
+ 
+ 			var api = {
+@@ -802,7 +822,9 @@
+ 						el('strong', null, ((board && board.project_name) ? board.project_name + ' · ' : '') + t('boardTitleSuffix')),
+ 						el('div', { className: 'dsh-tb-projectline' },
+ 							el('span', { className: 'dsh-tb-projectpath', title: projectPath }, projectPath || t('noProject')),
+-							el('button', { type: 'button', className: 'dsh-tb-switch', onClick: openPicker, title: t('switchProject') }, t('switchProject')))),
++							el('button', { type: 'button', className: 'dsh-tb-switch', onClick: openPicker, title: t('switchProject') }, t('switchProject')),
++							el('span', null, overridePath ? t('viewingProject') : t('followingWorkspace')),
++							overridePath ? el('button', { type: 'button', className: 'dsh-tb-switch', onClick: returnWorkspace }, t('returnWorkspace')) : null)),
+ 					el('div', { className: 'dsh-tb-progress' }, completedCount + '/' + allTasks.length),
+ 					el('span', { style: { color: 'var(--dsw-alias-label-secondary)', fontSize: '10px', fontFamily: 'Menlo, monospace' } }, 'v1.1.5 · r' + TB_SHORT_REV)),
+ 				error ? el('div', { className: 'dsh-tb-error' }, error) : null,
+@@ -888,51 +910,81 @@
+ 								el('button', { type: 'button', onClick: function () { setEditTask(null); } }, t('cancel')))))) : null);
+ 		}
+ 
+-		var tbUnread = '', tbLastRev = null, tbViewActive = false, tbProjectPath = null;
+-		try { tbProjectPath = window.localStorage.getItem('dsh-taskboard-project-path') || null; } catch (e0) { }
+-		function tbDotSuffix() { return tbUnread === 'red' ? ' \u{1F534}' : (tbUnread === 'green' ? ' \u{1F7E2}' : ''); }
++		var tbUnread = '', tbLastRev = null, tbViewActive = false, tbProjectPath = null, tbSessionId = null;
++		// Workbench 补丁（A4A-2187）：未读标记改成与界面一致的小圆点（不再用表情符号）。蓝点＝看板有未读更新，在标签文字右边；看过之后消失，
++		// 不再有「已读」绿点。按 data-conversation-tabs 里文字完全相同的 tab 定位，点是它的子元素；tab 已是正确状态时不写 DOM。
++		var TB_DOT_ATTR = 'data-workbench-tab-dot';
++		function tbEnsureDotStyle() {
++			if (document.querySelector('style[data-workbench-tab-dot-style]')) return;
++			var style = document.createElement('style');
++			style.setAttribute('data-workbench-tab-dot-style', '');
++			style.textContent = '[data-workbench-tab-dot]{display:inline-block;width:7px;height:7px;margin-left:3px;border-radius:50%;vertical-align:top;margin-top:4.5px;margin-top:calc((1lh - 7px) / 2);background:var(--dsw-alias-label-secondary)}'
++				+ '[data-workbench-tab-dot][data-tone="blue"]{background:var(--dsw-alias-state-business-primary)}';
++			(document.head || document.documentElement).appendChild(style);
++		}
++		// 最里面那个装着标签文字的元素：圆点放在文字右边，不依赖 tab 自己的布局。
++		function tbLabelHost(tab) {
++			var node = tab;
++			for (;;) {
++				var next = null;
++				for (var k = 0; k < node.children.length; k += 1) {
++					var c = node.children[k];
++					if (!c.hasAttribute(TB_DOT_ATTR) && String(c.textContent || '').trim() !== '') { next = c; break; }
++				}
++				if (!next) return node;
++				node = next;
++			}
++		}
+ 		function tbUpdateDot() {
+ 			try {
+-				var header = document.querySelector('[data-slot="conversation.session.header"]') || document;
+-				var tablist = header.querySelector('[role="tablist"]');
+-				var root = tablist || header;
+-				var nodes = root.querySelectorAll('button, [role="tab"], [role="button"], [role="tablist"] *');
++				var show = tbUnread === 'red';
++				if (show) tbEnsureDotStyle();
+ 				var base = t('tabLabel');
+-				var suffix = tbDotSuffix();
+-				var found = 0;
+-				for (var i = 0; i < nodes.length; i += 1) {
+-					var n = nodes[i];
+-					var txt = String(n.textContent || '').trim();
+-					if (txt.indexOf(base) === -1) continue;
+-					if (tbUnread === 'red' || tbUnread === 'green') {
+-						n.innerHTML = base + ' <span style="font-size:8px;vertical-align:middle;line-height:1">' + (tbUnread === 'red' ? '\u{1F534}' : '\u{1F7E2}') + '</span>';
+-					} else {
+-						n.textContent = base;
++				var tabs = document.querySelectorAll('[data-conversation-tabs] [role="tab"]');
++				for (var i = 0; i < tabs.length; i += 1) {
++					var tab = tabs[i];
++					if (String(tab.textContent || '').trim() !== base) continue;
++					var dot = tab.querySelector('[' + TB_DOT_ATTR + ']');
++					if (!show) { if (dot) dot.parentNode.removeChild(dot); continue; }
++					if (!dot) {
++						dot = document.createElement('span');
++						dot.setAttribute(TB_DOT_ATTR, '');
++						dot.setAttribute('role', 'img');
++						dot.setAttribute('data-tone', 'blue');
++						dot.setAttribute('aria-label', t('unreadDot'));
+ 					}
+-					found = 1;
+-					break;
++					var host = tbLabelHost(tab);
++					if (dot.parentNode !== host) host.appendChild(dot);
+ 				}
+ 			} catch (e) { }
+ 		}
+ 		async function tbPollRevision() {
+-			if (typeof fetch !== 'function') return;
++			if (typeof fetch !== 'function' || !tbSessionId || !tbProjectPath) return;
+ 			try {
+-				var payload = { op: 'revision' };
++				var polledSession = tbSessionId, polledProject = tbProjectPath;
++				var payload = { op: 'revision', sessionId: polledSession };
+ 				if (tbProjectPath) payload.projectPath = tbProjectPath;
+ 				var resp = await fetch('/api/task-board', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+ 				if (!resp.ok) return;
+ 				var data = await resp.json();
++				if (polledSession !== tbSessionId || polledProject !== tbProjectPath) return;
+ 				var rev = data && data.revision;
+ 				if (typeof rev !== 'number') return;
+ 				if (data.indicator === 'red' || data.unread) {
+ 					if (!tbViewActive || tbUnread === 'red') { tbUnread = 'red'; tbUpdateDot(); }
+-				} else if (data.indicator === 'green') {
+-					if (tbUnread !== 'green') { tbUnread = 'green'; tbUpdateDot(); }
+ 				} else if (tbUnread === 'red') {
+ 					tbUnread = ''; tbUpdateDot();
++				} else {
++					tbUpdateDot();
+ 				}
+ 			} catch (e) { }
+ 		}
++		// 头部工具区和看板标签都要知道当前会话与项目：轮询不能等用户先点开看板标签。
++		function tbBindSession(ctx, sessionId) {
++			if (!sessionId) return;
++			if (tbSessionId !== sessionId) { tbSessionId = sessionId; tbUnread = ''; tbLastRev = null; }
++			tbProjectPath = tbOverride(sessionId) || tbWorkspace(ctx, sessionId) || null;
++		}
+ 		var jumpActionsBySession = {};
+ 		function TbUnreadHost(props) {
+ 			React.useEffect(function () {
+@@ -982,8 +1034,10 @@
+ 					if (node.tagName === 'A' && anchor === null) { anchor = node; href = String(node.getAttribute('href') || ''); }
+ 					node = node.parentElement;
+ 				}
++				// 本地补丁（2026-11-17）：只认真正被点中的链接；不再用外层容器的 textContent 兜底，避免点消息正文误跳转。
+ 				if (href.indexOf('dsh-view-taskboard') === -1) {
+-					var text = String(event.target && event.target.textContent || '').trim();
++					if (anchor === null) return;
++					var text = String(anchor.textContent || '').trim();
+ 					if (text.indexOf(t('jumpText')) === -1 && text.indexOf('查看最新任务看板') === -1 && text.indexOf('View latest task board') === -1) return;
+ 				}
+ 				var m = href.match(/[?&]session=([A-Za-z0-9_-]+)/);
+@@ -1070,10 +1124,10 @@
+ 			}
+ 
+ 			slots.inject('conversation.session.header.utilities', function () {
+-				return slots.register({ name: 'conversation.session.header.utilities', id: 'dsh-task-board-unread', order: 9999 }, function () { return el(TbUnreadHost, { tctx: ctx }); });
++				return slots.register({ name: 'conversation.session.header.utilities', id: 'dsh-task-board-unread', order: 9999, inject: function (sessionId) { tbBindSession(ctx, sessionId); return {}; } }, function () { return el(TbUnreadHost, { tctx: ctx }); });
+ 			});
+ 			slots.inject('conversation.view', function () {
+-				return slots.register({ name: 'conversation.view', id: 'taskboard', order: 20, label: function () { return t('tabLabel'); }, inject: function (sessionId, viewActions) { jumpActionsBySession[sessionId] = viewActions; jumpActionsBySession['__current__'] = viewActions; return { actions: viewActions }; } }, function (props) { return el(TaskBoardView, { sessionId: props.sessionId, tctx: ctx, actions: props.actions }); });
++				return slots.register({ name: 'conversation.view', id: 'taskboard', order: 2, label: function () { return t('tabLabel'); }, inject: function (sessionId, viewActions) { tbBindSession(ctx, sessionId); jumpActionsBySession[sessionId] = viewActions; jumpActionsBySession['__current__'] = viewActions; return { actions: viewActions }; } }, function (props) { return el(TaskBoardView, { key: props.sessionId, sessionId: props.sessionId, tctx: ctx, actions: props.actions }); });
+ 			});
+ 		}
+ 
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -7,9 +7,8 @@
+ import { join } from 'node:path'
+ 
+ export const name = 'task-board'
+-let lastProjectPath = null
+ let knownProjects = []
+-export const inject = ['tools', 'skills', 'webServer', 'sessions']
++export const inject = ['tools', 'skills', 'webServer', 'sessions', 'workingDirectory', 'sessionQuery']
+ 
+ // ---------- 存储根 ----------
+ function storageRoot() {
+@@ -27,7 +26,6 @@
+   if (!text || !knownProjects.includes(text)) {
+     if (!text) return
+   }
+-  lastProjectPath = text
+   knownProjects = [text].concat(knownProjects.filter((item) => item !== text)).slice(0, 30)
+   void writeFile(knownProjectsFile(), JSON.stringify(knownProjects, null, 2), 'utf8').catch(() => {})
+ }
+@@ -51,52 +49,18 @@
+ }
+ 
+ // 从会话元数据推断项目目录候选（init 与 knownProjects 共用；新版 DSH 的 header.cwd 是可选的）。
+-function sessionCandidates(sessions, sessionId) {
+-  const out = []
+-  const push = (value) => {
+-    if (typeof value !== 'string') return
+-    const text = value.trim()
+-    if (isAbsoluteProjectPath(text) && out.indexOf(text) === -1) out.push(text)
++async function sessionCandidates(sessions, sessionId, workingDirectory, sessionQuery) {
++  if (!sessionId) return []
++  const session = sessions && sessions.get(sessionId)
++  if (session && workingDirectory) return [normalizeProject(workingDirectory.get(session))]
++  if (sessionQuery) {
++    const observation = await sessionQuery.observeSession(sessionId)
++    try {
++      const cwd = observation.projections?.values.workingDirectory ?? observation.header.cwd ?? workingDirectory?.defaultDirectory
++      return cwd ? [normalizeProject(cwd)] : []
++    } finally { observation[Symbol.dispose]() }
+   }
+-  let session = null
+-  try {
+-    if (sessions && sessionId && typeof sessions.get === 'function') session = sessions.get(sessionId) || null
+-  } catch (error) { session = null }
+-  if (session && session.header) push(session.header.cwd)
+-  try {
+-    if (sessions && sessionId && typeof sessions.retainInfo === 'function') {
+-      const info = sessions.retainInfo(sessionId)
+-      const snapshot = info && typeof info.get === 'function' ? info.get() : (info && info.value) || info
+-      const record = snapshot && (snapshot.record || snapshot)
+-      const header = record && record.header
+-      push(record && record.cwd)
+-      push(header && header.cwd)
+-      push(record && record.projectPath)
+-    }
+-  } catch (error) { /* ignore */ }
+-  // 兜底来源：AgentContext / binding 上可能出现的工作目录字段（版本间字段名不一）。
+-  try {
+-    if (sessions && sessionId && typeof sessions.scope === 'function') {
+-      const scope = sessions.scope(sessionId)
+-      if (scope) {
+-        push(scope.cwd)
+-        push(scope.projectPath)
+-        push(scope.workspacePath)
+-        push(scope.workspace && scope.workspace.path)
+-      }
+-    }
+-  } catch (error) { /* ignore */ }
+-  try {
+-    if (sessions && sessionId && typeof sessions.binding === 'function') {
+-      const binding = sessions.binding(sessionId)
+-      if (binding) {
+-        push(binding.cwd)
+-        push(binding.projectPath)
+-        push(binding.workspace && binding.workspace.path)
+-      }
+-    }
+-  } catch (error) { /* ignore */ }
+-  return out
++  return session?.header.cwd ? [normalizeProject(session.header.cwd)] : []
+ }
+ 
+ // ---------- 基础工具 ----------
+@@ -549,14 +513,12 @@
+       const project = normalizeProject(args.projectPath)
+       rememberProject(project)
+       const board = await loadBoard(project)
+-      touch(board)
+-      await saveBoard(board)
+       return { projectPath: project, projectName: board.project_name, board: copyBoard(board) }
+     }),
+     // 供切换面板列出的候选目录（会话推断 + 历史使用过，且仍然存在的）。
+-    knownProjects: async (args, sessions) => {
++    knownProjects: async (args, sessions, workingDirectory, sessionQuery) => {
+       await loadKnownProjects()
+-      const fromSession = sessionCandidates(sessions, args && args.sessionId ? args.sessionId : '')
++      const fromSession = await sessionCandidates(sessions, args && args.sessionId ? args.sessionId : '', workingDirectory, sessionQuery)
+       const merged = fromSession.concat(knownProjects.filter((item) => fromSession.indexOf(item) === -1))
+       const alive = []
+       for (const item of merged) {
+@@ -566,35 +528,17 @@
+       }
+       return { projects: alive.slice(0, 30) }
+     },
+-    init: async (args, sessions) => {
++    init: async (args, sessions, workingDirectory, sessionQuery) => {
+       const sessionId = args.sessionId ? String(args.sessionId) : ''
+-      const candidates = []
+-      const push = (value) => {
+-        if (typeof value !== 'string') return
+-        const text = value.trim()
+-        if (isAbsoluteProjectPath(text) && candidates.indexOf(text) === -1) candidates.push(text)
+-      }
+-      // ① 客户端显式传入（它持有会话快照，最可靠）
+-      push(args.projectPath)
+-      // ②③ 会话元数据（header.cwd / retainInfo，形状随版本而异）
+-      for (const item of sessionCandidates(sessions, sessionId)) push(item)
+-      // ④ 本进程最近一次成功使用的目录（含用户手动切换过的）
+-      push(lastProjectPath)
+-      // 刻意不使用 process.cwd() 兜底：官方桌面版从自有目录启动进程
+-      // （Windows 上是 %USERPROFILE%\.dsh\profiles\<profile>），那既不是项目，
+-      // 又会让我们静默读写错误的看板文件。
+-      const cwd = candidates.length ? candidates[0] : null
+-      if (!cwd) {
+-        throw new Error('无法确定当前会话的项目工作目录：请先在该会话里发送一条消息，或从左侧「工作区」打开该项目，然后在看板里用「切换项目」手动指定目录。')
+-      }
+-      return ops().get({ projectPath: cwd }).then((result) => {
+-        rememberProject(cwd)
+-        return {
+-          projectPath: cwd,
+-          projectName: result.board.project_name,
+-          board: result.board,
+-        }
+-      })
++      let candidates = []
++      try { candidates = await sessionCandidates(sessions, sessionId, workingDirectory, sessionQuery) }
++      catch (error) { if (!args.projectPath) throw error }
++      const workspacePath = candidates[0] || null
++      const projectPath = args.projectPath ? normalizeProject(args.projectPath) : workspacePath
++      if (!projectPath) throw new Error('无法确定当前会话的工作区，请在该会话中选择工作区或手动切换项目。')
++      const result = await ops().get({ projectPath })
++      rememberProject(projectPath)
++      return { projectPath, workspacePath, projectName: result.board.project_name, board: result.board }
+     },
+   }
+ }
+@@ -605,6 +549,8 @@
+   const skills = ctx.get('skills')
+   const webServer = ctx.get('webServer')
+   const sessions = ctx.get('sessions')
++  const workingDirectory = ctx.get('workingDirectory')
++  const sessionQuery = ctx.get('sessionQuery')
+ 
+   const jsonRender = (args, value) => [{ type: 'text', text: JSON.stringify(value, null, 2) }]
+   const output = { schema: { type: 'object', additionalProperties: true }, render: jsonRender }
+@@ -775,13 +721,9 @@
+           const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
+           const op = String(body.op || '')
+           console.log('[task-board] op=' + op)
+-          if (op === 'init' || op === 'get' || op === 'revision') {
+-            if (body.projectPath) lastProjectPath = body.projectPath
+-            else if (lastProjectPath && (op === 'revision' || op === 'get')) body.projectPath = lastProjectPath
+-          }
+           const fn = ops()[op === 'init' ? 'init' : op]
+           if (typeof fn !== 'function') throw new Error('unknown op: ' + op)
+-          const result = await (op === 'init' ? fn(body, sessions) : fn(body))
++          const result = await ((op === 'init' || op === 'knownProjects') ? fn(body, sessions, workingDirectory, sessionQuery) : fn(body))
+           send(200, Object.assign({ ok: true }, result))
+         } catch (error) {
+           send(200, { ok: false, error: String(error && error.message || error) })

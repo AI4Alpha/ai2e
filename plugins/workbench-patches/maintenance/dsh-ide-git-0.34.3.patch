@@ -1,0 +1,894 @@
+--- a/src/client.js
++++ b/src/client.js
+@@ -11510,6 +11510,119 @@
+             sub.items.map((item, index) => renderItem(item, index, true)))))
+     }
+ 
++    /* Workbench patch (A4A-2190): the input-bar branch menu follows VS Code's "Select a branch or tag to checkout":
++       local branches (with ahead/behind), EVERY remote branch (also one that has a local branch of the same name)
++       and the tags, each with the commit it points at. This block is the pure model, free of React and of the DOM,
++       so it can be tested on its own; SearchPicker below only renders what wbMenuRows returns. */
++    /* workbench-branch-menu:begin */
++    function wbRemoteSplit(name, remotes) {
++      const full = String(name)
++      const known = (Array.isArray(remotes) ? remotes : []).map(String).filter((remote) => remote !== '' && full.startsWith(remote + '/'))
++      known.sort((a, b) => b.length - a.length)
++      if (known.length > 0) return { remote: known[0], branch: full.slice(known[0].length + 1) }
++      const slash = full.indexOf('/')
++      return slash < 0 ? { remote: '', branch: full } : { remote: full.slice(0, slash), branch: full.slice(slash + 1) }
++    }
++    /* The commit a row describes. An annotated tag's own message and date are not the commit's, so the host also sends
++       the dereferenced commit (target*); a lightweight tag and every branch use their own fields. */
++    function wbRefInfo(entry) {
++      const pick = (...values) => { for (const value of values) if (typeof value === 'string' && value !== '') return value; return '' }
++      return {
++        author: pick(entry.author),
++        shortHash: pick(entry.targetShortHash, entry.shortHash),
++        subject: pick(entry.targetSubject, entry.subject),
++        date: pick(entry.targetDate, entry.date),
++      }
++    }
++    function wbVersionParts(name) {
++      const match = /^v?(\d+(?:\.\d+)*)/.exec(String(name))
++      return match === null ? null : match[1].split('.').map(Number)
++    }
++    /* Newest first: version-like tags by version (v0.2.10 before v0.2.9), then every other tag by commit date. */
++    function wbTagOrder(a, b) {
++      const va = wbVersionParts(a.name)
++      const vb = wbVersionParts(b.name)
++      if (va !== null && vb !== null) {
++        for (let index = 0; index < Math.max(va.length, vb.length); index += 1) {
++          const diff = (vb[index] === undefined ? -1 : vb[index]) - (va[index] === undefined ? -1 : va[index])
++          if (diff !== 0) return diff
++        }
++        return String(a.name).length - String(b.name).length || String(b.name).localeCompare(String(a.name))
++      }
++      if (va !== null) return -1
++      if (vb !== null) return 1
++      const at = Date.parse(wbRefInfo(a).date)
++      const bt = Date.parse(wbRefInfo(b).date)
++      const left = Number.isFinite(at) ? at : 0
++      const right = Number.isFinite(bt) ? bt : 0
++      return left !== right ? right - left : String(a.name).localeCompare(String(b.name))
++    }
++    /* Only a local branch that tracks something shows the counts, in VS Code's order: behind first, then ahead. */
++    function wbTrackingText(entry) {
++      if (entry.group !== 'local' || typeof entry.upstream !== 'string' || entry.upstream === '') return ''
++      return String(Number(entry.behind) || 0) + '↓ ' + String(Number(entry.ahead) || 0) + '↑'
++    }
++    function wbMenuRows(input) {
++      const list = input.list !== null && typeof input.list === 'object' ? input.list : {}
++      const query = String(input.query === undefined ? '' : input.query).trim().toLowerCase()
++      const hit = (value) => query === '' || String(value === undefined || value === null ? '' : value).toLowerCase().indexOf(query) >= 0
++      const labels = input.labels !== null && typeof input.labels === 'object' ? input.labels : {}
++      const locals = (Array.isArray(list.local) ? list.local : []).map((entry) => Object.assign({}, entry, { group: 'local' }))
++      const localByName = new Map(locals.map((entry) => [entry.name, entry]))
++      const remotes = (Array.isArray(list.remote) ? list.remote : []).map((entry) => {
++        const local = localByName.get(wbRemoteSplit(entry.name, list.remotes).branch)
++        return Object.assign({}, entry, { group: 'remote', worktree: local === undefined ? null : local.worktree })
++      })
++      const tags = (Array.isArray(list.tags) ? list.tags : []).map((entry) => Object.assign({}, entry, { group: 'tag' })).sort(wbTagOrder)
++      const rows = []
++      const actions = (Array.isArray(input.actions) ? input.actions : []).filter((action) => hit(action.label))
++      for (const action of actions) rows.push({ kind: 'action', key: 'action:' + action.id, action: action })
++      let dividerDue = actions.length > 0
++      for (const group of [['local', locals], ['remote', remotes], ['tag', tags]]) {
++        /* Workbench patch (A4A-2198): a branch another worktree holds is neither offered nor switchable here. */
++        const items = group[1].filter((entry) => hit(entry.name) && (entry.worktree === null || entry.worktree === undefined))
++        if (items.length === 0) continue
++        if (dividerDue === true) { rows.push({ kind: 'divider', key: 'divider:actions' }); dividerDue = false }
++        rows.push({ kind: 'section', key: 'section:' + group[0], group: group[0], label: labels[group[0]] === undefined ? group[0] : labels[group[0]], count: items.length })
++        for (const entry of items) {
++          const occupied = entry.worktree !== null && entry.worktree !== undefined
++          rows.push({
++            kind: 'ref', key: 'ref:' + group[0] + ':' + entry.name, entry: entry, info: wbRefInfo(entry), tracking: wbTrackingText(entry),
++            current: group[0] === 'local' && entry.head === true, worktree: occupied, disabled: occupied === true || input.busy === true,
++          })
++        }
++      }
++      return rows
++    }
++    /* The name git understands for a row, unambiguous even when a branch and a tag share a name. */
++    function wbRefName(entry, full) {
++      if (entry.group === 'tag') return 'refs/tags/' + entry.name
++      if (full !== true) return entry.name
++      return (entry.group === 'remote' ? 'refs/remotes/' : 'refs/heads/') + entry.name
++    }
++    /* Click on a row: a local branch switches to it; a remote branch switches to the local branch of the same name when
++       there is one, else creates that branch from it with tracking; a tag checks out detached (HEAD detaches, as in
++       VS Code). Every plan is a payload for the host's existing "checkout" request. */
++    function wbPickPlan(entry, list) {
++      if (entry.group === 'tag') return { type: 'checkout', detached: true, payload: { branch: wbRefName(entry) } }
++      if (entry.group === 'local') return entry.head === true ? { type: 'stay' } : { type: 'checkout', payload: { branch: entry.name } }
++      const source = list === null || list === undefined ? {} : list
++      const split = wbRemoteSplit(entry.name, source.remotes)
++      const same = (Array.isArray(source.local) ? source.local : []).find((local) => local.name === split.branch)
++      if (same !== undefined) return same.head === true ? { type: 'stay' } : { type: 'checkout', payload: { branch: split.branch } }
++      return { type: 'checkout', payload: { create: true, branch: split.branch, startPoint: entry.name, track: true } }
++    }
++    /* "Checkout detached…": the full ref name makes git detach HEAD even for a branch. */
++    function wbDetachPlan(entry) {
++      return { type: 'checkout', detached: true, payload: { branch: wbRefName(entry, true) } }
++    }
++    function wbCreatePlan(name, base) {
++      const payload = { create: true, branch: String(name).trim() }
++      if (base !== null && base !== undefined) payload.startPoint = wbRefName(base)
++      return { type: 'checkout', payload: payload }
++    }
++    /* workbench-branch-menu:end */
++
+     /* Searchable picker body shared by the panel header switchers and the
+        composer pills. It owns no positioning: the panel renders it as a
+        ContextMenu body, the composer inside its own .dig-cs-menu. Repositories
+@@ -11538,6 +11651,13 @@
+           if (query !== '' && matches(name) === false && matches(repo.path) === false && matches(repo.sub) === false && matches(repo.branch) === false) continue
+           rows.push({ key: 'repo:' + String(repo.path), kind: 'repo', repo: repo, name: name })
+         }
++      } else if (props.sectioned === true) {
++        /* Workbench patch (A4A-2190): the input-bar menu — create/detach actions, then the local, remote and tag
++           sections, all filtered by the one search box. */
++        for (const row of wbMenuRows({
++          list: props.list, query: query, actions: props.actions, labels: props.labels,
++          busy: typeof props.busyName === 'string' && props.busyName !== '',
++        })) rows.push(row)
+       } else {
+         const entries = (Array.isArray(props.branches) ? props.branches : []).filter((entry) => matches(entry.name))
+         const root = { folders: new Map(), leaves: [] }
+@@ -11571,7 +11691,7 @@
+         }
+         walk(root, '', 0)
+       }
+-      const selectable = rows.filter((row) => row.kind !== 'folder' && row.disabled !== true)
++      const selectable = rows.filter((row) => row.kind !== 'folder' && row.kind !== 'section' && row.kind !== 'divider' && row.disabled !== true)
+       const activeIndex = selectable.length === 0 ? -1 : Math.min(active, selectable.length - 1)
+       const activeRow = activeIndex < 0 ? null : selectable[activeIndex]
+       const activeKey = activeRow === null ? '' : activeRow.key
+@@ -11584,7 +11704,8 @@
+       const pickRow = (row) => {
+         if (row === null || row.disabled === true || typeof props.onPick !== 'function') return
+         if (row.kind === 'repo') props.onPick(row.repo.path, row.repo)
+-        else if (row.kind === 'branch') props.onPick(row.entry.name, row.entry)
++        else if (row.kind === 'branch' || row.kind === 'ref') props.onPick(row.entry.name, row.entry)
++        else if (row.kind === 'action' && typeof props.onAction === 'function') props.onAction(row.action.id)
+       }
+       const onKeyDown = (event) => {
+         if (event.key === 'Escape') {
+@@ -11615,6 +11736,7 @@
+         + (activeKey === row.key ? ' dig-pick-row-active' : '')
+         + ((currentRepo !== '' && row.kind === 'repo' && String(row.repo.path) === currentRepo) ? ' dig-pick-row-current' : '')
+         + ((currentBranch !== '' && row.kind === 'branch' && String(row.entry.name) === currentBranch) ? ' dig-pick-row-current' : '')
++        + (row.kind === 'ref' && row.current === true ? ' dig-pick-row-current' : '')
+         + (row.disabled === true ? ' dig-pick-row-disabled' : '')
+       const rowsView = rows.map((row) => {
+         if (row.kind === 'folder') {
+@@ -11629,6 +11751,46 @@
+             E('span', { className: 'dig-pick-name' }, row.name),
+             E('span', { className: 'dig-pick-count' }, String(row.count)))
+         }
++        if (row.kind === 'section') {
++          return E('div', { key: row.key, className: 'dig-pick-section' },
++            E('span', { className: 'dig-pick-name' }, row.label),
++            E('span', { className: 'dig-pick-count' }, String(row.count)))
++        }
++        if (row.kind === 'divider') return E('div', { key: row.key, className: 'dig-pick-divider' })
++        if (row.kind === 'action') {
++          return E('button', {
++            key: row.key, type: 'button', className: rowClass(row), 'data-pick-key': row.key,
++            onMouseEnter: () => { const index = selectable.indexOf(row); if (index >= 0) setActive(index) },
++            onClick: () => pickRow(row),
++          },
++            E('span', { className: 'dig-pick-icon' }, E(Icon, { name: row.action.icon, size: 12 })),
++            E('span', { className: 'dig-pick-name' }, row.action.label))
++        }
++        if (row.kind === 'ref') {
++          const entry = row.entry
++          const when = relativeTime(row.info.date)
++          const detail = [row.info.author, row.info.shortHash, row.info.subject].filter((part) => part !== '').join(' · ')
++          return E('button', {
++            key: row.key, type: 'button',
++            className: rowClass(row) + (row.current === true ? ' dig-pick-row-head' : ''),
++            'data-pick-key': row.key,
++            disabled: row.disabled === true,
++            title: String(entry.name) + (row.worktree === true && props.worktreeNote !== undefined ? ' · ' + props.worktreeNote : '')
++              + (detail === '' ? '' : '\n' + detail + (row.info.date === '' ? '' : ' · ' + row.info.date)),
++            onMouseEnter: () => { const index = selectable.indexOf(row); if (index >= 0) setActive(index) },
++            onClick: () => pickRow(row),
++          },
++            E('span', { className: 'dig-pick-icon dig-tone-' + (row.current === true ? 'warn' : 'accent') },
++              E(Icon, { name: entry.group === 'tag' ? 'tag' : row.current === true ? 'star' : 'branch', size: 12 })),
++            E('span', { className: 'dig-pick-main' },
++              E('span', { className: 'dig-pick-line' },
++                E('span', { className: 'dig-pick-name' }, entry.name),
++                row.worktree === true && props.worktreeNote !== undefined ? E('span', { className: 'dig-pick-note' }, props.worktreeNote) : null,
++                row.tracking === '' ? null : E('span', { className: 'dig-pick-count dig-pick-tracking' }, row.tracking)),
++              detail === '' && when === '' ? null : E('span', { className: 'dig-pick-line dig-pick-detail' },
++                E('span', { className: 'dig-pick-name' }, detail),
++                when === '' ? null : E('span', { className: 'dig-pick-count' }, when))))
++        }
+         if (row.kind === 'repo') {
+           return E('button', {
+             key: row.key, type: 'button', className: rowClass(row), 'data-pick-key': row.key,
+@@ -11679,11 +11841,78 @@
+             onChange: (event) => { setNeedle(event.target.value); setActive(0) },
+             onKeyDown: onKeyDown,
+           })),
++        props.heading === undefined ? null : E('div', { className: 'dig-pick-heading' },
++          typeof props.onBack === 'function' ? E('button', { type: 'button', className: 'dig-pick-back', 'aria-label': props.backLabel, title: props.backLabel, onClick: props.onBack }, E(Icon, { name: 'chevron', size: 12 })) : null,
++          E('span', { className: 'dig-pick-name' }, props.heading)),
+         E('div', { className: 'dig-pick-list', ref: listRef, role: 'listbox' },
+           rowsView.length === 0 ? E('div', { className: 'dig-pick-empty' }, t('picker.empty')) : rowsView),
+         mode === 'repo' ? E(ManualRepoEntry, { t: t, onOpen: props.onOpenRepo, onClose: props.onClose }) : null)
+     }
+ 
++    /* Workbench patch (A4A-2190): the input-bar branch menu. It adds the three VS Code entries on top of SearchPicker's
++       sections: "Create new branch…" asks for a name, "Create new branch from…" first picks the starting ref, and
++       "Checkout detached…" picks the ref to detach onto. Esc inside a step goes back to the list. */
++    function ComposerBranchMenu(props) {
++      const text = props.text
++      const [step, setStep] = useState({ kind: 'list' })
++      const [name, setName] = useState('')
++      const nameRef = useRef(null)
++      useEffect(() => {
++        const input = nameRef.current
++        if (step.kind === 'name' && input !== null && typeof input.focus === 'function') input.focus({ preventScroll: true })
++      }, [step.kind])
++      const back = () => { setStep({ kind: 'list' }); setName('') }
++      if (step.kind === 'name') {
++        const trimmed = name.trim()
++        const valid = trimmed !== '' && /\s/.test(trimmed) === false
++        const submit = () => { if (valid === true && props.busyName === '') props.onCreate(trimmed, step.base) }
++        return E('div', { className: 'dig-pick dig-pick-branch' },
++          E('div', { className: 'dig-pick-heading' },
++            E('button', { type: 'button', className: 'dig-pick-back', 'aria-label': text.back, title: text.back, onClick: back }, E(Icon, { name: 'chevron', size: 12 })),
++            E('span', { className: 'dig-pick-name' }, step.base === null ? text.newBranch : text.newBranch + ' · ' + text.from + ' ' + step.base.name)),
++          E('div', { className: 'dig-pick-search' },
++            E('input', {
++              ref: nameRef,
++              className: 'dig-input dig-input-compact dig-pick-input',
++              value: name,
++              spellCheck: false,
++              placeholder: text.namePlaceholder,
++              'aria-label': text.newBranch,
++              onChange: (event) => setName(event.target.value),
++              onKeyDown: (event) => {
++                if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); back(); return }
++                if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); submit() }
++              },
++            })))
++      }
++      const picking = step.kind === 'pick'
++      return E(SearchPicker, {
++        key: picking ? 'pick-' + step.purpose : 'list',
++        mode: 'branch',
++        sectioned: true,
++        t: props.t,
++        list: props.list,
++        labels: props.labels,
++        actions: picking ? [] : props.actions,
++        heading: picking ? (step.purpose === 'base' ? text.pickBase : text.pickDetach) : undefined,
++        onBack: picking ? back : undefined,
++        backLabel: text.back,
++        busyName: props.busyName,
++        worktreeNote: props.worktreeNote,
++        onAction: (id) => {
++          if (id === 'create') setStep({ kind: 'name', base: null })
++          else if (id === 'from') setStep({ kind: 'pick', purpose: 'base' })
++          else if (id === 'detach') setStep({ kind: 'pick', purpose: 'detach' })
++        },
++        onPick: (pickedName, entry) => {
++          if (picking !== true) props.onPick(entry)
++          else if (step.purpose === 'base') setStep({ kind: 'name', base: entry })
++          else props.onDetach(entry)
++        },
++        onClose: picking ? back : props.onClose,
++      })
++    }
++
+     /* Lets the user choose which actions the rail shows and in which order. The
+        list is drag-sortable and arrow-sortable (the arrows also work with a
+        keyboard); visibility is a per-action toggle, not a delete, so a hidden
+@@ -12967,7 +13196,7 @@
+           E('span', { className: 'dig-picker-icon' }, E(Icon, { name: 'folder', size: 13 })),
+           E('span', { className: 'dig-picker-name' }, repo.name),
+           repo.branch === null || repo.branch === undefined ? null : E('span', { className: 'dig-badge' }, repo.branch),
+-          E('span', { className: 'dig-picker-kind' }, repo.kind === 'workspace' ? t('repo.workspace') : repo.kind === 'manual' ? t('repo.manual') : t('repo.nested')),
++          E('span', { className: 'dig-picker-kind' }, repo.kind === 'workspace' ? t('repo.workspace') : repo.kind === 'worktree' ? (/^zh/i.test(document.documentElement.lang || '') ? '工作树' : 'Worktree') : repo.kind === 'manual' ? t('repo.manual') : t('repo.nested')),
+           E('span', { className: 'dig-picker-path' }, repo.path))),
+         E(ManualRepoEntry, { t: t, onOpen: props.onOpenRepo }))
+     }
+@@ -14158,6 +14387,20 @@
+       const [refName, setRefName] = useState('')
+       const [since, setSince] = useState('')
+       const [order, setOrder] = useState('desc')
++      /* Workbench patch (A4A-2272): a commit link of the experiment panel asks to SEARCH that commit (request.search) instead of
++         opening it: the history filter takes the short hash. A history that mounts after the request takes it on mount (10 s). */
++      const searchedRequest = useRef(0)
++      useEffect(() => {
++        const take = () => {
++          const request = window.__workbenchGitCommitRequest
++          if (request === undefined || request === null || request.search !== true || request.seq === searchedRequest.current || Date.now() - request.at > 10000) return
++          searchedRequest.current = request.seq
++          setText(String(request.commit).slice(0, 7))
++        }
++        window.addEventListener('workbench:git-open-commit', take)
++        take()
++        return () => { window.removeEventListener('workbench:git-open-commit', take) }
++      }, [])
+       const [pathDraft, setPathDraft] = useState(props.pathFilter === undefined ? '' : props.pathFilter)
+ 
+       useEffect(() => { setPathDraft(props.pathFilter === undefined ? '' : props.pathFilter) }, [props.pathFilter])
+@@ -15510,6 +15753,7 @@
+       }, [run])
+ 
+       const pickRepo = useCallback((path) => {
++        if (wbHandleWorktreePick(props.ctx, sessionId, repoState === null ? [] : repoState.repos, repoRoot, path, (caught) => console.error(caught))) return
+         setRepoRoot(path)
+         /* Shared write: the composer status pill watches this store and
+            follows, so both seats always name the same repository. */
+@@ -15526,7 +15770,7 @@
+         resetDiff()
+         setView('history')
+         setPathFilter('')
+-      }, [sessionId, resetDiff])
++      }, [sessionId, resetDiff, props.ctx, repoState, repoRoot])
+ 
+       /* “Open another repository…” resolves the typed path host-side, then
+          joins the row to the current discovery so the selectors and the
+@@ -15774,6 +16018,24 @@
+         }
+       }, [base, resetDiff])
+ 
++      /* Workbench patch (A4A-2189): another plugin (the experiment panel) can ask for one commit through the
++         gitCommitNavigation service below. The request is a short-lived module record plus an event; a panel that
++         mounts after the request (the right sidebar opening) takes it on mount. Every mounted panel shows the
++         commit once per request. */
++      const takenRequest = useRef(0)
++      useEffect(() => {
++        if (repoRoot === null) return undefined
++        const take = () => {
++          const request = window.__workbenchGitCommitRequest
++          if (request === undefined || request === null || request.seq === takenRequest.current || Date.now() - request.at > 10000) return
++          takenRequest.current = request.seq
++          if (request.search !== true) void selectCommit({ hash: request.commit })
++        }
++        window.addEventListener('workbench:git-open-commit', take)
++        take()
++        return () => { window.removeEventListener('workbench:git-open-commit', take) }
++      }, [repoRoot, selectCommit])
++
+       const checkout = useCallback(async (entry) => {
+         if (entry.tag === true) { void run('checkout', { branch: entry.name }); return }
+         if (entry.remote === true) { void run('checkout', { branch: entry.name.slice(entry.name.indexOf('/') + 1) }); return }
+@@ -16575,7 +16837,7 @@
+          listed; after a checkout the branch pill and the tree move on, so the
+          repo label must follow the live HEAD instead of naming the old
+          branch. */
+-      const repoOptions = repoState === null ? [] : repoState.repos.map((repo) => (
++      const repoOptions = repoState === null ? [] : wbOfferedRepos(props.ctx, sessionId, repoState.repos).map((repo) => (
+         repo.path === repoRoot && branches !== null ? Object.assign({}, repo, { branch: branches.branch }) : repo
+       ))
+       /* A linked worktree opened from the worktree view is a repository root
+@@ -18020,6 +18282,20 @@
+       '.dig-pick-badge{margin-left:auto;flex:none;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px;border-radius:999px;corner-shape:round;background:var(--dsw-alias-bg-module-platform);color:var(--dsw-alias-label-secondary);font-size:10px;line-height:16px}',
+       '.dig-pick-note{flex:none;color:var(--dsw-alias-label-tertiary);font-size:11px}',
+       '.dig-pick-count{margin-left:auto;flex:none;color:var(--dsw-alias-label-tertiary);font-size:11px;font-variant-numeric:tabular-nums}',
++      '.dig-pick-section{display:flex;align-items:center;gap:6px;padding:8px 8px 2px;color:var(--dsw-alias-label-tertiary);font-size:11px;font-weight:600}',
++      '.dig-pick-section:first-child{padding-top:2px}',
++      '.dig-pick-section .dig-pick-count{font-weight:400}',
++      '.dig-pick-divider{height:1px;margin:4px 8px 2px;background:var(--dsw-alias-border-l2);flex:none}',
++      '.dig-pick-line{display:flex;align-items:center;gap:6px;min-width:0}',
++      '.dig-pick-detail{color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:15px}',
++      '.dig-pick-tracking{font-size:11px}',
++      '.dig-pick-heading{display:flex;align-items:center;gap:4px;padding:0 6px 4px;color:var(--dsw-alias-label-secondary);font-size:12px;min-width:0}',
++      '.dig-pick-back{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border:none;border-radius:var(--dsw-radius-sm,8px);background:transparent;color:inherit;cursor:pointer;flex:none}',
++      '.dig-pick-back:hover{background:var(--dsw-alias-interactive-bg-hover)}',
++      '.dig-pick-back .dig-icon{transform:rotate(90deg)}',
++      '.dig-cs-menu.dig-cs-picker.dig-cs-picker-wide{width:380px;max-width:min(420px,calc(100vw - 24px));max-height:420px}',
++      '.dig-cs-picker-wide .dig-pick{width:100%}',
++      '.dig-cs-picker-wide .dig-pick-list{max-height:340px}',
+       '.dig-pick-empty{padding:10px 8px;color:var(--dsw-alias-label-tertiary);font-size:12px}',
+       /* v0.31 manual checkout entry: one collapsed button, then a small form
+          pinned under the scrolling list. */
+@@ -18412,6 +18688,9 @@
+       '.dig-cs-stats{display:inline-flex;align-items:center;gap:2px;padding:0 4px;margin:0 -4px;border:none;border-radius:var(--dsw-radius-sm,8px);background:transparent;color:inherit;font:inherit;flex:none;cursor:pointer}',
+       '.dig-cs-stats:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}',
+       '.dig-cs-stats:disabled{cursor:default}',
++      '.dig-cs-sync{gap:3px;padding:0 6px}',
++      '.dig-cs-sync[data-busy=true] svg{animation:dig-cs-spin 1s linear infinite}',
++      '@keyframes dig-cs-spin{to{transform:rotate(360deg)}}',
+       /* v0.19.12: file-level add/del split rides INSIDE the ± chip at one
+          step down (11px) so the two +/− groups read as two levels — small
+          green/red = FILES, full-size green/red = LINES. */
+@@ -18578,6 +18857,72 @@
+        the same source the sidebar seats resolve through. A session without a
+        cwd (blank workspace, or a host without the sessions service) shows the
+        panel's repo-pick state, never an error. */
++    /* workbench-worktree-switch:begin (A4A-2198) */
++    /* A worktree is a workspace of its own, so choosing one in the repository picker opens a session there instead of only
++       re-pointing the Git view. Once a conversation has started its worktree is fixed: the other worktrees are not offered. */
++    function wbPathKey(value) {
++      return String(value === undefined || value === null ? '' : value).replace(/\\/g, '/').replace(/\/+$/, '')
++    }
++    /* A4A-2204: a checkout that is a linked worktree of its repository reads as its own directory name, like the worktree rows
++       of the picker. The host puts the primary worktree's path on the checkout's own row; a row of kind "worktree" is one too. */
++    function wbLinkedWorktreeName(repos, repoRoot) {
++      const key = wbPathKey(repoRoot)
++      const row = Array.isArray(repos) ? repos.find((item) => wbPathKey(item.path) === key) : undefined
++      if (row === undefined) return ''
++      const primary = typeof row.primaryPath === 'string' ? wbPathKey(row.primaryPath) : ''
++      if (row.kind !== 'worktree' && (primary === '' || primary === key)) return ''
++      return key.split('/').pop() || ''
++    }
++    function wbText(zh, en) {
++      return typeof navigator !== 'undefined' && /^zh/i.test(String(navigator.language || '')) ? zh : en
++    }
++    /* True once the session has any message: its summary stops being "blank". Unknown reads as not started. */
++    function wbSessionStarted(ctx, sessionId) {
++      try {
++        const snapshot = ctx.get('sessions').list.getSnapshot()
++        const entry = snapshot.byId[sessionId]
++        return entry !== undefined && entry !== null && entry.blank === false
++      } catch (error) { void error }
++      return false
++    }
++    function wbSessionBlank(ctx, sessionId) {
++      try { return ctx.get('sessions').list.getSnapshot().byId[sessionId]?.blank === true }
++      catch (error) { void error; return false }
++    }
++    /* Repositories the picker offers: after the conversation started the other worktrees are left out. */
++    function wbOfferedRepos(ctx, sessionId, repos) {
++      const list = Array.isArray(repos) ? repos : []
++      return wbSessionStarted(ctx, sessionId) ? list.filter((row) => row.kind !== 'worktree') : list
++    }
++    async function wbOpenWorktreeSession(ctx, path) {
++      const sessions = ctx.get('sessions')
++      const workspaces = ctx.get('workspaces')
++      if (typeof sessions.create !== 'function' || typeof sessions.open !== 'function' || typeof workspaces.create !== 'function') {
++        throw new Error(wbText('当前版本不支持在工作树中新开会话', 'This version cannot open a session in a worktree'))
++      }
++      const key = wbPathKey(path)
++      let workspace = workspaces.list.getSnapshot().items.find((item) => wbPathKey(item.path) === key)
++      if (workspace === undefined) workspace = await workspaces.create({ path: path })
++      const snapshot = sessions.list.getSnapshot()
++      const blank = snapshot.ids.find((id) => {
++        const summary = snapshot.byId[id]
++        return summary !== undefined && summary.blank === true && wbPathKey(summary.cwd) === key
++          && Array.isArray(workspace.sessionIds) && workspace.sessionIds.includes(id)
++      })
++      const sessionId = blank !== undefined ? blank : await sessions.create({ workspaceId: workspace.workspaceId })
++      sessions.open(sessionId)
++      return sessionId
++    }
++    /* A pick of another worktree is handled here (true) and never re-points the Git view; anything else returns false. */
++    function wbHandleWorktreePick(ctx, sessionId, repos, repoRoot, path, onError) {
++      const key = wbPathKey(path)
++      const row = Array.isArray(repos) ? repos.find((item) => wbPathKey(item.path) === key) : undefined
++      if (row === undefined || row.kind !== 'worktree' || key === wbPathKey(repoRoot)) return false
++      if (!wbSessionStarted(ctx, sessionId)) wbOpenWorktreeSession(ctx, path).catch(onError)
++      return true
++    }
++    /* workbench-worktree-switch:end */
++
+     function sessionCwdOf(ctx, sessionId) {
+       if (typeof sessionId !== 'string' || sessionId === '') return undefined
+       try {
+@@ -18760,7 +19105,9 @@
+     /* The pill's repo pick order (remembered → workspace root when it is a
+        repository → first row), factored out so the cached seed and the fresh
+        discovery apply identically. */
+-    function composerPickRepoOf(sessionId, data) {
++    function composerPickRepoOf(sessionId, data, canPick) {
++      const current = data.repos.find((row) => row.kind === 'workspace')
++      if (!canPick && current !== undefined) return current.path
+       const remembered = readRememberedRepo(sessionId)
+       const paths = data.repos.map((repo) => repo.path)
+       if (remembered !== undefined && paths.indexOf(remembered) >= 0) return remembered
+@@ -19035,6 +19382,7 @@
+       const sessionId = typeof props.sessionId === 'string' && props.sessionId !== '' ? props.sessionId : 'default'
+       const [enabled, setEnabled] = useState(() => composerStatusEnabled())
+       const [cwd, setCwd] = useState(() => sessionCwdOf(ctx, sessionId))
++      const [canPick, setCanPick] = useState(() => wbSessionBlank(ctx, sessionId))
+       /* Warm first paint: a workspace the panel, the pill or the prewarmer
+          has already visited starts from the keep-warm cache, so a session
+          switch swaps text instead of flashing through an empty pill. */
+@@ -19048,7 +19396,7 @@
+         const cwd0 = sessionCwdOf(ctx, sessionId)
+         if (cwd0 === undefined) return null
+         const cached = readPaintRepos(cwd0)
+-        return cached === undefined ? null : composerPickRepoOf(sessionId, cached)
++        return cached === undefined ? null : composerPickRepoOf(sessionId, cached, canPick)
+       })
+       const [summary, setSummary] = useState(null)
+       const [menu, setMenu] = useState(null)
+@@ -19057,6 +19405,8 @@
+       const [checkingOut, setCheckingOut] = useState('')
+       const [error, setError] = useState('')
+       const [tick, setTick] = useState(0)
++      /* Workbench patch (A4A-2190): the input-bar Sync button. */
++      const [syncing, setSyncing] = useState(false)
+       /* Uncommitted line churn (+n −m), fetched lazily: only when the change
+          set or HEAD moves — never on the ambient 30s tick by itself (the
+          root tag keeps a previous repository's numbers from leaking into
+@@ -19077,7 +19427,13 @@
+       /* cwd follows the session list, exactly like ConversationPanel. */
+       useEffect(() => {
+         let alive = true
+-        const sync = () => { if (alive === true) setCwd(sessionCwdOf(ctx, sessionId)) }
++        const sync = () => {
++          if (!alive) return
++          const blank = wbSessionBlank(ctx, sessionId)
++          setCanPick(blank)
++          setCwd(sessionCwdOf(ctx, sessionId))
++          if (!blank) setMenu((value) => value === 'repo' ? null : value)
++        }
+         sync()
+         let unsubscribe
+         try {
+@@ -19098,7 +19454,7 @@
+         let cancelled = false
+         const applyRepos = (data) => {
+           setRepoState(data)
+-          setRepoRoot(composerPickRepoOf(sessionId, data))
++          setRepoRoot(composerPickRepoOf(sessionId, data, canPick))
+         }
+         /* Warm seed first: a workspace the panel, the pill or the prewarmer
+            already visited paints its labels this tick; the request below
+@@ -19116,7 +19472,7 @@
+           } catch (error) { void error; if (cancelled !== true && seeded === undefined) setRepoState({ repos: [], isRepo: false }) }
+         })()
+         return () => { cancelled = true }
+-      }, [cwd, sessionId, enabled])
++      }, [cwd, sessionId, enabled, canPick])
+ 
+       /* Summary on a slow poll: branch, ahead/behind and the change counters.
+          The panel keeps its own 12s poll for its bigger surface; 30s here is
+@@ -19169,6 +19525,7 @@
+       useEffect(() => {
+         const watcher = (sid, root) => {
+           if (sid !== sessionId || typeof root !== 'string' || root === '') return
++          if (!wbSessionBlank(ctx, sessionId)) return
+           setRepoRoot((current) => (current === root ? current : root))
+           setSummary(seedSummaryOf(root))
+           setBranchList(null)
+@@ -19213,16 +19570,14 @@
+       if (enabled !== true) return null
+       const data = repoState
+       if (data === null || (data.isRepo !== true && (data.repos === undefined || data.repos.length === 0))) return null
+-      const repoPaths = data.repos.map((repo) => repo.path)
+-      /* Keep the menu reachable for a single checkout: it holds the manual
+-         path entry that opens a repository outside the workspace scan. */
+-      const singleRepo = repoPaths.length === 0
++      const singleRepo = !canPick || data.repos.length === 0
+       /* The pill shows the repository's OWN name — the origin URL's leaf
+          (summary.origin) — so a clone renamed on disk still reads as the
+          repo it came from; the folder basename is only the fallback for
+          repos without any remote. */
+       const originName = summary !== null && typeof summary.origin === 'string' && summary.origin !== '' ? summary.origin : ''
+-      const repoName = originName !== '' ? originName : baseNameOf(repoRoot)
++      const wbWorktreeName = wbLinkedWorktreeName(data.repos, repoRoot)
++      const repoName = wbWorktreeName !== '' ? wbWorktreeName : originName !== '' ? originName : baseNameOf(repoRoot)
+       const branchName = summary !== null && typeof summary.branch === 'string' && summary.branch !== '' ? summary.branch : null
+       const detached = summary !== null && summary.detached === true
+       const ahead = summary !== null && typeof summary.ahead === 'number' ? summary.ahead : 0
+@@ -19287,6 +19642,53 @@
+         setCheckingOut(name)
+         try {
+           await request('checkout', { cwd: cwd, repoRoot: repoRoot, branch: name, confirm: true })
++          setMenu(null)
++          setTick((value) => value + 1)
++          notifyBranchSwitched(sessionId, repoRoot, 'composer')
++        } catch (caught) {
++          setMenu(null)
++          setError(caught instanceof Error ? caught.message : String(caught))
++        } finally { setCheckingOut('') }
++      }
++      /* Workbench patch (A4A-2190): text with a fallback, so the new strings read right before the plugin ships its own. */
++      const zhUi = typeof navigator !== 'undefined' && /^zh/i.test(String(navigator.language || ''))
++      const tx = (key, zh, en) => {
++        const value = t(key)
++        return typeof value === 'string' && value !== '' && value !== key ? value : (zhUi ? zh : en)
++      }
++      /* Sync like VS Code's status bar: fetch, pull what is behind (merge, the panel's default), push what is ahead.
++         The click is the confirmation the panel's own Sync also relies on; every step stops at the first failure and the
++         message stays on the pill. */
++      const syncRepo = async () => {
++        if (repoRoot === null || syncing === true) return
++        setSyncing(true)
++        setError('')
++        const base = { cwd: cwd, repoRoot: repoRoot }
++        const counts = async () => {
++          const fresh = await request('summary', Object.assign({}, base, { ignored: false, stats: false }))
++          return { behind: typeof fresh.behind === 'number' ? fresh.behind : 0, ahead: typeof fresh.ahead === 'number' ? fresh.ahead : 0 }
++        }
++        try {
++          await request('fetch', Object.assign({}, base, { prune: true }))
++          let now = await counts()
++          if (now.behind > 0) {
++            await request('pull', Object.assign({}, base, { mode: 'merge' }))
++            now = await counts()
++          }
++          if (now.ahead > 0) await request('push', Object.assign({}, base, { confirm: true }))
++        } catch (caught) {
++          setError(caught instanceof Error ? caught.message : String(caught))
++        } finally {
++          setSyncing(false)
++          setTick((value) => value + 1)
++        }
++      }
++      /* Branch menu (VS Code's "Select a branch or tag to checkout"): one checkout request carries every choice. */
++      const checkoutRef = async (plan, busyName) => {
++        if (repoRoot === null || checkingOut !== '') return
++        setCheckingOut(busyName)
++        try {
++          await request('checkout', Object.assign({ cwd: cwd, repoRoot: repoRoot, confirm: true }, plan.payload))
+           setMenu(null)
+           setTick((value) => value + 1)
+           notifyBranchSwitched(sessionId, repoRoot, 'composer')
+@@ -19295,6 +19697,7 @@
+           setError(caught instanceof Error ? caught.message : String(caught))
+         } finally { setCheckingOut('') }
+       }
++
+       /* Swap to a warm summary synchronously when one exists — the null gap
+          between pick and effect would paint one empty frame. */
+       const seedSummaryOf = (root) => {
+@@ -19304,6 +19707,7 @@
+       }
+ 
+       const pickRepoRoot = (path) => {
++        if (!wbSessionBlank(ctx, sessionId)) { setMenu(null); return }
+         setMenu(null)
+         setRepoRoot(path)
+         setSummary(seedSummaryOf(path))
+@@ -19314,7 +19718,9 @@
+ 
+       /* Same manual-open flow as the panel, scoped to the pill's own menu. */
+       const openManualRepo = async (path) => {
++        if (!wbSessionBlank(ctx, sessionId)) throw new Error('repository selection closed')
+         const result = await request('openRepo', { path: path })
++        if (!wbSessionBlank(ctx, sessionId)) throw new Error('repository selection closed')
+         const row = result !== null && typeof result === 'object' ? result.repo : null
+         if (row === null || typeof row.path !== 'string' || row.path === '') throw new Error('the host did not return a repository')
+         setRepoState((state) => {
+@@ -19333,7 +19739,7 @@
+           className: 'dig-cs-pill',
+           title: singleRepo === true ? undefined : t('composer.repoHint'),
+           disabled: singleRepo === true,
+-          onClick: singleRepo === true ? undefined : () => { setMenu(menu === 'repo' ? null : 'repo') },
++          onClick: singleRepo === true ? undefined : () => { if (wbSessionBlank(ctx, sessionId)) setMenu(menu === 'repo' ? null : 'repo') },
+         },
+           E(Icon, { name: 'commit', size: 13 }),
+           E(ComposerMarqueeName, { text: repoName }),
+@@ -19348,10 +19754,28 @@
+           E(ComposerMarqueeName, { text: detached === true ? t('composer.detached') : branchName }),
+           E(Icon, { name: 'chevron', size: 10 })) : null,
+         statsNode,
+-        behind > 0 ? E('span', { className: 'dig-cs-badge dig-cs-behind', title: t('composer.behindHint') }, '↓' + String(behind)) : null,
+-        ahead > 0 ? E('span', { className: 'dig-cs-badge dig-cs-ahead', title: t('composer.aheadHint') }, '↑' + String(ahead)) : null,
++        /* Workbench patch (A4A-2190): the counts live inside a Sync button (VS Code style) when the branch has an upstream. */
++        summary !== null && typeof summary.upstream === 'string' && summary.upstream !== ''
++          ? E('button', {
++              type: 'button',
++              className: 'dig-cs-pill dig-cs-sync',
++              'data-busy': syncing === true ? 'true' : undefined,
++              disabled: syncing === true || (summary.operation !== undefined && summary.operation !== null),
++              title: syncing === true ? tx('composer.syncing', '正在同步…', 'Syncing…')
++                : behind > 0 || ahead > 0 ? tx('composer.syncHint', '同步更改：拉取 ↓', 'Sync changes: pull ↓') + String(behind) + ' · ' + tx('composer.syncPush', '推送 ↑', 'push ↑') + String(ahead)
++                : tx('composer.fetchHint', '获取远程更新', 'Fetch from remote'),
++              'aria-label': tx('composer.syncAria', '同步', 'Sync'),
++              onClick: () => { void syncRepo() },
++            },
++              E(Icon, { name: 'refresh', size: 13 }),
++              behind > 0 ? E('span', { className: 'dig-cs-badge dig-cs-behind' }, '↓' + String(behind)) : null,
++              ahead > 0 ? E('span', { className: 'dig-cs-badge dig-cs-ahead' }, '↑' + String(ahead)) : null)
++          : [
++              behind > 0 ? E('span', { key: 'behind', className: 'dig-cs-badge dig-cs-behind', title: t('composer.behindHint') }, '↓' + String(behind)) : null,
++              ahead > 0 ? E('span', { key: 'ahead', className: 'dig-cs-badge dig-cs-ahead', title: t('composer.aheadHint') }, '↑' + String(ahead)) : null,
++            ],
+         error !== '' ? E('span', { className: 'dig-cs-error', title: error }, '×') : null,
+-        menu === 'repo' ? E('div', { className: 'dig-cs-menu dig-cs-picker', 'data-cordis-panel': '' },
++        !singleRepo && menu === 'repo' ? E('div', { className: 'dig-cs-menu dig-cs-picker', 'data-cordis-panel': '' },
+           /* v0.19.2: one row per checkout — the repository's own name first
+              (origin URL basename, falling back to the directory name), and the
+              single-level directory name as a small sub line only when the two
+@@ -19362,36 +19786,64 @@
+             key: 'composer-repo',
+             mode: 'repo',
+             t: t,
+-            repos: data.repos.map((row) => {
++            repos: wbOfferedRepos(ctx, sessionId, data.repos).map((row) => {
+               const dirName = baseNameOf(row.path)
+-              const displayName = row.origin !== undefined && row.origin !== '' ? row.origin : dirName
++              const displayName = row.kind === 'worktree' || wbLinkedWorktreeName(data.repos, row.path) !== '' ? dirName : (row.origin !== undefined && row.origin !== '' ? row.origin : dirName)
+               return {
+                 path: row.path,
+                 name: displayName,
+                 sub: dirName !== displayName ? dirName : undefined,
++                kind: row.kind,
++                branch: row.branch,
+               }
+             }),
+             current: repoRoot,
+             onOpenRepo: openManualRepo,
+-            onPick: (path) => pickRepoRoot(path),
++            onPick: (path) => {
++              if (!wbSessionBlank(ctx, sessionId)) { setMenu(null); return }
++              if (wbHandleWorktreePick(ctx, sessionId, data.repos, repoRoot, path, (caught) => setError(caught instanceof Error ? caught.message : String(caught)))) { setMenu(null); return }
++              pickRepoRoot(path)
++            },
+             onClose: () => setMenu(null),
+           }))
+           : null,
+         menu === 'branch' ? (branchLoading === true || branchList === null
+           ? E('div', { className: 'dig-cs-menu', 'data-cordis-panel': '' }, E('div', { className: 'dig-cs-item dig-cs-static' }, '…'))
+-          : E('div', { className: 'dig-cs-menu dig-cs-picker', 'data-cordis-panel': '' },
+-            E(SearchPicker, {
+-              key: 'composer-branch',
+-              mode: 'branch',
++          : E('div', { className: 'dig-cs-menu dig-cs-picker dig-cs-picker-wide', 'data-cordis-panel': '' },
++            E(ComposerBranchMenu, {
++              key: 'composer-branch',
+               t: t,
+-              branches: branchList.local,
++              list: branchList,
+               current: branchName === null ? '' : branchName,
+               busyName: checkingOut,
+               worktreeNote: t('composer.inWorktree'),
+-              onPick: (name, entry) => {
+-                if (entry.head === true) { setMenu(null); return }
+-                void checkoutBranch(name)
++              labels: {
++                local: tx('composer.localBranches', '本地分支', 'Local branches'),
++                remote: tx('composer.remoteBranches', '远程分支', 'Remote branches'),
++                tag: tx('composer.tagsDetached', '标签 · 分离检出', 'Tags · detached checkout'),
+               },
++              actions: [
++                { id: 'create', icon: 'plus', label: 'Create new branch…' },
++                { id: 'from', icon: 'branchCreate', label: 'Create new branch from…' },
++                { id: 'detach', icon: 'commit', label: 'Checkout detached…' },
++              ],
++              text: {
++                back: tx('composer.back', '返回', 'Back'),
++                newBranch: tx('composer.newBranch', '新建分支', 'New branch'),
++                from: tx('composer.from', '起点', 'from'),
++                namePlaceholder: tx('composer.newBranchName', '新分支名称，Enter 创建并签出', 'New branch name, Enter to create and check out'),
++                pickBase: tx('composer.pickBase', '选择新分支的起点', 'Select a ref to create the branch from'),
++                pickDetach: tx('composer.pickDetach', '选择要分离检出的分支或标签（HEAD 将分离）', 'Select a branch or tag to check out detached'),
++              },
++              /* Workbench patch (A4A-2190): remote branch with a local twin → that local branch; without → created from it,
++                 tracking; tag → detached HEAD. */
++              onPick: (entry) => {
++                const plan = wbPickPlan(entry, branchList)
++                if (plan.type === 'stay') { setMenu(null); return }
++                void checkoutRef(plan, entry.name)
++              },
++              onDetach: (entry) => { void checkoutRef(wbDetachPlan(entry), entry.name) },
++              onCreate: (name, base) => { void checkoutRef(wbCreatePlan(name, base), name) },
+               onClose: () => setMenu(null),
+             })))
+           : null,
+@@ -19945,6 +20397,34 @@
+          column, so a late-arriving better-sidebar takes the native one down. */
+       let nativeFiber = null
+       let hostedByBetterSidebar = false
++
++      /* Workbench patch (A4A-2189): gitCommitNavigation.open({ commit }) opens the Git panel in the native right
++         sidebar and shows that commit. It answers false (and does nothing) when the commit is not a hex id or the
++         right sidebar service is absent, so a caller can show why. */
++      let commitRequestSeq = 0
++      ctx.effect(() => {
++        let live = true
++        const service = {
++          open(target) {
++            const commit = target !== null && typeof target === 'object' && typeof target.commit === 'string' ? target.commit.trim() : ''
++            if (live !== true || /^[0-9a-fA-F]{7,64}$/.test(commit) === false) return false
++            let sidebarRight = undefined
++            try { sidebarRight = ctx.get('sidebarRight') } catch (error) { void error }
++            if (sidebarRight === undefined || sidebarRight === null || typeof sidebarRight.openTab !== 'function') return false
++            commitRequestSeq += 1
++            window.__workbenchGitCommitRequest = { commit: commit, at: Date.now(), seq: commitRequestSeq, search: target.search === true }
++            try { sidebarRight.openTab(NATIVE_KIND) } catch (error) { void error; return false }
++            window.dispatchEvent(new window.CustomEvent('workbench:git-open-commit'))
++            return true
++          },
++        }
++        let dispose = null
++        try { dispose = ctx.provide('gitCommitNavigation', service) } catch (error) { void error }
++        return () => {
++          live = false
++          try { if (typeof dispose === 'function') void dispose() } catch (error) { void error }
++        }
++      }, 'dsh-ide-git: commit navigation')
+ 
+       /* WAIT for both native seats instead of probing with ctx.get(): on a
+          host without better-sidebar this apply can run BEFORE ui-sidebar-right
+@@ -20093,7 +20573,7 @@
+             if (enabled === true && offView === null) {
+               try {
+                 offView = slots.inject('conversation.view', () => slots.register(
+-                  { name: 'conversation.view', id: CONVERSATION_VIEW_ID, order: 30, locale: LOCALE_NS, label: () => t('title') },
++                  { name: 'conversation.view', id: CONVERSATION_VIEW_ID, order: 6, locale: LOCALE_NS, label: () => t('title') },
+                   view,
+                 ))
+               } catch (error) {
+--- a/src/host/read.js
++++ b/src/host/read.js
+@@ -105,7 +105,10 @@
+   const cwd = cwdOf(payload)
+   const root = await repoRootOf(cwd, payload)
+   const branch = await currentBranchOf(root)
+-  const format = ['%(refname)', '%(refname:short)', '%(objectname)', '%(objectname:short)', '%(HEAD)', '%(upstream:short)', '%(committerdate:iso-strict)', '%(contents:subject)', '%(symref)'].join(FIELD_SEP)
++  const format = ['%(refname)', '%(refname:short)', '%(objectname)', '%(objectname:short)', '%(HEAD)', '%(upstream:short)', '%(committerdate:iso-strict)', '%(contents:subject)', '%(symref)',
++    /* Workbench patch (A4A-2190): who made the commit, and — for an annotated tag — the commit the tag points at (its own
++       date and message are the tagger's, not the commit's). The input-bar branch menu shows them like VS Code. */
++    '%(authorname)', '%(*authorname)', '%(taggername)', '%(*committerdate:iso-strict)', '%(*contents:subject)', '%(*objectname:short)'].join(FIELD_SEP)
+   const out = await git(root, ['for-each-ref', '--format=' + format + RECORD_SEP, 'refs/heads', 'refs/remotes', 'refs/tags'])
+   const local = []
+   const remote = []
+@@ -137,6 +140,10 @@
+       worktree: busy.get(parts[1]) === undefined ? null : busy.get(parts[1]),
+       ahead: 0,
+       behind: 0,
++      author: parts[9] || parts[10] || parts[11] || '',
++      targetDate: parts[12] || '',
++      targetSubject: parts[13] || '',
++      targetShortHash: parts[14] || '',
+     }
+     if (parts[0].startsWith('refs/heads/')) local.push(entry)
+     else if (parts[0].startsWith('refs/remotes/')) {
+@@ -147,7 +154,7 @@
+          defeated the tree's single-remote prefix strip). */
+       if (/^refs\/remotes\/[^/]+\/HEAD$/.test(parts[0]) === false) remote.push(entry)
+     }
+-    else if (parts[0].startsWith('refs/tags/')) tags.push({ name: entry.name, hash: entry.hash, shortHash: entry.shortHash, date: entry.date, subject: entry.subject })
++    else if (parts[0].startsWith('refs/tags/')) tags.push({ name: entry.name, hash: entry.hash, shortHash: entry.shortHash, date: entry.date, subject: entry.subject, author: entry.author, targetDate: entry.targetDate, targetSubject: entry.targetSubject, targetShortHash: entry.targetShortHash })
+   }
+   for (const entry of local) {
+     if (entry.upstream === null) continue
+--- a/src/host/repos.js
++++ b/src/host/repos.js
+@@ -6,7 +6,7 @@
+
+ import { PanelError, badRequest, cwdOf, requireAbsolute } from './core.js'
+
+-import { runGit, originNameOf } from './git.js'
++import { runGit, originNameOf, worktreesOf } from './git.js'
+
+
+
+@@ -148,6 +148,25 @@
+      scan can reach the same checkout through a plain path (a submodule whose
+      parent directory is not itself a repository), and the submodule row is the
+      better one — its name carries the repo-relative path. */
++  /* Workbench patch (A4A-2198): the worktrees of every checkout found so far are checkouts of their own — list them, so the
++     repository picker can switch to one. The primary worktree is the checkout itself, and a checkout already listed keeps its row. */
++  const listed = new Set(list.map((row) => pathIdentity(row.path)))
++  const treeLists = await Promise.all(list.map((row) => worktreesOf(row.path)))
++  for (const trees of treeLists) {
++    for (const tree of trees) {
++      if (tree.bare === true || tree.prunable === true || existsSync(tree.path) === false) continue
++      const identity = pathIdentity(tree.path)
++      if (listed.has(identity)) continue
++      listed.add(identity)
++      list.push(repoRow(tree.path, undefined, 'worktree'))
++    }
++  }
++  /* Workbench patch (A4A-2198): the checkout the session sits in says which worktree is the primary one of its repository,
++     so a client can tell a linked worktree from its main checkout (the worktree list is symmetric seen from either side). */
++  if (list.length > 0 && list[0].kind === 'workspace') {
++    const primary = treeLists[0].find((tree) => tree.primary === true)
++    if (primary !== undefined && typeof primary.path === 'string' && primary.path !== '') list[0].primaryPath = primary.path.replace(/\\/g, '/')
++  }
+   const roots = list.map((row) => row.path)
+   const submoduleLists = await Promise.all(roots.map((root) => collectSubmoduleRepos(root)))
+   for (const entries of submoduleLists) {
+@@ -156,7 +175,8 @@
+   const byIdentity = new Map()
+   for (const row of list) byIdentity.set(pathIdentity(row.path), row)
+   const rows = [...byIdentity.values()]
+-  rows.sort((a, b) => (a.kind === b.kind ? a.path.localeCompare(b.path) : a.kind === 'workspace' ? -1 : 1))
++  const kindRank = (row) => (row.kind === 'workspace' ? 0 : row.kind === 'worktree' ? 1 : 2)
++  rows.sort((a, b) => (a.kind === b.kind ? a.path.localeCompare(b.path) : kindRank(a) - kindRank(b)))
+   const capped = rows.slice(0, REPO_LIST_LIMIT).map((row) => ({ ...row }))
+   const branches = await Promise.all(capped.map((row) => branchOrNull(row.path)))
+   for (let index = 0; index < capped.length; index += 1) capped[index].branch = branches[index]

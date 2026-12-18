@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "hashAlgorithm": "sha256 over the files of the skill directory in sorted relative-path order, each contributing its POSIX path and then its bytes (same as computedHash); vendoredHash is the content in this plugin",
+  "skills": {
+    "animation-vocabulary": {
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "skillPath": "skills/animation-vocabulary/SKILL.md",
+      "computedHash": "39319fc9a33c15be08666b3685f58666f042ff36bb902b7814c0834a5ba99df4",
+      "license": "MIT",
+      "licenseFile": "third_party/emilkowalski-skills/LICENSE",
+      "vendoredFrom": "workbench commit eef3222e, .agents/skills/animation-vocabulary",
+      "vendoredHash": "39319fc9a33c15be08666b3685f58666f042ff36bb902b7814c0834a5ba99df4"
+    },
+    "apple-design": {
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "skillPath": "skills/apple-design/SKILL.md",
+      "computedHash": "8b94db67cb9edaad5f1501010804caa610131f1d2dfda0a27664b2e858deade3",
+      "license": "MIT",
+      "licenseFile": "third_party/emilkowalski-skills/LICENSE",
+      "vendoredFrom": "workbench commit eef3222e, .agents/skills/apple-design",
+      "vendoredHash": "8b94db67cb9edaad5f1501010804caa610131f1d2dfda0a27664b2e858deade3"
+    },
+    "emil-design-eng": {
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "skillPath": "skills/emil-design-eng/SKILL.md",
+      "computedHash": "8bdf9e4e6de7a4969147bf4828a4ad2c5aacd9fba4b690b250a85e0467ca387d",
+      "license": "MIT",
+      "licenseFile": "third_party/emilkowalski-skills/LICENSE",
+      "vendoredFrom": "workbench commit eef3222e, .agents/skills/emil-design-eng",
+      "vendoredHash": "8bdf9e4e6de7a4969147bf4828a4ad2c5aacd9fba4b690b250a85e0467ca387d"
+    },
+    "figma-create-design-system-rules": {
+      "source": "openai/skills",
+      "sourceType": "github",
+      "license": "Figma Developer Terms (proprietary, see LICENSE file)",
+      "licenseFile": "skills/figma-create-design-system-rules/LICENSE.TXT",
+      "vendoredFrom": "workbench commit 176002bc, .codex/skills/figma-create-design-system-rules",
+      "vendoredHash": "c419f28dea8b3cada594e3c68d1c989843320ce72073946fc4bde32700fec03c",
+      "note": "curated skill; upstream path and hash were not recorded when vendored"
+    },
+    "figma-implement-design": {
+      "source": "openai/skills",
+      "sourceType": "github",
+      "license": "Figma Developer Terms (proprietary, see LICENSE file)",
+      "licenseFile": "skills/figma-implement-design/LICENSE.txt",
+      "vendoredFrom": "workbench commit 176002bc, .codex/skills/figma-implement-design",
+      "vendoredHash": "f6f37d1dfb6031016f4f5c2d30d464bd6b2424e5eccad1ba83ca4a003bbb9f62",
+      "note": "curated skill; upstream path and hash were not recorded when vendored"
+    },
+    "figma-use": {
+      "source": "openai/skills",
+      "sourceType": "github",
+      "license": "Figma Developer Terms (proprietary, see LICENSE file)",
+      "licenseFile": "skills/figma-use/LICENSE.TXT",
+      "vendoredFrom": "workbench commit 176002bc, .codex/skills/figma-use",
+      "vendoredHash": "4d5c072a18dfd2a38196f87b76d0863991ead1f11350cf682f4f918e9a4ce280",
+      "note": "curated skill; upstream path and hash were not recorded when vendored"
+    },
+    "find-animation-opportunities": {
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "skillPath": "skills/find-animation-opportunities/SKILL.md",
+      "computedHash": "15dc983ce2cd00489fcdc4a92e2752d47e1620f7619038b00eb84c2b97d50597",
+      "license": "MIT",
+      "licenseFile": "third_party/emilkowalski-skills/LICENSE",
+      "vendoredFrom": "workbench commit eef3222e, .agents/skills/find-animation-opportunities",
+      "vendoredHash": "15dc983ce2cd00489fcdc4a92e2752d47e1620f7619038b00eb84c2b97d50597"
+    },
+    "gh-fix-ci": {
+      "source": "openai/skills",
+      "sourceType": "github",
+      "license": "Apache-2.0",
+      "licenseFile": "skills/gh-fix-ci/LICENSE.txt",
+      "vendoredFrom": "workbench commit 176002bc, .codex/skills/gh-fix-ci",
+      "vendoredHash": "02b4d97e4bd91e342e3ec3efa06b7871097d6a64e8398f4ed5b69c64d8d902fb",
+      "note": "curated skill; upstream path and hash were not recorded when vendored"
+    },
+    "improve-animations": {
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "skillPath": "skills/improve-animations/SKILL.md",
+      "computedHash": "32f23d860467841f5b07cef198fb53efc70f2adaaa6144cf1a3434d782aed246",
+      "license": "MIT",
+      "licenseFile": "third_party/emilkowalski-skills/LICENSE",
+      "vendoredFrom": "workbench commit eef3222e, .agents/skills/improve-animations",
+      "vendoredHash": "32f23d860467841f5b07cef198fb53efc70f2adaaa6144cf1a3434d782aed246"
+    },
+    "playwright": {
+      "source": "openai/skills",
+      "sourceType": "github",
+      "license": "Apache-2.0",
+      "licenseFile": "skills/playwright/LICENSE.txt",
+      "vendoredFrom": "workbench commit 176002bc, .codex/skills/playwright",
+      "vendoredHash": "619e0a585c148c00a2d33b73888797294d1db0d34401f70cb09014b13c8eee0a",
+      "note": "curated skill; upstream path and hash were not recorded when vendored"
+    },
+    "playwright-interactive": {
+      "source": "openai/skills",
+      "sourceType": "github",
+      "license": "Apache-2.0",
+      "licenseFile": "skills/playwright-interactive/LICENSE.txt",
+      "vendoredFrom": "workbench commit 176002bc, .codex/skills/playwright-interactive",
+      "vendoredHash": "ea4395f9dda0acc686236215c92abea9a9e21ed9e4f5b67a2d39037a75fc5d7b",
+      "note": "curated skill; upstream path and hash were not recorded when vendored"
+    },
+    "reverse-engineer-anything": {
+      "source": "morluto/rea",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/reverse-engineer-anything/SKILL.md",
+      "computedHash": "c28f07492df09491280f4169c540e02f8ab7891c64f6b60b76776289eec55ca2",
+      "license": "MIT",
+      "licenseFile": "third_party/morluto-rea/LICENSE",
+      "vendoredFrom": "workbench commit fb1bef63 (A4A-1738), .agents/skills/reverse-engineer-anything",
+      "note": "vendored content differs from computedHash; the difference is not recorded (the skill was added in one commit and never edited in this repository)",
+      "vendoredHash": "97891353133ebfe3621b70a0e659953e400981cc0c96d2aee4ffbe8c6fd075a7"
+    },
+    "review-animations": {
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "skillPath": "skills/review-animations/SKILL.md",
+      "computedHash": "c92905bff59c3007d07c2638a2a83d5d71c901feef108cce1da0bf3c7cafd579",
+      "license": "MIT",
+      "licenseFile": "third_party/emilkowalski-skills/LICENSE",
+      "vendoredFrom": "workbench commit eef3222e, .agents/skills/review-animations",
+      "vendoredHash": "c92905bff59c3007d07c2638a2a83d5d71c901feef108cce1da0bf3c7cafd579"
+    },
+    "screenshot": {
+      "source": "openai/skills",
+      "sourceType": "github",
+      "license": "Apache-2.0",
+      "licenseFile": "skills/screenshot/LICENSE.txt",
+      "vendoredFrom": "workbench commit 176002bc, .codex/skills/screenshot",
+      "vendoredHash": "59bd54a88ecfb293a88187164e8bdf9f27f8f28eb746a4cefcdb8f6084fde99e",
+      "note": "curated skill; upstream path and hash were not recorded when vendored"
+    }
+  }
+}

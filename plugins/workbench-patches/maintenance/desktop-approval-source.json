@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "status": "isolated-candidate-only",
+  "adaptation": "Based on committed 0.2.2-rc.3 additions. Desktop 0.2.1-rc.4 retains hasOpenTurn(session), SessionSeq log-policy fold and constructor ctx.inject; only added turnOpen checks map to hasOpenTurn(session). No source files fabricated; unchanged approval-channel.mjs copied byte-for-byte.",
+  "packages": [
+    {
+      "pkg": "@deepseek-ai/dsh-user-approval",
+      "version": "0.2.1-rc.4",
+      "license": "MIT",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-user-approval/-/dsh-user-approval-0.2.1-rc.4.tgz",
+      "integrity": "sha512-nw+EOC7CSerjOHgZwz85sU8u+n2S3shJEaTvA9m3ygfsPg4EB0Xz8Mu2mxDYYU4acBKFFl8L8qme1milz9vFNQ==",
+      "sha256": "ac4459d7e10f5f26163275323e6b1cc2f122d265bd2bcace0f7c8f9e2ba7e4b3",
+      "members": {
+        "LICENSE": "ebb4f09972aee8608be255debaf78451a68e95c290f55c240dec2ecfa16ea6be",
+        "lib/index.js": "6a5ad1ba3c3dc3abbbae52e6c8c4463970ee0c1c8988cebb0d5cf2acd17ee90b",
+        "lib/types/index.js": "0b2e00fe1b2cedc9b6349a38e07e26a05a09492da838f069c10b76cf13f6d6e8",
+        "lib/types/types.js": "525e6f38c039c0b20c6d071bfe06799e8fbc41b2af2ce8db7b1feb3faebad75f",
+        "locale/en.json": "f83d9ad967cb3e6174a4424dc5fca9849dbe68f2057ceaf0e4926b389bce1f7b",
+        "package.json": "ee0031ec50bc238a7d620ddbe56121ee930a1cea43a504b6a4ec6b24253e0f7c",
+        "locale/zh.json": "c09baf56ed75193106e8430a857f463019b43130b65ba00d910ef43e105d503b",
+        "README.md": "684c9cd2dc75321cb529c8fbcb607dd3c069ba36602a7dfa516d2c9a43b815e0",
+        "README.zh.md": "f3ad1b3f3dcda6dbf9b7ea13fff788453aeb5c4bafce26f1d476bc93c9850824",
+        "lib/types/index.d.ts": "64176292d685552b826f37213219d99e853b64dbf4ecfb784815a99e61f384b2",
+        "lib/types/types.d.ts": "5f39fa9e221d6759acbb9dc1db473db0c431a2bdf48bbd8ffed8aa4194b1345f",
+        "README.i18n.yaml": "cb7b3b9df67d66e07b2c7457217eb7ae9883d35e0986d1b23e98333984b4f2c4"
+      },
+      "hashes": {
+        "lib/index.js": {
+          "sha256": "6a5ad1ba3c3dc3abbbae52e6c8c4463970ee0c1c8988cebb0d5cf2acd17ee90b",
+          "patchedSha256": "5e19335b45f8a69c43c66f09ff2a412aa8b67f64184143ebb262fef724ba9958"
+        },
+        "lib/types/index.d.ts": {
+          "sha256": "64176292d685552b826f37213219d99e853b64dbf4ecfb784815a99e61f384b2",
+          "patchedSha256": "2be89a3fd781c5a351b54430c9f54ee34cfe190c492710c3bd85ec7977ae944e"
+        },
+        "lib/approval-channel.mjs": {
+          "sha256": null,
+          "patchedSha256": "938d773ba8469c0d6dab509314a8bd753e1cc443d95dde8744fa585dac775965"
+        }
+      }
+    },
+    {
+      "pkg": "@deepseek-ai/dsh-api-remotes",
+      "version": "0.2.1-rc.4",
+      "license": "MIT",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-api-remotes/-/dsh-api-remotes-0.2.1-rc.4.tgz",
+      "integrity": "sha512-aTqnxAWNFTt5LpibXTs1/WxtLi8hRN8o5WFQ1zXzznuKsdWW0pZ3F/U3YdprQ/cAtJHo0c1/Rkzw2PWiHYpzwA==",
+      "sha256": "2f65f49c6a1077e6199649196c34be804470eb1d200ed47ef50eea1c22b183f9",
+      "members": {
+        "LICENSE": "ebb4f09972aee8608be255debaf78451a68e95c290f55c240dec2ecfa16ea6be",
+        "lib/client.js": "f149235a96b9366b17f29dd466caff6fc5c299c136658b31855ff17c1bf112b6",
+        "lib/index.js": "2e7068e388541ca63648727a6659bdf24f3a0d1d90f5ef54959787285370a218",
+        "lib/types/client/index.js": "be7f562712fb56ac5ffaba2565b85ff66423081105d53a00087050f353cbc2c2",
+        "lib/types/index.js": "a25ebe4d0fc235d61f885dbe4661045d723f3f3a96427e6be2886fe4a6e38db2",
+        "lib/types/remote-events.js": "52951125775478abdf34a66719afea10031f69d2d08638527d0d67eabddcd741",
+        "lib/types/types.js": "7cf83ec39be43ae8312f590fc0b4aedb1833ea4c6fe6fcb3202320d792b41412",
+        "locale/en.json": "8bfda24f060f38ffa4244a78844f4e4a3f36a1b654d2a022a3458b7a1566f5ba",
+        "package.json": "e69b099fc0f13bffe1643e1c9ee127d95c8b586c9fa4a66ae27e33bac908b5a5",
+        "locale/zh.json": "89d18073b9173ae82919bc36ec9b81f0312ddadd35a803ce4f8266a19a7bd9e6",
+        "README.md": "1e6f19d62d29b09971deec72cc1c81c073b7e8b42f7f791d145684ec230e6f99",
+        "README.zh.md": "329c3d59c9e026859daa3eac9a22df75482a926d348cd001405a948a9d00a23d",
+        "lib/types/client/index.d.ts": "bd7388c8b3c3807839c141699bc59f4690facedeb146796939746d9dd66fa491",
+        "lib/types/index.d.ts": "defef2b5508361c76484ee00e9311df398c16f8bf693939e1508fb1299cb8e66",
+        "lib/types/remote-events.d.ts": "54f1a6637642c42729d62835b74778517c91d79fca883919b4538a194283cc33",
+        "lib/types/types.d.ts": "c1569edc742e2f04b10fca5ab23efdfc7fe37ec2325ac1b617a8bf7a57a9cc5c",
+        "README.i18n.yaml": "90d899243ac52fcc6698e9eaf246b1815163575f573f07ae2746f7151261088d"
+      },
+      "hashes": {
+        "lib/index.js": {
+          "sha256": "2e7068e388541ca63648727a6659bdf24f3a0d1d90f5ef54959787285370a218",
+          "patchedSha256": "4dcd8b740bf974a1b0b9d3d0f5506f22b5cb86fac3916c43a5e5ed0299394778"
+        },
+        "lib/types/index.d.ts": {
+          "sha256": "defef2b5508361c76484ee00e9311df398c16f8bf693939e1508fb1299cb8e66",
+          "patchedSha256": "6d96617d4e44e4e823e1a1f466049a9e7a08975741cdd85e6ec2a75ff4b68799"
+        }
+      }
+    },
+    {
+      "pkg": "@deepseek-ai/dsh-api-gateway",
+      "version": "0.2.1-rc.4",
+      "license": "MIT",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-api-gateway/-/dsh-api-gateway-0.2.1-rc.4.tgz",
+      "integrity": "sha512-YgoqrOAUQaHfmg7WuI4lgn+BhQrDj4JQMjCDFQYOPoxgUdRDfWvE2KcBevCRlx2ueH2WVjxawE7a8Z7wExOsZA==",
+      "sha256": "bee22d590667ab9191ba1303596c8566da02ce44d4959154d50c672cebbe4121",
+      "members": {
+        "LICENSE": "ebb4f09972aee8608be255debaf78451a68e95c290f55c240dec2ecfa16ea6be",
+        "lib/types/access.js": "d34e4eb389886576bf4b7a4da55e14305041b54ee09bd3913d580ec3404fdff7",
+        "lib/client.browser.js": "3043de82334846a3a5654b7317830c5403f90e9aeca692d3c15e30e01d16505d",
+        "lib/client.node.js": "aca973689c3ee34524c8bd7de9c901f5a839e29bc15d4816a6dc5e2fb0e64e9f",
+        "lib/index.js": "4fbe460fec585ebc2cf2887261f6c33f024081a539d9fb5d6557a9002324b23f",
+        "lib/types/client/index.js": "ce0013c1065279e15dcc6d30d0aa0dfae4c84e39ba6f5581daa0d0382cc2d0dc",
+        "lib/types/index.js": "c962a56f93da759ab065c06618887758baae3a425f409153ab709b9a859423d3",
+        "lib/types/client/journal-stream.js": "8fe06849fcf8cf5d18724ca1f655eeae18854337c82ecb744cbba5bffa3de5a2",
+        "lib/types/remote-error-codes.js": "3d9b2069f82388fb520379bd297d91e408d630e5fd9579bb5c199ba91670f0c0",
+        "lib/types/client/remote-events.js": "85c3b4f5962fa30e33e4f637215524796d58ba5d37734eafe6257bd1c7da3f4c",
+        "lib/types/client/remote-stream.js": "54fe1b564617a4150017f2bee8e804a55633713d46a89c3659b6104039fd3410",
+        "lib/types/client/snapshot-stream.js": "fbf09be6eeb0f2bf2bc8188b5912780350e06922e7ea4930cf9d5182c31ab195",
+        "lib/types/client/stream-client.js": "3368e17435e688f51798dc71d430f023b966a22d2c32bb81bebe2564bc6b9835",
+        "lib/types/stream-protocol.js": "ab4d8d638062a3f0e2330229550342eafe517ae0bbc47d433df4f7618b5bf5ac",
+        "lib/types/stream-server.js": "70a3ca051b0dc7ebcd686f78cb90dcad3d01a6c7028aeedc4929700dfe5eb0b2",
+        "lib/types/types.js": "08e0cee093e668f6b7c727a2b2416807d0c51a672c8f8d0d58c0a547cfaea47c",
+        "locale/en.json": "16c842cbf46292c91a1a171f0f78185c14fc386ebbefa231341ba3bf7574150c",
+        "package.json": "9c69107b4885445acc286514379fbefb86617ab70460a9ca93f91089e186112f",
+        "locale/zh.json": "da4c349ac5a6a198e04bea766b80d692f28a6c9ae302aacef4cdfeab9ab52094",
+        "README.md": "3cd3977248900fc1f79359e19722a7d2a71502c33276d1a1e0a600adffed72fd",
+        "README.zh.md": "e86a14a31efdf2d6151bba2eb5774d63de0838ed8bf342f471b469aa9fe5b3ed",
+        "lib/types/access.d.ts": "df09958ddfc490dd3e82e1fd04b1fea936d715ff34dc69c8d518331fd48ab1c3",
+        "lib/types/client/index.d.ts": "230877d45b9c58ee64af9bf22bb0112a35e54d3617eebdcb4f3aec1002c7c42f",
+        "lib/types/index.d.ts": "bff10c36bf9e677bac16a33e6cf86eb4df4ce46aa416ecc4670bbc3a5c5b61e9",
+        "lib/types/client/journal-stream.d.ts": "24a016fb6d9be7229597177c39466dca64bbe6008a065dafa0067d2130eaa33b",
+        "lib/types/remote-error-codes.d.ts": "c8515c0ff72388f244ba99b01095cb79249143cfd6fe0ea122e12d646307dd98",
+        "lib/types/client/remote-events.d.ts": "71856f695b974d7dbf647693c84a7a27f873aca7818c071c56ec29398cf50a04",
+        "lib/types/client/remote-stream.d.ts": "0e1813dc1ded483b1355e4b7109f3ac6649e952344ddc1c7bea0de62df5f1e78",
+        "lib/types/client/snapshot-stream.d.ts": "f0329f46cb2e74f2d5898a4528fc0db8431b049e97824e2fd28e86f34ab0ddc5",
+        "lib/types/client/stream-client.d.ts": "7d24b66ed72f96e3fe8eb35566de5642e310a36e874541c835b8e2c2699ddde8",
+        "lib/types/stream-protocol.d.ts": "8e969b8bf9d500c46eb771d50c058d3d677a8424b1da9a0adeda7597c9ecec61",
+        "lib/types/stream-server.d.ts": "258282e0b72e3a60c3de4c2cdbcb65550c76c444e92cf2dbafdb9a8ffd8d165f",
+        "lib/types/types.d.ts": "7fc484536ffdd96b389e7732c7d5d52dff9d0f5a9214b7d1efb0f377d2969e05",
+        "README.i18n.yaml": "ba8849bdb309d98cf54441c8aef5369b88dbbd6c5f8403d421ff1c50ff66c709"
+      },
+      "hashes": {
+        "lib/index.js": {
+          "sha256": "4fbe460fec585ebc2cf2887261f6c33f024081a539d9fb5d6557a9002324b23f",
+          "patchedSha256": "467d51d2966d6678dd696dbc300ab2038780633c4c33eec791175754769ed87e"
+        },
+        "lib/types/types.d.ts": {
+          "sha256": "7fc484536ffdd96b389e7732c7d5d52dff9d0f5a9214b7d1efb0f377d2969e05",
+          "patchedSha256": "ec4e1cb7dd8c113c83e84dce51171b9ee8d8203a39014b800d217bf15ec13d6b"
+        }
+      }
+    }
+  ],
+  "patchSha256": "10854530abae78b324105fa8e9cbad12126493cbf56543207d602a4f5d3501a4",
+  "patch": "desktop-approval-0.2.1-rc.4.patch",
+  "rollback": "Reverse exact patch only after all postimage hashes match; verify originals and remove only new helper. Installation/backups belong to parent.",
+  "artifactGeneration": "Distributed JS/declarations only; no src in archive; no compiler rebuild or regenerated source maps."
+}

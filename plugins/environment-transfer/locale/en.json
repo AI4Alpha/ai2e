@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Environment transfer",
+    "description": "Export DSH plugin state (profile and local plugin sources), plugin data, workspaces and conversations as a tar.gz package and import it on another machine. Credentials are excluded; a rollback package is written before import; restart DSH afterwards."
+  }
+}

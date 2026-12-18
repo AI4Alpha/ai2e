@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "variant": "packaged-maintenance",
+  "archiveSha256": "31704f9a3eddd47646c469b36019d75fd4ac04a10727de24534585727b23eaf1",
+  "packages": [
+    {
+      "pkg": "@deepseek-ai/dsh-user-approval",
+      "version": "0.2.1-rc.4",
+      "manifestSha256": "380945a8db0eb6c4316e65b96beea4fe8a99eb0967bebd4f81b1f7cebd8bfae4",
+      "hashes": {
+        "lib/index.js": {
+          "sha256": "45b7c170b6897f15a338037b1951997a1b99018c30b5fc95f7e08ad798075be2",
+          "patchedSha256": "5d4700a3c6a54ef4793ecdec1e5a75367441a1f06568ead3657e8e209aa1d2ec"
+        },
+        "lib/approval-channel.mjs": {
+          "sha256": null,
+          "patchedSha256": "938d773ba8469c0d6dab509314a8bd753e1cc443d95dde8744fa585dac775965"
+        }
+      }
+    },
+    {
+      "pkg": "@deepseek-ai/dsh-api-remotes",
+      "version": "0.2.1-rc.4",
+      "manifestSha256": "c1483bf98829421fe71c25b4882c7c6d9a6944cb5fe3b38d8dad4efa82efed32",
+      "hashes": {
+        "lib/index.js": {
+          "sha256": "7e2daa118135dfca413841c1f6c1057794d87aa8eec952f4e349af7178968339",
+          "patchedSha256": "72ca4515b5c0520753b2c28ff4e87eea04abe8bcf685d9bb4c2178d29e93c6f9"
+        }
+      }
+    },
+    {
+      "pkg": "@deepseek-ai/dsh-api-gateway",
+      "version": "0.2.1-rc.4",
+      "manifestSha256": "0d95e6dd4adccb5d6896fc1bada806873293729024f57db287bdfd8e6e7cab29",
+      "hashes": {
+        "lib/index.js": {
+          "sha256": "91abae7edfaa2bf3154680829e77b1f341aa01ba9094795aa70b96ff3e15f52b",
+          "patchedSha256": "9d0c3f48060a03450864268a4123e185eb71938a4fa9a4ddc80901fba2ff9134"
+        }
+      }
+    }
+  ],
+  "patch": "desktop-packaged-maintenance.patch",
+  "patchSha256": "ab22acacd1cddd36e64ca4fb0176839856d3e0d0373eadc6dce099caa35a1979",
+  "difference": "Runtime rc.3 logic; remotes keeps desktop catalog without two emit events; source/declaration remain absent.",
+  "rollback": "Restore complete backup app bundle."
+}

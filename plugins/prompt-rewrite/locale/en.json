@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Prompt rewrite",
+    "description": "Rewrites outgoing model request text by configurable rules; by default replaces DeepSeek Harness with DSH (paths are kept) so routes that throttle on the keyword keep working."
+  }
+}
