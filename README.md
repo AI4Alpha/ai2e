@@ -35,10 +35,9 @@ DeepSeek Harness (DSH) plugins from AI2E, installed as one bundle: AI4A account 
 - **Release 安装包**：在 DSH「插件 → 添加插件」填入下面的地址，或运行：
 
   ```bash
-  dsh plugin add https://github.com/AI4Alpha/ai2e/releases/download/v0.1.0/ai2e-0.1.0.tgz
+  dsh plugin add https://github.com/AI4Alpha/ai2e/releases/download/v0.1.1/ai2e-0.1.1.tgz
   ```
 
-  组合包会从同一 Release 下载各组件包。
 
 - **从源码链接**（开发用）：clone 本仓库后在根目录运行，先预览再执行：
 

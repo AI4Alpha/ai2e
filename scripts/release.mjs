@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // 打包发布用的预构建插件包（GitHub Release 附件，插件市场条目的 tarball 指向它）。
 //   node scripts/release.mjs [--out dist]
-// 组合包（ai2e）：每个组件各打一个包，组合包的 dependencies 指向同一 Release 里的组件包；
+// 组合包（ai2e）：每个组件先各自打包，再解压进组合包的 node_modules，作为 bundleDependencies 一起发布成一个包
+// （DSH 自带的 pnpm 不允许网址形式的子依赖，组件不能指向 Release 附件）；
 // 独立包（ai2e-auth）：插件目录本身就是插件包，直接打包。
-// 每个包解压后核对：导出目标、patch、相对 import 与 new URL(...) 引用的文件都在包内。
+// 解压后核对每个包（含组合包里的组件）：导出目标、patch、相对 import 与 new URL(...) 引用的文件都在包内。
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
@@ -25,8 +26,8 @@ const tmp = fs.mkdtempSync(join(os.tmpdir(), 'ai2e-release-'))
 fs.rmSync(dist, { recursive: true, force: true })
 fs.mkdirSync(dist, { recursive: true })
 
-/** 复制插件目录到临时目录并补上公开元数据，再用 npm pack 打包（按 files 过滤、不运行脚本）。 */
-function pack(dir, edit = () => {}, rename) {
+/** 复制插件目录到临时目录并补上公开元数据，再用 npm pack 打包（按 files 过滤、不运行脚本）。prepare 在打包前处理临时目录。 */
+function pack(dir, { edit = () => {}, rename, dest = dist, prepare = () => {} } = {}) {
   const stage = join(tmp, 'stage-' + dir.split(sep).pop())
   fs.rmSync(stage, { recursive: true, force: true })
   fs.cpSync(dir, stage, { recursive: true, filter: (src) => !src.split(sep).includes('node_modules') })
@@ -36,24 +37,22 @@ function pack(dir, edit = () => {}, rename) {
   pkg.repository = { type: 'git', url: `git+https://github.com/${repo}.git`, directory: relative(root, dir).split(sep).join('/') }
   edit(pkg)
   fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n')
-  const [result] = JSON.parse(execFileSync('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', dist], { cwd: stage, encoding: 'utf8', timeout: 300000, maxBuffer: 1 << 26 }))
+  prepare(stage)
+  fs.mkdirSync(dest, { recursive: true })
+  const [result] = JSON.parse(execFileSync('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', dest], { cwd: stage, encoding: 'utf8', timeout: 300000, maxBuffer: 1 << 26 }))
   let name = result.filename.replace(/^@/, '').replace('/', '-')
-  if (!fs.existsSync(join(dist, name))) name = result.filename
+  if (!fs.existsSync(join(dest, name))) name = result.filename
   if (rename) {
-    fs.renameSync(join(dist, name), join(dist, rename))
+    fs.renameSync(join(dest, name), join(dest, rename))
     name = rename
   }
-  return { name, pkg }
+  return { name, pkg, file: join(dest, name) }
 }
 
 const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|new URL\(\s*)['"](\.{1,2}\/[^'"]+)['"]/g
 
-/** 解压后核对包内文件是否完整。 */
-function verify(name) {
-  const dir = join(tmp, 'verify-' + name)
-  fs.mkdirSync(dir, { recursive: true })
-  execFileSync('tar', ['-xzf', join(dist, name), '-C', dir], { timeout: 120000 })
-  const pkgDir = join(dir, 'package')
+/** 核对一个已解压的包内文件是否完整。 */
+function verifyDir(pkgDir, name) {
   const pkg = readJson(join(pkgDir, 'package.json'))
   const problems = []
   const has = (rel) => fs.existsSync(join(pkgDir, rel))
@@ -87,22 +86,53 @@ function verify(name) {
   return pkg
 }
 
+/** 解压发布包，核对它和它带的每个组件。 */
+function verify(name) {
+  const dir = join(tmp, 'verify-' + name)
+  fs.mkdirSync(dir, { recursive: true })
+  execFileSync('tar', ['-xzf', join(dist, name), '-C', dir], { timeout: 120000 })
+  const pkgDir = join(dir, 'package')
+  const pkg = verifyDir(pkgDir, name)
+  for (const dep of pkg.bundleDependencies || []) {
+    const depDir = join(pkgDir, 'node_modules', dep)
+    if (!fs.existsSync(join(depDir, 'package.json'))) throw new Error(`${name}: 缺少内置组件 ${dep}`)
+    verifyDir(depDir, `${name} → ${dep}`)
+  }
+  return pkg
+}
+
 const assets = []
+const bundled = []
 try {
   if (mode === 'aggregate') {
     const bundleDir = join(root, 'plugins', bundle)
     const catalog = readJson(join(bundleDir, 'catalog.json')).plugins
-    const dependencies = {}
+    const components = []
     for (const [id, item] of Object.entries(catalog)) {
       if (item.self) continue
-      const { name, pkg } = pack(join(root, 'plugins', id))
-      dependencies[pkg.name] = base + name
-      assets.push({ name, pkg: pkg.name, version: pkg.version })
+      components.push(pack(join(root, 'plugins', id), { dest: join(tmp, 'components') }))
     }
-    const { name, pkg } = pack(bundleDir, (p) => { p.dependencies = dependencies }, `${asset}-${version}.tgz`)
+    const { name, pkg } = pack(bundleDir, {
+      rename: `${asset}-${version}.tgz`,
+      edit: (p) => {
+        p.dependencies = Object.fromEntries(components.map((c) => [c.pkg.name, c.pkg.version]))
+        p.bundleDependencies = components.map((c) => c.pkg.name)
+      },
+      prepare: (stage) => {
+        for (const c of components) {
+          const unpack = join(tmp, 'unpack-' + c.name)
+          fs.mkdirSync(unpack, { recursive: true })
+          execFileSync('tar', ['-xzf', c.file, '-C', unpack], { timeout: 120000 })
+          const target = join(stage, 'node_modules', ...c.pkg.name.split('/'))
+          fs.mkdirSync(dirname(target), { recursive: true })
+          fs.renameSync(join(unpack, 'package'), target)
+        }
+      },
+    })
     assets.unshift({ name, pkg: pkg.name, version: pkg.version, main: true })
+    bundled.push(...components.map((c) => ({ pkg: c.pkg.name, version: c.pkg.version })))
   } else {
-    const { name, pkg } = pack(join(root, 'plugins', bundle), () => {}, `${asset}-${version}.tgz`)
+    const { name, pkg } = pack(join(root, 'plugins', bundle), { rename: `${asset}-${version}.tgz` })
     assets.unshift({ name, pkg: pkg.name, version: pkg.version, main: true })
   }
   for (const a of assets) verify(a.name)
@@ -118,9 +148,9 @@ fs.writeFileSync(join(dist, 'RELEASE_NOTES.md'), [
   '',
   `Install: add \`${base}${main.name}\` in DSH Plugins → Add plugin, or run \`dsh plugin add ${base}${main.name}\`.`,
   '',
-  '| 文件 / File | 包 / Package | 版本 / Version |',
-  '|---|---|---|',
-  ...assets.map((a) => `| \`${a.name}\` | \`${a.pkg}\` | ${a.version} |`),
+  '| 包 / Package | 版本 / Version |',
+  '|---|---|',
+  ...[...assets, ...bundled].map((a) => `| \`${a.pkg}\` | ${a.version} |`),
   '',
 ].join('\n'))
-process.stdout.write(assets.map((a) => `${a.main ? '*' : ' '} ${a.name}`).join('\n') + `\n${assets.length} 个包 → ${dist}\n`)
+process.stdout.write(`${main.name}（含 ${bundled.length} 个组件）→ ${dist}\n`)

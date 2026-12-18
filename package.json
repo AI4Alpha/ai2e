@@ -1,6 +1,6 @@
 {
   "name": "ai2e",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "AI2E plugins for DeepSeek Harness (DSH): AI4A account and AI2E balance, review gate, Linear delegation, architecture maps, agent skills, team memory and more, installed as one bundle.",
   "license": "MIT",
