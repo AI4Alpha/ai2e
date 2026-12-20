@@ -295,7 +295,7 @@ test('adding a group creates a key, stores it as a credential and declares the r
   assert.deepEqual(f.calls.modelAuth, [`Bearer ${KEY}`, `Bearer ${KEY}`, `Bearer ${KEY}`])
   assert.equal(f.secrets.get(credentialName(7)), KEY)
   const claude = f.providers[routeKey(7)]
-  assert.deepEqual(claude, { displayName: 'AI2E · Claude 计费', api: 'anthropic-messages', baseURL: BASE, apiKeyEnv: 'ACCOUNT_S2A_7_API_KEY', models: [{ id: 'model-a', name: 'Model A', contextWindow: 60000000 }, { id: 'model-b', name: 'model-b', contextWindow: 60000000 }] })
+  assert.deepEqual(claude, { displayName: 'AI2E · Claude 计费', api: 'anthropic-messages', baseURL: BASE, apiKeyEnv: 'ACCOUNT_S2A_7_API_KEY', models: [{ id: 'model-a', name: 'Model A', contextWindow: 600000 }, { id: 'model-b', name: 'model-b', contextWindow: 600000 }] })
   assert.ok(!JSON.stringify(f.providers).includes(KEY), 'Route config must reference the key, not contain it')
   assert.equal(f.providers[routeKey(2)].api, 'openai-completions')
   assert.equal(f.providers[routeKey(2)].baseURL, `${BASE}/v1`)
@@ -309,9 +309,9 @@ test('Codex manifest windows apply to OpenAI groups only, and only OpenAI groups
   await f.routes.add([7, 2, 23])
   assert.equal(loads, 1)
   // The Codex group offers only models in the manifest; the others keep their full list.
-  assert.deepEqual(f.providers[routeKey(2)].models, [{ id: 'model-a', name: 'Model A', contextWindow: 60000000 }])
-  assert.deepEqual(f.providers[routeKey(7)].models, [{ id: 'model-a', name: 'Model A', contextWindow: 60000000 }, { id: 'model-b', name: 'model-b', contextWindow: 60000000 }])
-  assert.deepEqual(f.providers[routeKey(23)].models, [{ id: 'model-a', name: 'Model A', contextWindow: 60000000 }, { id: 'model-b', name: 'model-b', contextWindow: 60000000 }])
+  assert.deepEqual(f.providers[routeKey(2)].models, [{ id: 'model-a', name: 'Model A', contextWindow: 600000 }])
+  assert.deepEqual(f.providers[routeKey(7)].models, [{ id: 'model-a', name: 'Model A', contextWindow: 600000 }, { id: 'model-b', name: 'model-b', contextWindow: 600000 }])
+  assert.deepEqual(f.providers[routeKey(23)].models, [{ id: 'model-a', name: 'Model A', contextWindow: 600000 }, { id: 'model-b', name: 'model-b', contextWindow: 600000 }])
   const unreachable = fixture({ codexWindows: async () => undefined })
   assert.equal((await unreachable.routes.add([2])).results[0].status, 'added', 'an unreachable manifest never blocks adding')
 })
@@ -645,7 +645,7 @@ test('repeat sync enriches bound routes from installed-shape catalog without cha
   resetCatalogCache()
 })
 
-test('new route uses installed per-model effort map and 60M policy', async () => {
+test('new route uses installed per-model effort map and 600K policy', async () => {
   resetCatalogCache()
   const f = fixture({ models: { data: [{ id: 'gpt-6.1-sol' }, { id: 'gpt-5.4' }, { id: 'gpt-image-1' }] } })
   f.routes.catalog = async () => ({ getBuiltinModels: p => p === 'openai' ? [
@@ -656,8 +656,8 @@ test('new route uses installed per-model effort map and 60M policy', async () =>
   const models = f.providers[routeKey(2)].models
   assert.equal(models[0].reasoningEfforts.max, 'max')
   assert.equal(models[1].reasoningEfforts.max, undefined)
-  assert.equal(models[0].contextWindow, 60000000)
-  assert.equal(models[1].contextWindow, 60000000)
+  assert.equal(models[0].contextWindow, 600000)
+  assert.equal(models[1].contextWindow, 600000)
   assert.equal(models[2].contextWindow, undefined)
   resetCatalogCache()
 })

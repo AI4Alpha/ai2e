@@ -64,7 +64,7 @@ Workbench 组件：用 AI4A 账号（Casdoor OIDC）登录，并由此授权 ai2
 
 **模型参数**：手工声明的线路不会继承 DSH 内置模型目录，只写 `id`/`name` 时模型会被当成“非推理、默认参数”的模型，新版 Claude 会因请求带 `temperature` 被拒。因此插件为每个模型从 DSH 已安装的 pi-ai 内置目录（按模型 ID 系列选择 `anthropic`/`openai`/`deepseek`/`google`，无法识别时按分组平台）补上：推理等级 `reasoningEfforts`、输入类型 `input`、`contextWindow`/`maxTokens`，以及协议相同时 DSH 允许写入的 `compat` 开关（如 `forceAdaptiveThinking`、`supportsTemperature: false`）。匹配顺序：精确 ID → 去掉发布日期后缀（`gpt-5.4-2026-03-05` → `gpt-5.4`）→ 同系列较早版本（`claude-fable-5-2` → `claude-fable-5`）→ 未知 Claude 系列按同代 Opus（`claude-mythos-5-2` → `claude-opus-5`）。仍未匹配的 Claude 模型至少设置 `supportsTemperature: false`；其他未匹配模型按非推理模型处理（可正常对话，但没有推理等级可选）。目录读取失败时退回只写 `id`/`name`，不影响添加。
 
-**同步模型能力与上下文**：新密钥创建线路时自动从已安装的模型目录补齐思考等级；已有、启用的绑定密钥在同步时也更新模型元数据，无需删除重建或手动点击。未知模型不会虚构思考等级。普通对话模型按本地策略设置 `contextWindow: 60000000`，优先于目录和 Codex 清单；图像生成、Review 等可识别的专用模型（目录标注，或 ID 含 `image` / `review` 段，如 `gemini-2.5-flash-image`、`codex-auto-review`）保留原窗口；早先误设的 60M 在下次同步时撤回。60M 是本地配置覆盖，不代表上游服务承诺的真实容量。同步保留线路协议、地址、凭据引用和本地启停配置。
+**同步模型能力与上下文**：新密钥创建线路时自动从已安装的模型目录补齐思考等级；已有、启用的绑定密钥在同步时也更新模型元数据，无需删除重建或手动点击。未知模型不会虚构思考等级。普通对话模型按本地策略设置 `contextWindow: 600000`，优先于目录和 Codex 清单；旧版本写入的 `60000000` 在下次同步时改为 `600000`，其他已有窗口保持不变；图像生成、Review 等可识别的专用模型（目录标注，或 ID 含 `image` / `review` 段，如 `gemini-2.5-flash-image`、`codex-auto-review`）保留原窗口；早先误设的 60M 在下次同步时撤回。600K 是本地配置覆盖，不代表上游服务承诺的真实容量。同步保留线路协议、地址、凭据引用和本地启停配置。
 
 **Codex 分组只提供官方清单里的模型**：ai2e 的 OpenAI 分组是 ChatGPT 账号上的 Codex，上游会拒绝官方 Codex 清单（`codex-rs/models-manager/models.json`）之外的模型（「not supported when using Codex with a ChatGPT account」）。创建与同步线路时只保留清单内的模型；清单读不到，或过滤后一个不剩时，保留原列表。
 

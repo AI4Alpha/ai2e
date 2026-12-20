@@ -44,10 +44,10 @@ test('family fallback and unknown Claude models', () => {
 test('a catalog that fails to load leaves models unchanged', async () => {
   resetCatalogCache()
   const models = [{ id: 'gpt-x', name: 'gpt-x' }]
-  assert.deepEqual(await enrichModels(models, 'openai', 'openai-completions', async () => { throw new Error('no catalog') }), models.map(model => ({ ...model, contextWindow: 60000000 })))
+  assert.deepEqual(await enrichModels(models, 'openai', 'openai-completions', async () => { throw new Error('no catalog') }), models.map(model => ({ ...model, contextWindow: 600000 })))
   resetCatalogCache()
   assert.deepEqual(await enrichModels([{ id: 'claude-opus-5-5', name: 'O' }], 'anthropic', 'anthropic-messages', async () => ({ getBuiltinModels: p => p === 'anthropic' ? [OPUS_55] : [] })),
-    [{ id: 'claude-opus-5-5', name: 'O', contextWindow: 60000000, maxTokens: 128000, input: ['text', 'image'], reasoningEfforts: { low: 'low', medium: 'medium', high: 'high', xhigh: 'xhigh', max: 'max' }, compat: { supportsTemperature: false, forceAdaptiveThinking: true, supportsStrictTools: true } }])
+    [{ id: 'claude-opus-5-5', name: 'O', contextWindow: 600000, maxTokens: 128000, input: ['text', 'image'], reasoningEfforts: { low: 'low', medium: 'medium', high: 'high', xhigh: 'xhigh', max: 'max' }, compat: { supportsTemperature: false, forceAdaptiveThinking: true, supportsStrictTools: true } }])
   resetCatalogCache()
 })
 
@@ -89,16 +89,16 @@ test('Codex windows override the catalog window for OpenAI groups only', async (
   const load = async () => ({ getBuiltinModels: p => p === 'openai' ? [GPT_61_SOL] : p === 'anthropic' ? [OPUS_55] : [] })
   const windows = new Map([['gpt-6.1-sol', 500000], ['gpt-6.2-sol', 500000], ['claude-opus-5-5', 1]])
   const out = await enrichModels([{ id: 'gpt-6.1-sol', name: 'S' }, { id: 'gpt-6.2-sol', name: 'T' }, { id: 'gpt-5.4-2026-03-05', name: 'D' }], 'openai', 'openai-completions', load, windows)
-  assert.equal(out[0].contextWindow, 60000000, 'local user policy wins over upstream figures')
+  assert.equal(out[0].contextWindow, 600000, 'local user policy wins over upstream figures')
   assert.equal(out[0].maxTokens, 128000, 'other catalog facts are kept')
-  assert.deepEqual(out[1], { id: 'gpt-6.2-sol', name: 'T', contextWindow: 60000000 }, 'manifest covers models the catalog lacks')
+  assert.deepEqual(out[1], { id: 'gpt-6.2-sol', name: 'T', contextWindow: 600000 }, 'manifest covers models the catalog lacks')
   assert.equal(out.length, 2, 'a model outside the Codex manifest is not offered on a ChatGPT-backed Codex group')
   const unknown = await enrichModels([{ id: 'gpt-5.4', name: 'X' }], 'openai', 'openai-completions', load, windows)
   assert.deepEqual(unknown.map(model => model.id), ['gpt-5.4'], 'when nothing would remain the list is kept')
   const offline = await enrichModels([{ id: 'gpt-5.4', name: 'X' }, { id: 'gpt-6.1-sol', name: 'S' }], 'openai', 'openai-completions', load, undefined)
   assert.deepEqual(offline.map(model => model.id), ['gpt-5.4', 'gpt-6.1-sol'], 'without the manifest nothing is filtered')
   const claude = await enrichModels([{ id: 'claude-opus-5-5', name: 'O' }], 'anthropic', 'anthropic-messages', load, windows)
-  assert.equal(claude[0].contextWindow, 60000000, 'non-OpenAI groups ignore the manifest')
+  assert.equal(claude[0].contextWindow, 600000, 'non-OpenAI groups ignore the manifest')
   resetCatalogCache()
 })
 
@@ -107,15 +107,22 @@ test('local chat policy excludes catalog nonchat and exact image/review identiti
   const models = [{ id: 'gpt-image-1', contextWindow: 4096 }, { id: 'review', contextWindow: 8192 }, { id: 'custom', type: 'classifier', contextWindow: 512 }, { id: 'custom-image', output: ['image'], contextWindow: 256 }, { id: 'vision-chat', input: ['text', 'image'] }]
   const out = await enrichModels(models, 'openai', 'openai-completions', async () => undefined)
   assert.deepEqual(out.slice(0, 4), models.slice(0, 4))
-  assert.equal(out[4].contextWindow, 60000000)
+  assert.equal(out[4].contextWindow, 600000)
   assert.equal(reasoningEffortsOf(GPT_54).max, undefined)
   // Image-generation ids without a catalog marker keep their own window; an id that only mentions images elsewhere stays chat.
   const named = [{ id: 'gemini-2.5-flash-image', contextWindow: 32768 }, { id: 'gemini-3-pro-image-preview' }, { id: 'codex-auto-review' }, { id: 'gemini-2.5-flash' }, { id: 'imagen-chat' }, { id: 'reviewer-chat' }]
   const enriched = await enrichModels(named, 'antigravity', 'anthropic-messages', async () => undefined)
   assert.deepEqual(enriched.slice(0, 3), named.slice(0, 3))
-  assert.deepEqual(enriched.slice(3).map(model => model.contextWindow), [60000000, 60000000, 60000000])
-  // A stored route that already got the 60M override from an older version loses it on the next refresh.
+  assert.deepEqual(enriched.slice(3).map(model => model.contextWindow), [600000, 600000, 600000])
+  // A stored route that already got the old 60M override from an older version loses it on the next refresh.
   const stored = await enrichModels([{ id: 'gemini-2.5-flash-image', contextWindow: 60000000 }, { id: 'review', contextWindow: 60000000 }, { id: 'gpt-image-1', contextWindow: 4096 }], 'antigravity', 'anthropic-messages', async () => undefined)
   assert.deepEqual(stored, [{ id: 'gemini-2.5-flash-image' }, { id: 'review' }, { id: 'gpt-image-1', contextWindow: 4096 }])
+  resetCatalogCache()
+})
+
+test('a chat route stored with the old 60M override is refreshed to 600K; any other window is kept', async () => {
+  resetCatalogCache()
+  const out = await enrichModels([{ id: 'model-a', contextWindow: 60000000 }, { id: 'model-b', contextWindow: 272000 }, { id: 'model-c', contextWindow: 600000 }, { id: 'model-d' }], 'anthropic', 'anthropic-messages', async () => undefined)
+  assert.deepEqual(out.map(model => model.contextWindow), [600000, 272000, 600000, 600000])
   resetCatalogCache()
 })

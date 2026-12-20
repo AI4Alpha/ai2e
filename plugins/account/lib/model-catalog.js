@@ -101,7 +101,10 @@ export function findCatalogModel(models, id) {
 }
 
 // User-requested local configuration override, NOT a claim about upstream capacity.
-export const CHAT_CONTEXT_WINDOW = 60000000
+export const CHAT_CONTEXT_WINDOW = 600000
+// Windows earlier versions wrote as the chat override; a refresh replaces them with the current one.
+export const LEGACY_CHAT_CONTEXT_WINDOWS = new Set([60000000])
+const isOverride = (window) => window === CHAT_CONTEXT_WINDOW || LEGACY_CHAT_CONTEXT_WINDOWS.has(window)
 const NON_CHAT_IDS = new Set(['gpt-image-1', 'gpt-image-1-mini', 'gpt-image-1.5', 'gpt-image-2', 'dall-e-2', 'dall-e-3', 'gpt-6-luna', 'review', 'code-review'])
 const NON_CHAT_ID_SEGMENT = /(^|[-_.])(image|review)([-_.]|$)/
 export function isChatModel(entry, catalogModel) {
@@ -215,15 +218,15 @@ export async function enrichModels(models, platform, api, load, codexWindows) {
     if (!isChatModel(model, catalogModel)) {
       // Undo our own chat override on a model now known to be non-chat; any other window is the upstream's and stays.
       const out = { ...model }
-      if (out.contextWindow === CHAT_CONTEXT_WINDOW) {
+      if (isOverride(out.contextWindow)) {
         if (Number.isInteger(catalogModel?.contextWindow) && catalogModel.contextWindow > 0) out.contextWindow = catalogModel.contextWindow
         else delete out.contextWindow
       }
       return out
     }
     const out = enrichModel(model, catalogModel, api, platform)
-    // An existing window is never rewritten; only a model without one gets the local default.
-    if (!Number.isInteger(model.contextWindow) || model.contextWindow <= 0) out.contextWindow = CHAT_CONTEXT_WINDOW
+    // An existing window is never rewritten, except an older version's override; a model without one gets the local default.
+    if (!Number.isInteger(model.contextWindow) || model.contextWindow <= 0 || LEGACY_CHAT_CONTEXT_WINDOWS.has(model.contextWindow)) out.contextWindow = CHAT_CONTEXT_WINDOW
     else out.contextWindow = model.contextWindow
     return out
   })
