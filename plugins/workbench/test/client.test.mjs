@@ -7,7 +7,7 @@ import { buildClient } from '../build.mjs'
 import { componentRows } from '../lib/components.js'
 import { discoverPlugins } from '../lib/catalog.js'
 
-const SELF = '@ai4a/workbench'
+const SELF = '@ai4a/ai2e'
 const ROW = '@ai4a/experiment-board:main'
 const SLOT = 'workbench.component.settings'
 const source = fs.readFileSync(new URL('../client.js', import.meta.url), 'utf8')

@@ -126,7 +126,7 @@ return { settingsSvg, mountLegacySettingsIcon, registerSettingsIcon };
 
     const PKG = '@ai4a/linear-agent';
     const PANEL_ID = PKG + ':page';
-    const WORKBENCH = '@ai4a/workbench';
+    const WORKBENCH = '@ai4a/ai2e';
     const ROW_ID = 'linear-agent'; // cordis.patch.yml 原始行 id
     const NS = 'dshLocal.linearAgent';
     /** 页面读取状态的间隔；Host 报告正在获取时 1.5 秒后再读一次 */

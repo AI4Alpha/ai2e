@@ -14,7 +14,7 @@ function service() {
   const rows = plugins.flatMap(componentRows)
   const live = rows.map((r, i) => ({ entryId: 'loader-' + i, patchId: r.rowId, moduleName: r.moduleName, enabled: !r.moduleName.includes('ai2e') && !r.moduleName.includes('hide-contact'), fiberPhase: 'active' }))
   const log = []
-  return { live, log, async listPlugins() { return live }, async listBundles() { return [{ name: '@ai4a/workbench', enabled: true, rows: rows.map((r, i) => ({ ...r, entryId: 'loader-' + i })) }] },
+  return { live, log, async listPlugins() { return live }, async listBundles() { return [{ name: '@ai4a/ai2e', enabled: true, rows: rows.map((r, i) => ({ ...r, entryId: 'loader-' + i })) }] },
     async setPluginEnabled(id, enabled) { log.push([id, enabled]); live.find((r) => r.entryId === id).enabled = enabled; return { changed: true, application: 'applied' } },
     setBundleEnabled() { throw new Error('must not select child bundle') }, installBundle() { throw new Error('must not install child bundle') } }
 }
@@ -35,7 +35,7 @@ test('public native adapter uses Loader entry IDs and config-board two-row enabl
 test('read-only native tool projection lists actual 20 rows and partial, failed, disabled state', FULL_REPO, async (t) => {
   const h = makeHome(); t.after(() => fs.rmSync(h.home, { recursive: true, force: true }))
   const svc = service(), p = readPkg(h.dir)
-  p.dsh.profile.workbenchComposition = 1; p.dsh.profile.bundles.push('@ai4a/workbench'); writePkg(h.dir, p)
+  p.dsh.profile.workbenchComposition = 1; p.dsh.profile.bundles.push('@ai4a/ai2e'); writePkg(h.dir, p)
   svc.live.find((r) => r.patchId === 'config-board-remote').enabled = false
   svc.live.find((r) => r.moduleName.includes('experiment-board')).fiberPhase = 'failed'
   const m = new WorkbenchManager({ profileDir: h.dir, dataDir: join(h.home, 'wb'), pluginManager: () => svc, patches: () => [] })

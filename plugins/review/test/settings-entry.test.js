@@ -77,7 +77,7 @@ test('global settings reuses the exact plugin renderer and closed-over API, tran
   assert.equal(rendered.type.name, 'ModelSettingsForm')
   for (const [slot, id] of [
     ['workbench.component.settings', 'review'],
-    ['plugins.row.config', '@ai4a/workbench#review'],
+    ['plugins.row.config', '@ai4a/ai2e#review'],
     ['plugins.row.config', '@ai4a/review#review'],
   ]) {
     const existing = host.entry(slot, id)

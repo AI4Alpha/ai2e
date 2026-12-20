@@ -73,7 +73,7 @@ test('settings page: provider / model / level selects, no default, picking a mod
     throw new Error('unexpected ' + body.op);
   });
   const rows = slots.filter((s) => s.options.name === 'plugins.row.config');
-  assert.deepEqual(rows.map((r) => r.options.key), ['@ai4a/workbench#@ai4a/architecture-map:main', '@ai4a/architecture-map#@ai4a/architecture-map:main']);
+  assert.deepEqual(rows.map((r) => r.options.key), ['@ai4a/ai2e#@ai4a/architecture-map:main', '@ai4a/architecture-map#@ai4a/architecture-map:main']);
   const row = rows[0];
   await React.act(() => root.render(React.createElement(row.comp, { ...row.options.inject(), view: 'page' })));
   await flush();

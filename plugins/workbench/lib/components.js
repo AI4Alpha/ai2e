@@ -2,7 +2,7 @@
 import fs from 'node:fs'
 import { join } from 'node:path'
 import { discoverPlugins, manifestOf } from './catalog.js'
-export const SELF = '@ai4a/workbench'
+export const SELF = '@ai4a/ai2e'
 export const patchFiles = (p) => [].concat(manifestOf(p.pkg).patch)
 export function componentRows(p) {
   const text = patchFiles(p).filter((f) => !p.self || f === './cordis.patch.yml').map((f) => fs.readFileSync(join(p.dir, f), 'utf8')).join('\n')

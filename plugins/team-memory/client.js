@@ -12,7 +12,7 @@ window.__ModuleLoader__.load({
     const PKG = '@ai4a/team-memory';
     const PANEL_ID = PKG + ':memory';
     const ROW_ID = 'team-memory';
-    const WORKBENCH = '@ai4a/workbench';
+    const WORKBENCH = '@ai4a/ai2e';
     const NS = 'dshLocal.teamMemory';
     const API_PATH = 'api/team-memory';
 

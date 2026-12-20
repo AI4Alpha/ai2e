@@ -23,7 +23,7 @@ const isFile = (rel) => {
 }
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
-check(pkg.name === '@ai4a/workbench', 'package name')
+check(pkg.name === '@ai4a/ai2e', 'package name')
 check(pkg.type === 'module' && pkg.private === true, 'type module / private')
 check(JSON.stringify(pkg.dsh?.bundle?.patch) === JSON.stringify(['./cordis.patch.yml', './components.patch.yml']), 'dsh.bundle.patch')
 check(pkg.exports['./client'] === './client.js', 'configuration client export')
@@ -51,7 +51,7 @@ for (const rel of ['client.js', 'index.js', 'catalog.json', 'ads.json', 'third-p
   check(covered(rel), `files 没有覆盖 ${rel}`)
 }
 const patch = readFileSync(join(root, 'cordis.patch.yml'), 'utf8')
-check(patch.includes("name: '@ai4a/workbench'"), 'patch 行引用包名')
+check(patch.includes("name: '@ai4a/ai2e'"), 'patch 行引用包名')
 const icon = readFileSync(join(root, 'icon.svg'), 'utf8')
 check(icon.startsWith('<svg') && icon.trim().endsWith('</svg>') && icon.includes('currentColor'), 'icon.svg 应为线条 SVG')
 

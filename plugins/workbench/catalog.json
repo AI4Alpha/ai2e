@@ -4,9 +4,11 @@
       "default": true,
       "self": true,
       "legacyNames": [
+        "@ai4a/workbench",
         "@dsh-local/workbench"
       ],
       "legacyRowIds": [
+        "@ai4a/workbench:main",
         "@dsh-local/workbench:main"
       ]
     },

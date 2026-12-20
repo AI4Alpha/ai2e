@@ -1,6 +1,6 @@
 // Configuration-only bridge. DSH owns Plugins navigation and row configuration pages.
 window.__ModuleLoader__.load({
-  id: '@ai4a/workbench',
+  id: '@ai4a/ai2e',
   factory(require) {
     const SettingsIcons = (function () {
 // Build-time shared adapter. Native icon slot on newer hosts; narrowly scoped rc.4 fallback.
@@ -863,7 +863,7 @@ return { AD_SLOT_CSS, ROTATE_SECONDS, watchView, watchVisible, createAdSlot };
               h(Github, null)))))
           : null);
     }
-    const SELF = '@ai4a/workbench';
+    const SELF = '@ai4a/ai2e';
     const NS = 'dshLocal.workbench';
     const SLOT = 'workbench.component.settings';
     const ROWS = {"review-remote":{"zh":"审核","en":"Review"},"review":{"zh":"审核","en":"Review"},"linear-agent":{"zh":"Linear 委托","en":"Linear Delegation"},"@ai4a/architecture-map:main":{"zh":"架构图","en":"Architecture map"},"workbench-skills":{"zh":"Workbench 技能","en":"Workbench skills"},"image-limits":{"zh":"图片尺寸上限","en":"Image size limit"},"prompt-rewrite":{"zh":"提示词改写","en":"Prompt rewrite"},"environment-transfer":{"zh":"环境迁移","en":"Environment transfer"},"account":{"zh":"AI4A账号","en":"AI4A Account"},"sidebar-organizer":{"zh":"布局整理器","en":"Layout organizer"},"@ai4a/hide-contact-feedback:main":{"zh":"Workbench补丁","en":"Workbench patches"},"team-memory":{"zh":"记忆","en":"Memory"}};

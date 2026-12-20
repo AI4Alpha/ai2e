@@ -6,7 +6,7 @@ Workbench 以 DSH（DeepSeek Harness）为基座，功能以 DSH 插件交付。
 
 | 目录 | 包名 | 用途 |
 |---|---|---|
-| `workbench/` | `@ai4a/workbench` | Workbench 原生组合包：一步安装全部组件，在 DSH 插件详情管理；不占左侧栏；提供广告位服务 `workbenchAds.AdSlot`（Carbon 与云服务器返佣推广同框轮播，zone key 与推广链接在 `ads.json`，为空不显示） |
+| `workbench/` | `@ai4a/ai2e` | Workbench 原生组合包：一步安装全部组件，在 DSH 插件详情管理；不占左侧栏；提供广告位服务 `workbenchAds.AdSlot`（Carbon 与云服务器返佣推广同框轮播，zone key 与推广链接在 `ads.json`，为空不显示） |
 | `architecture-map/` | `@ai4a/architecture-map` | 架构图：离线扫描工作区项目生成目录树、架构、类图，一键与定时刷新，节点跳源码 |
 | `review/` | `@ai4a/review` | 审核：AI 提交审核单（commit、push、PR 合并、issue/任务标记、对话确认），用户在面板通过或驳回，通过后由 AI 执行并回报；驳回带意见返工后提交新一轮；便宜模型初审只给意见，高风险动作必须用户确认 |
 | `image-limits/` | `@ai4a/image-limits` | 图片尺寸上限：新进入对话的图片（截图、Computer Use、MCP、`read_image`）长边压到 2000 像素以内，旧会话已入库的大图在发请求时也按此缩小，避免多图请求因单边超限返回 400 |

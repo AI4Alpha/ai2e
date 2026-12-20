@@ -63,7 +63,7 @@ Archify 对布局有严格检查（连线穿过节点、标签重叠等会拒绝
 - 保存只写 `$DSH_HOME/architecture-map/installation-settings.json`（DSH_HOME 缺省 `~/.dsh`），位置与可修改的数据根无关。仅接受上述可编辑非秘密白名单字段；私有目录 0700、文件 0600、临时文件原子替换。首次兼容既有 Cordis Config；文件中明确保存的字段覆盖 Config，其余仍用 Config，不存凭据。
 - 保存区分 `current` 与 `saved`，返回 `applied: false` / `reloadRequired: true`。请重新加载 Host 组件（关闭再开启组件，或重启 DSH）；刷新业务页不应用。旧调度卸载时停止定时器并等待中止 worker，下一次激活使用新 Python；已保存图与定时留在原数据根。
 - `POST /api/architecture-map/settings` 接受 `{op:"read"}` / `{op:"save",values:{...}}`，经 Connection exact route 继承 Host/Origin、浏览器认证和 non-owner Peer 403 边界，无 AI 设置写工具。summary 仅「数据源已配置」，不读取路径。业务首屏不展示安装路径；缺数据源/解释器时引导设置。
-- 当前 DSH settings README:33/47 只投影 volatile 字段，本插件手写 Standard Config 没有 volatile，因此不使用 `form.state/mutate`。公开 `plugins.row.config` slot key 为 `@ai4a/workbench#@ai4a/architecture-map:main`，兼容 `@ai4a/architecture-map#@ai4a/architecture-map:main`；同一配置 UI 同时注册 root keyed `workbench.component.settings`，key 为 `@ai4a/architecture-map:main`，不复制表单或设置 API。
+- 当前 DSH settings README:33/47 只投影 volatile 字段，本插件手写 Standard Config 没有 volatile，因此不使用 `form.state/mutate`。公开 `plugins.row.config` slot key 为 `@ai4a/ai2e#@ai4a/architecture-map:main`，兼容 `@ai4a/architecture-map#@ai4a/architecture-map:main`；同一配置 UI 同时注册 root keyed `workbench.component.settings`，key 为 `@ai4a/architecture-map:main`，不复制表单或设置 API。
 
 ## 模型（DSH 插件详情 → 架构图 → 配置）
 
