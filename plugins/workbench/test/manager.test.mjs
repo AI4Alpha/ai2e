@@ -23,7 +23,7 @@ test('runtime patch status binds maintained module directly, not the legacy cach
 const catalog = discoverPlugins()
 const byId = (id) => catalog.find((p) => p.id === id)
 const defaults = catalog.filter((p) => !p.optional && !p.self)
-const SELF = '@ai4a/workbench'
+const SELF = '@ai4a/ai2e'
 
 function setup(t, opts = {}) {
   const h = makeHome()

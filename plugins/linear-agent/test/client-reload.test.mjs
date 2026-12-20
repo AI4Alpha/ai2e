@@ -26,7 +26,7 @@ test('Linear factories reload in the same page even with old Workbench global Wb
   // bundle. Linear must not redeclare or accidentally consume these globals.
   vm.runInContext('const WbCss = Object.freeze({ legacy: true }); const WbSelectKit = null; const ModelPickerKit = null;', page)
   for (let revision = 0; revision < 3; revision++) {
-    for (const [moduleId, bytes] of [['@ai4a/workbench', workbench], [id, source]]) {
+    for (const [moduleId, bytes] of [['@ai4a/ai2e', workbench], [id, source]]) {
       factories.delete(moduleId)
       vm.runInContext(bytes, page, { filename: moduleId + '-revision-' + revision + '.js' })
       const module = factories.get(moduleId)

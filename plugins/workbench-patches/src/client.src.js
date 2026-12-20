@@ -146,7 +146,7 @@ window.__ModuleLoader__.load({
         };
       }, 'workbench-patches: shared feedback observer');
       const SettingsEntry = ({ view }) => view === 'summary' ? null : h(PatchSettings);
-      for (const key of ['@ai4a/workbench#' + ROW, '@ai4a/workbench-patches#' + ROW]) ctx.slots.inject('plugins.row.config', () => ctx.slots.register({ name: 'plugins.row.config', key }, SettingsEntry));
+      for (const key of ['@ai4a/ai2e#' + ROW, '@ai4a/workbench-patches#' + ROW]) ctx.slots.inject('plugins.row.config', () => ctx.slots.register({ name: 'plugins.row.config', key }, SettingsEntry));
       ctx.slots.inject('workbench.component.settings', () => ctx.slots.register({ name: 'workbench.component.settings', key: ROW }, SettingsEntry));
       ctx.slots.inject('settings.section', () => ctx.slots.register({ name: 'settings.section', id: '@ai4a/workbench-patches', order: 190, label: () => /^zh/i.test(document.documentElement?.lang || '') ? 'Workbench补丁' : 'Workbench patches' }, SettingsEntry));
       SettingsIcons.registerSettingsIcon(ctx, '@ai4a/workbench-patches', SettingsPatchIcon);

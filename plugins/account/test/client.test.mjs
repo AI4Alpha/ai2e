@@ -177,7 +177,7 @@ test('the account menu shadows the official launcher by priority and registers t
   assert.equal(launcher.priority, -100, 'smaller priority wins the single settings.launcher slot')
   assert.equal(launcher.id, '@ai4a/account:launcher')
   assert.deepEqual(ui.registrations.filter(r => r.name === 'workbench.component.settings').map(r => r.key), ['account'])
-  assert.deepEqual(ui.registrations.filter(r => r.name === 'plugins.row.config').map(r => r.key), ['@ai4a/workbench#account', '@ai4a/account#account'])
+  assert.deepEqual(ui.registrations.filter(r => r.name === 'plugins.row.config').map(r => r.key), ['@ai4a/ai2e#account', '@ai4a/account#account'])
 })
 
 for (const language of ['en', 'zh']) {

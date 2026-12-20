@@ -1346,7 +1346,7 @@ window.__ModuleLoader__.load({
         name: 'workbench.component.settings', key: '@ai4a/architecture-map:main', locale: NS,
         inject,
       }, InstallationConfig));
-      for (const bundle of ['@ai4a/workbench', '@ai4a/architecture-map']) {
+      for (const bundle of ['@ai4a/ai2e', '@ai4a/architecture-map']) {
         ctx.slots.inject('plugins.row.config', () => ctx.slots.register({
           name: 'plugins.row.config', key: bundle + '#@ai4a/architecture-map:main', locale: NS,
           inject,

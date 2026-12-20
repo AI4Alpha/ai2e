@@ -19,7 +19,7 @@ test('native row settings keys, summary privacy, page controls and optional navi
   };
   plugin.apply(ctx);
   const settings = slots.filter(r=>r.opts.name==='plugins.row.config');
-  assert.deepEqual(settings.map(r=>r.opts.key),['@ai4a/workbench#@ai4a/architecture-map:main','@ai4a/architecture-map#@ai4a/architecture-map:main']);
+  assert.deepEqual(settings.map(r=>r.opts.key),['@ai4a/ai2e#@ai4a/architecture-map:main','@ai4a/architecture-map#@ai4a/architecture-map:main']);
   const shared = slots.find(r=>r.opts.name==='workbench.component.settings');
   assert.equal(shared.opts.key,'@ai4a/architecture-map:main');
   assert.equal(shared.comp,settings[0].comp,'same Settings UI, no duplicated form');

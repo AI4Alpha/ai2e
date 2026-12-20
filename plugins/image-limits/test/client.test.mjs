@@ -85,7 +85,7 @@ test('global and component slots share native settings renderer, props and trans
   assert.equal(component.options.key, 'image-limits')
   const natives = client.entries.filter(entry => entry.options.name === 'plugins.row.config')
   assert.deepEqual(natives.map(entry => entry.options.key), [
-    '@ai4a/workbench#image-limits', '@ai4a/image-limits#image-limits',
+    '@ai4a/ai2e#image-limits', '@ai4a/image-limits#image-limits',
   ])
   const form = { mutate() { throw new Error('native form must not save settings') } }
   const native = natives[0].renderer({ view: 'page', form, t: client.t })

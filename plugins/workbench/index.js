@@ -1,5 +1,5 @@
 /**
- * Workbench 插件 Host 入口（@ai4a/workbench，Linear A4A-2151）：管理本仓库 plugins/ 下的其他插件。
+ * Workbench 插件 Host 入口（@ai4a/ai2e，Linear A4A-2151）：管理本仓库 plugins/ 下的其他插件。
  * - 状态与操作见 lib/manager.js；包操作优先经宿主 pluginManager 服务，不可用时直接运行 pnpm；
  * - 页面接口 POST /api/workbench：仅 {op: 'state'} 读状态；无owner写鉴权时拒绝其他操作；
  * - AI 工具只有只读的 workbench_plugins_status；安装、卸载等写操作不提供给 AI。

@@ -1,4 +1,4 @@
-# Workbench @ai4a/workbench（Linear A4A-2151）：管理本仓库的其他插件。没有配置项。
+# Workbench @ai4a/ai2e（Linear A4A-2151）：管理本仓库的其他插件。没有配置项。
 - insert:
-    - id: '@ai4a/workbench:main'
-      name: '@ai4a/workbench'
+    - id: '@ai4a/ai2e:main'
+      name: '@ai4a/ai2e'

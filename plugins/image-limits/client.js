@@ -465,7 +465,7 @@ return { validateField, validateMessage, validateAll };
         ctx.slots.inject('workbench.component.settings', () => ctx.slots.register({
           name: 'workbench.component.settings', key: 'image-limits', locale: NS, inject: () => ({ t }),
         }, Settings));
-        for (const key of ['@ai4a/workbench#image-limits', '@ai4a/image-limits#image-limits']) {
+        for (const key of ['@ai4a/ai2e#image-limits', '@ai4a/image-limits#image-limits']) {
           ctx.slots.inject('plugins.row.config', () => ctx.slots.register({
             name: 'plugins.row.config', key, locale: NS, inject: () => ({ t }),
           }, Settings));

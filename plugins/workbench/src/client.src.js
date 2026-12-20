@@ -1,6 +1,6 @@
 // Configuration-only bridge. DSH owns Plugins navigation and row configuration pages.
 window.__ModuleLoader__.load({
-  id: '@ai4a/workbench',
+  id: '@ai4a/ai2e',
   factory(require) {
     /*@@MODULE ../../ui-kit/src/settings-icon.js as SettingsIcons@@*/
     /*@@MODULE ../../ui-kit/src/wb-css.js as WbCss@@*/
@@ -116,7 +116,7 @@ window.__ModuleLoader__.load({
               h(Github, null)))))
           : null);
     }
-    const SELF = '@ai4a/workbench';
+    const SELF = '@ai4a/ai2e';
     const NS = 'dshLocal.workbench';
     const SLOT = 'workbench.component.settings';
     const ROWS = {}; // WORKBENCH_ROWS

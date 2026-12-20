@@ -449,7 +449,7 @@ window.__ModuleLoader__.load({
         ctx.slots.inject('workbench.component.settings', () => ctx.slots.register({
           name: 'workbench.component.settings', key: 'environment-transfer', locale: NS, inject: () => ({}),
         }, Settings));
-        for (const key of ['@ai4a/workbench#environment-transfer', '@ai4a/environment-transfer#environment-transfer']) {
+        for (const key of ['@ai4a/ai2e#environment-transfer', '@ai4a/environment-transfer#environment-transfer']) {
           ctx.slots.inject('plugins.row.config', () => ctx.slots.register({ name: 'plugins.row.config', key, locale: NS, inject: () => ({}) }, Settings));
         }
       },

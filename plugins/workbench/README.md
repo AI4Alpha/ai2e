@@ -1,4 +1,4 @@
-# Workbench（@ai4a/workbench）
+# Workbench（@ai4a/ai2e）
 
 项目原生组合包。在 DSH「插件 → Workbench → 包含的组件」管理所有项目组件，包含 Workbench 技能；自身不注册侧栏或自定义 main 页面。各业务组件保留原有入口与配置。
 
