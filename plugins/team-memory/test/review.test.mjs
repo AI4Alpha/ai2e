@@ -84,13 +84,13 @@ test('runReview runs an isolated Agent limited to the memory tools, then dispose
       seenPrompt = prompt
       assert.ok(isReviewAgent(agent))
       // the guard refuses shared scopes and other tools
-      assert.match(registered.guard({ name: 'workbench_memory_save', arguments: { scope: 'team' } }), /personal/)
+      assert.match(registered.guard({ name: 'workbench_memory_add', arguments: { scope: 'team' } }), /personal/)
       assert.match(registered.guard({ name: 'bash', arguments: {} }), /cannot use/)
-      assert.equal(registered.guard({ name: 'workbench_memory_save', arguments: { scope: 'personal' } }), undefined)
+      assert.equal(registered.guard({ name: 'workbench_memory_add', arguments: { scope: 'personal' } }), undefined)
       // deletions only from the user's own personal scopes
-      assert.equal(registered.guard({ name: 'workbench_memory_forget', arguments: { dataset_id: 'mine' } }), undefined)
-      assert.match(registered.guard({ name: 'workbench_memory_forget', arguments: { dataset_id: 'team' } }), /personal/)
-      assert.match(registered.guard({ name: 'workbench_memory_forget', arguments: { dataset_id: 'unknown' } }), /personal/)
+      assert.equal(registered.guard({ name: 'workbench_memory_remove', arguments: { dataset_id: 'mine' } }), undefined)
+      assert.match(registered.guard({ name: 'workbench_memory_remove', arguments: { dataset_id: 'team' } }), /personal/)
+      assert.match(registered.guard({ name: 'workbench_memory_remove', arguments: { dataset_id: 'unknown' } }), /personal/)
       recordReviewSave(agent.id, { kind: 'save', scope: { name: '个人全局' }, text: 'x' })
       recordReviewSave(agent.id, { kind: 'forget', scope: { name: '个人全局' }, text: '' })
     },
@@ -111,7 +111,7 @@ test('runReview runs an isolated Agent limited to the memory tools, then dispose
   const [{ options, registered }] = host.created
   assert.ok(options.sessionId.startsWith(REVIEW_SESSION_PREFIX))
   assert.deepEqual(options.agentOptions, { provider: 'p', model: 'm', maxTokens: 4096 })
-  assert.deepEqual(registered.tools, ['workbench_memory_search', 'workbench_memory_save', 'workbench_memory_forget'])
+  assert.deepEqual(registered.tools, ['workbench_memory_search', 'workbench_memory_add', 'workbench_memory_remove'])
   assert.equal(registered.sections[0].name, 'deployment:persona-prefix')
   assert.deepEqual(host.archived, [options.sessionId])
 })

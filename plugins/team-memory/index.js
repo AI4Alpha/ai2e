@@ -3,7 +3,7 @@
  * 接入自部署的 cognee 定制版（cognee-ai4a），提供四种记忆：个人全局、个人项目、项目、团队。
  * - 每轮第一步带上个人全局记忆（常驻）并按会话所在项目自动召回（agent/pre-step），超时或服务不可达时跳过召回，
  *   常驻记忆改用最近一次完整读取的本地副本（$DSH_HOME/team-memory），对话照常进行；插件加载和每个新对话开始时预读常驻记忆；
- * - AI 工具 workbench_memory_search / _save / _forget；存入项目、团队记忆和删除前请用户确认（tools/pre-execute）；
+ * - AI 工具 workbench_memory_search / _add / _remove；存入项目、团队记忆和删除前请用户确认（tools/pre-execute）；
  * - 「记忆」页面：POST /api/team-memory（DSH 浏览器鉴权与 owner 限制之后），见 lib/route.js。
  * 每次请求从 workbenchIdentity 取 AI4A 访问令牌，只放进发往 cognee 的 Authorization 头。
  */

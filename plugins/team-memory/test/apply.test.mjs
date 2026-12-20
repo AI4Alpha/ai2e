@@ -86,7 +86,7 @@ test('apply wires memory context, guidance, subagent inheritance and the turn me
 
   // A memory save in that turn is recorded for the memory bar.
   for (const listener of host.listeners.get('tools/result')) {
-    listener({ name: 'workbench_memory_save', agent: parent, arguments: { content: 'deploys go through docker_local' } },
+    listener({ name: 'workbench_memory_add', agent: parent, arguments: { content: 'deploys go through docker_local' } },
       { value: { saved: true, dataset_id: uuid(10), scope: 'personal', name: '个人全局' } })
   }
   const response = await host.route().fetch(new Request('http://x/api/team-memory', {

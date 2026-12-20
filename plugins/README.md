@@ -16,7 +16,7 @@ Workbench 以 DSH（DeepSeek Harness）为基座，功能以 DSH 插件交付。
 | `workbench-patches/` | `@dsh-local/workbench-patches` | Workbench补丁：配置页分组管理 `workbench:DSH补丁` 与第三方插件补丁状态，显式脚本维护版本锁定修复；`sidebarPreview` 在 desktop（rc.4）与 web（rc.3）各自版本锁定地启用侧栏适配，web 把「插件」「工具箱」收进账号面板 |
 | `linear-agent/` | `@dsh-local/linear-agent` | Linear 委托：委托给应用 dsh 的 issue 按间隔获取，每个 issue 开一个对话处理，并以 dsh 身份写回 |
 | `workbench-skills/` | `@dsh-local/workbench-skills` | 注册 Workbench 开发用的 Agent 技能（设计与动效、逆向研究、Figma、Playwright、CI 等） |
-| `team-memory/` | `@dsh-local/team-memory` | 记忆：接入自部署的 cognee（cognee-ai4a），用 AI4A 账号访问个人全局、个人项目、项目、团队四种记忆；每轮按会话所在项目（Git 远程）自动召回，AI 工具 `workbench_memory_search`/`_save`/`_forget`（存入项目、团队记忆和删除前请用户确认），仅在「设置 → 记忆」与插件配置页浏览、搜索、编辑记忆，创建团队，按邮箱加入或移除成员（Linear A4A-2320） |
+| `team-memory/` | `@dsh-local/team-memory` | 记忆：接入自部署的 cognee（cognee-ai4a），用 AI4A 账号访问个人全局、个人项目、项目、团队四种记忆；每轮按会话所在项目（Git 远程）自动召回，AI 工具 `workbench_memory_search`/`_add`/`_remove`（存入项目、团队记忆和删除前请用户确认），仅在「设置 → 记忆」与插件配置页浏览、搜索、编辑记忆，创建团队，按邮箱加入或移除成员（Linear A4A-2320） |
 
 `ui-kit/` 是**构建期库**，不是 DSH 组件：共用的 `wb-` 控件样式与自绘选择菜单 `WbSelect`，各插件的 `build.mjs` 用 `/*@@MODULE ../ui-kit/src/… as 名@@*/` 内联进自己的 `client.js`（无 `dsh` 声明、不在 `workbench/catalog.json`、无依赖），说明见 [ui-kit](ui-kit/README.md)。架构图、部署面板、审核、Linear 委托、工作流、连接器等插件均有消费；修改共享模块后须重建实际引用它的客户端产物。
 
