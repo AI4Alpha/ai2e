@@ -103,6 +103,12 @@ function verify(name) {
 
 // 对外发布的主包：可以发到 npm（去掉 private、公开访问），版本与仓库版本一致；组件随主包内置，不单独发布。
 const publishable = (p) => { delete p.private; p.version = version; p.publishConfig = { access: 'public' } }
+// 主包的 README 用仓库首页 README（npm 页面和 DSH 插件详情都显示它），相对链接改成指向 GitHub 的绝对地址。
+function useRepoReadme(stage) {
+  const text = fs.readFileSync(join(root, 'README.md'), 'utf8')
+    .replace(/\]\((?!https?:|#|mailto:)([^)\s]+)\)/g, (_, path) => `](https://github.com/${repo}/blob/develop/${path.replace(/^\.\//, '')})`)
+  fs.writeFileSync(join(stage, 'README.md'), text)
+}
 const assets = []
 const bundled = []
 try {
@@ -122,6 +128,7 @@ try {
         p.bundleDependencies = components.map((c) => c.pkg.name)
       },
       prepare: (stage) => {
+        useRepoReadme(stage)
         for (const c of components) {
           const unpack = join(tmp, 'unpack-' + c.name)
           fs.mkdirSync(unpack, { recursive: true })
@@ -135,7 +142,7 @@ try {
     assets.unshift({ name, pkg: pkg.name, version: pkg.version, main: true })
     bundled.push(...components.map((c) => ({ pkg: c.pkg.name, version: c.pkg.version })))
   } else {
-    const { name, pkg } = pack(join(root, 'plugins', bundle), { rename: `${asset}-${version}.tgz`, edit: publishable })
+    const { name, pkg } = pack(join(root, 'plugins', bundle), { rename: `${asset}-${version}.tgz`, edit: publishable, prepare: useRepoReadme })
     assets.unshift({ name, pkg: pkg.name, version: pkg.version, main: true })
   }
   for (const a of assets) verify(a.name)

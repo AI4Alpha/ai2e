@@ -8,21 +8,21 @@ DeepSeek Harness (DSH) plugins from AI2E, installed as one bundle: AI4A account 
 
 ## 包含的插件
 
-安装后在 DSH「插件 → Workbench → 包含的组件」里逐个开关。
+安装后在 DSH「插件 → ai2e → 包含的组件」里逐个开关。
 
 | 插件 | 作用 |
 |---|---|
-| Workbench（组合包） | 管理下面全部组件；全局默认调用模型；广告位服务（Carbon 广告与云服务推广同框轮播，没有内容时不显示） |
+| ai2e（组合包） | 管理下面全部组件；全局默认调用模型；广告位服务（Carbon 广告与云服务推广同框轮播，没有内容时不显示） |
 | AI4A 账号 | 用 AI4A 账号登录并授权 ai2e；侧栏账号菜单显示昵称、邮箱、余额；输入框下显示 AI2E 余额；「AI2E 账户」页管理套餐、用量与密钥，创建密钥时自动写入模型线路 |
 | 审核 | AI 把提交、推送、PR 合并、issue 与任务标记等动作提交成审核单，用户在面板通过或驳回；高风险动作必须用户确认 |
 | Linear 委托 | 委托给应用的 Linear issue 按间隔获取，每个 issue 开一个对话处理并写回 |
 | 架构图 | 离线扫描工作区项目，生成目录树、架构图与类图，节点可跳到源码 |
-| Workbench 技能 | 注册界面设计与动效、REA 逆向、Figma、Playwright、截图、GitHub CI 修复等 Agent 技能 |
+| ai2e 技能 | 注册界面设计与动效、REA 逆向、Figma、Playwright、截图、GitHub CI 修复等 Agent 技能 |
 | 图片尺寸上限 | 进入对话的图片长边压到上限以内，避免多图请求因单边超限失败 |
 | 提示词改写 | 发给模型的请求在出站前按规则替换文本 |
 | 环境迁移 | 把插件状态、插件数据、工作区与对话导出为迁移包，在另一台机器导入；凭据不导出 |
 | 布局整理 | 侧栏与标签按钮长按拖动排序、收纳（基于 [TLEWA/dsh-sidebar-organizer](https://github.com/TLEWA/dsh-sidebar-organizer) 0.11.2 修改，MIT） |
-| Workbench补丁 | 只读显示对第三方插件的本地补丁状态，由用户显式运行脚本维护；默认关闭 |
+| ai2e 补丁 | 只读显示对第三方插件的本地补丁状态，由用户显式运行脚本维护；默认关闭 |
 | 记忆 | 接入自部署的 cognee，用 AI4A 账号访问个人、项目、团队记忆并每轮自动召回 |
 
 各插件的配置与限制见 `plugins/<目录>/README.md`。
@@ -31,15 +31,15 @@ DeepSeek Harness (DSH) plugins from AI2E, installed as one bundle: AI4A account 
 
 需要 DSH 0.2.1-rc.4 或更高、低于 0.4。
 
+- **在 DSH 里安装（桌面版用这个）**：打开「插件 → 添加插件」，填入 npm 包名 `@ai4a/ai2e`。
 - **插件市场**：在 DSH 插件市场搜索 `ai2e` 安装。
-- **npm**：运行 `dsh plugin add @ai4a/ai2e`，或在 DSH「插件 → 添加插件」填入 `@ai4a/ai2e`。
-- **Release 安装包**：在 DSH「插件 → 添加插件」填入下面的地址，或运行：
+- **命令行**：`--profile` 写在 `add` 前面（`add` 之后的参数会原样交给 pnpm）。桌面版的 desktop profile 由应用管理，命令行装不进去，请用上面的「添加插件」。
 
   ```bash
-  dsh plugin add https://github.com/AI4Alpha/ai2e/releases/download/v0.1.4/ai2e-0.1.4.tgz
+  dsh plugin --profile <profile 名称> add @ai4a/ai2e
   ```
 
-
+- **Release 安装包**：在「插件 → 添加插件」填入 `https://github.com/AI4Alpha/ai2e/releases/download/v0.1.5/ai2e-0.1.5.tgz`（或把它放在上面命令里的 `@ai4a/ai2e` 位置）。
 - **从源码链接**（开发用）：clone 本仓库后在根目录运行，先预览再执行：
 
   ```bash

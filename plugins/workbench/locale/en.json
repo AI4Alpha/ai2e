@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Workbench",
-    "description": "Workbench project bundle: manage every component and skill in native DSH plugin details; business panels keep their own entries."
+    "title": "ai2e",
+    "description": "ai2e plugin bundle: manage every component and skill from the DSH plugin details; each feature keeps its own entry."
   },
   "settings": {
     "language": "en",

@@ -11,7 +11,7 @@ const plugins = discoverPlugins(), replacement = plugins.find(p => p.id === 'wor
 // Legacy profile fixtures use the pre-rename identity; the migrated row is the current one.
 const row = '@dsh-local/hide-contact-feedback:main', old = '@dsh-local/hide-contact-feedback', current = '@ai4a/hide-contact-feedback:main';
 test('catalog replaces legacy component, retains identity/title/default; no dual native row', () => {
- assert.equal(plugins.some(p => p.name === old), false); assert.equal(replacement.title.zh, 'Workbench补丁'); assert.equal(replacement.optional, true);
+ assert.equal(plugins.some(p => p.name === old), false); assert.equal(replacement.title.zh, 'ai2e 补丁'); assert.equal(replacement.optional, true);
  assert.deepEqual(componentRows(replacement), [{ rowId: current, moduleName: '@ai4a/workbench-patches' }]);
  assert.equal((buildComponents().match(/id: '@ai4a\/hide-contact-feedback:main'/g) || []).length, 1);
 });

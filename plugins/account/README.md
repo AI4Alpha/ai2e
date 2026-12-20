@@ -1,4 +1,4 @@
-# AI4A账号（@ai4a/account）
+# ai2e-auth（@ai4a/account）
 
 Workbench 组件：用 AI4A 账号（Casdoor OIDC）登录，并由此授权 ai2e MCP；侧栏账号菜单显示昵称、邮箱和 ai2e 余额，并可一键创建 ai2e API Key、写入 DSH 模型线路。对应 Linear [A4A-2116](https://linear.app/ai4e/issue/A4A-2116)。要求 DSH 0.2.1-rc.4 至 0.4 之前（`engines.dsh: ">=0.2.1-rc.4 <0.4.0-0"`，上限与其他组件一致；下限放宽到桌面版 rc.4；已在 rc.3、rc.5 验证，rc.4 隔离实例已验证加载、账号入口与登录授权链接，真实登录未验证）。`package.json` 的 `peerDependencies` 必须声明本组件导入的 `@deepseek-ai/*` 包（`link:` 组件只有这样才能解析到 DSH 自带的包，`npm run check` 会检查）。
 

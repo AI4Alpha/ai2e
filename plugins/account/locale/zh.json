@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "AI4A账号",
+    "title": "ai2e-auth",
     "description": "点击侧栏账号入口，用 AI4A 账号（Casdoor）在浏览器登录后，ai2e 自动获得读写授权并显示昵称、邮箱和余额（ai2e 未开启令牌交换时，会改为打开 ai2e MCP 授权页，请选择读写权限）。输入框下方显示 AI2E 余额，点开可看订阅日/周/月额度与钱包余额。账号菜单「API 管理」打开「AI2E 账户」页，在「密钥」标签选 Agent 协议即可自动创建 API Key 并写入模型线路（Key 只存入凭据库）；这些 Key 与 ai2e 网站「API 密钥」同步：在 ai2e 账户页删除密钥会同时删除网站上的 Key 和对应线路，网站上删除的 Key 其线路也会自动移除，网站上新建的 Key 也会为尚无线路的分组自动添加线路；退出登录不会删除它们。默认连接 account.ai4a.dev 与 ai2e.ai4a.dev；ai2e 须启用 MCP_PUBLIC_URL。启用后接管账号菜单并停用官方账号模型路由；为兼容桌面启动保留官方账号 Host。移除后恢复原 profile 配置。"
   }
 }

@@ -1,4 +1,4 @@
-# Workbench补丁
+# ai2e 补丁
 
 DSH 原生「插件 → Workbench → Workbench补丁 → 配置」内分组查看 workbench:DSH补丁（隐藏意见反馈入口）及任务看板、Reviewer、上下文、Git、SSH状态。宿主目前只有 bundle→平面组件行；这里是行配置页的分组，不是递归组件树。新包仅声明 dsh.component，不新增独立bundle或sidebar。
 

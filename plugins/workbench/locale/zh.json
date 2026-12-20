@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Workbench",
-    "description": "Workbench 项目组合包：在 DSH 插件详情管理全部组件与技能，保留各业务面板入口。"
+    "title": "ai2e",
+    "description": "ai2e 插件集：在 DSH 插件详情管理全部组件与技能，保留各业务面板入口。"
   },
   "settings": {
     "language": "zh",

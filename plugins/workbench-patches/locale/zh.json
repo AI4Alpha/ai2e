@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Workbench补丁",
+    "title": "ai2e 补丁",
     "description": "DSH与第三方插件适配；只读状态和显式本地维护。关闭不撤销已落盘补丁。"
   }
 }

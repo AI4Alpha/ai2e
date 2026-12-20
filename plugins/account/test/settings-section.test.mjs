@@ -80,9 +80,9 @@ test('global account settings uses the exact existing renderer, injection and lo
     assert.equal(ui.entries('settings.section').length, 1)
     assert.equal(global.options.id, '@ai4a/account')
     assert.equal(global.options.order, 160)
-    assert.equal(global.options.label(), 'AI4A账号')
+    assert.equal(global.options.label(), 'ai2e-auth')
     ui.language('en')
-    assert.equal(global.options.label(), 'AI4A Account')
+    assert.equal(global.options.label(), 'ai2e-auth')
     const existing = [...ui.entries('workbench.component.settings'), ...ui.entries('plugins.row.config')]
     assert.equal(existing.length, 3)
     for (const entry of existing) {
