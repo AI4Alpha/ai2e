@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 const here = dirname(fileURLToPath(import.meta.url));
 const srcDir = join(here, 'src');
 const outFile = join(here, '..', 'client.js');
-const PACKAGE = '@dsh-local/review';
+const PACKAGE = '@ai4a/review';
 const ENTRY = 'entry';
 
 const files = readdirSync(srcDir).filter((name) => name.endsWith('.js')).sort();

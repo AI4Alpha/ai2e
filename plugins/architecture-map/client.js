@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@dsh-local/architecture-map',
+  id: '@ai4a/architecture-map',
   factory(require) {
     const SettingsIcons = (function () {
 // Build-time shared adapter. Native icon slot on newer hosts; narrowly scoped rc.4 fallback.
@@ -2288,7 +2288,7 @@ return { createModelRouteField };
 
     // Native plugin-row settings. No Config form API is assumed for non-volatile Config fields.
     function openInstallationSettings(ctx) {
-      try { return ctx.get?.('workbenchSettingsNavigation')?.openComponent('@dsh-local/architecture-map:main') === true; }
+      try { return ctx.get?.('workbenchSettingsNavigation')?.openComponent('@ai4a/architecture-map:main') === true; }
       catch (_) { return false; }
     }
     async function installationCall(body, signal) {
@@ -2402,25 +2402,25 @@ return { createModelRouteField };
     function registerInstallationConfig(ctx, connection, store, t) {
       const inject = () => ({ ctx, connection, store, t });
       ctx.effect(() => ctx.slots.inject('settings.section', () => ctx.slots.register({
-        name: 'settings.section', id: '@dsh-local/architecture-map', order: 140, locale: NS,
+        name: 'settings.section', id: '@ai4a/architecture-map', order: 140, locale: NS,
         label: () => t('settingsTitle'),
         inject,
       }, InstallationConfig)), 'architecture-map: global settings');
-      SettingsIcons.registerSettingsIcon(ctx, '@dsh-local/architecture-map', PanelIcon);
+      SettingsIcons.registerSettingsIcon(ctx, '@ai4a/architecture-map', PanelIcon);
       ctx.slots.inject('workbench.component.settings', () => ctx.slots.register({
-        name: 'workbench.component.settings', key: '@dsh-local/architecture-map:main', locale: NS,
+        name: 'workbench.component.settings', key: '@ai4a/architecture-map:main', locale: NS,
         inject,
       }, InstallationConfig));
-      for (const bundle of ['@dsh-local/workbench', '@dsh-local/architecture-map']) {
+      for (const bundle of ['@ai4a/workbench', '@ai4a/architecture-map']) {
         ctx.slots.inject('plugins.row.config', () => ctx.slots.register({
-          name: 'plugins.row.config', key: bundle + '#@dsh-local/architecture-map:main', locale: NS,
+          name: 'plugins.row.config', key: bundle + '#@ai4a/architecture-map:main', locale: NS,
           inject,
         }, InstallationConfig));
       }
     }
 
     // ---- right sidebar ----
-    const SIDEBAR_ID = '@dsh-local/architecture-map/right';
+    const SIDEBAR_ID = '@ai4a/architecture-map/right';
     const SIDEBAR_KIND = 'workbench-architecture-map';
     const SIDEBAR_ORDER = TabOrderKit.TAB_ORDER.sidebarRight['architecture-map'];
     // The panel icon: the project -> modules -> parts tree of the plugin icon, drawn in the host's text colour.

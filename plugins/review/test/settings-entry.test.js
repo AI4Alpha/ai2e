@@ -60,7 +60,7 @@ function harness({ globalSettings = true, language = 'zh' } = {}) {
   }
 }
 
-const PKG = '@dsh-local/review'
+const PKG = '@ai4a/review'
 
 test('global settings reuses the exact plugin renderer and closed-over API, translation and styles', async (t) => {
   const host = harness()
@@ -77,8 +77,8 @@ test('global settings reuses the exact plugin renderer and closed-over API, tran
   assert.equal(rendered.type.name, 'ModelSettingsForm')
   for (const [slot, id] of [
     ['workbench.component.settings', 'review'],
-    ['plugins.row.config', '@dsh-local/workbench#review'],
-    ['plugins.row.config', '@dsh-local/review#review'],
+    ['plugins.row.config', '@ai4a/workbench#review'],
+    ['plugins.row.config', '@ai4a/review#review'],
   ]) {
     const existing = host.entry(slot, id)
     assert.equal(global.component, existing.component)

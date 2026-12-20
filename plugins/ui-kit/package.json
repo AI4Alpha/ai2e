@@ -1,5 +1,5 @@
 {
-  "name": "@dsh-local/ui-kit",
+  "name": "@ai4a/ui-kit",
   "version": "0.1.0",
   "description": "Shared control styles (wb- CSS) and the WbSelect menu, inlined into plugin client bundles at build time. Not a DSH component.",
   "private": true,

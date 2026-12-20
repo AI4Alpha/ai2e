@@ -168,7 +168,7 @@ test('global patch settings reuses the component renderer without registering on
  const global = f.registrations.find(e => e.options.name === 'settings.section');
  const shared = f.registrations.find(e => e.options.name === 'workbench.component.settings');
  const native = f.registrations.filter(e => e.options.name === 'plugins.row.config');
- assert.equal(global.options.id, '@dsh-local/workbench-patches');
+ assert.equal(global.options.id, '@ai4a/workbench-patches');
  assert.equal(global.options.order, 190);
  assert.equal(global.component, shared.component);
  assert.ok(native.every(e => e.component === global.component));

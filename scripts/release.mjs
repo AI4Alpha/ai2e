@@ -101,6 +101,8 @@ function verify(name) {
   return pkg
 }
 
+// 对外发布的主包：可以发到 npm（去掉 private、公开访问），版本与仓库版本一致；组件随主包内置，不单独发布。
+const publishable = (p) => { delete p.private; p.version = version; p.publishConfig = { access: 'public' } }
 const assets = []
 const bundled = []
 try {
@@ -115,6 +117,7 @@ try {
     const { name, pkg } = pack(bundleDir, {
       rename: `${asset}-${version}.tgz`,
       edit: (p) => {
+        publishable(p)
         p.dependencies = Object.fromEntries(components.map((c) => [c.pkg.name, c.pkg.version]))
         p.bundleDependencies = components.map((c) => c.pkg.name)
       },
@@ -132,7 +135,7 @@ try {
     assets.unshift({ name, pkg: pkg.name, version: pkg.version, main: true })
     bundled.push(...components.map((c) => ({ pkg: c.pkg.name, version: c.pkg.version })))
   } else {
-    const { name, pkg } = pack(join(root, 'plugins', bundle), { rename: `${asset}-${version}.tgz` })
+    const { name, pkg } = pack(join(root, 'plugins', bundle), { rename: `${asset}-${version}.tgz`, edit: publishable })
     assets.unshift({ name, pkg: pkg.name, version: pkg.version, main: true })
   }
   for (const a of assets) verify(a.name)
@@ -145,6 +148,8 @@ fs.writeFileSync(join(dist, 'SHA256SUMS'), sums)
 const main = assets.find((a) => a.main)
 fs.writeFileSync(join(dist, 'RELEASE_NOTES.md'), [
   `安装：在 DSH「插件 → 添加插件」填入下面的地址，或运行 \`dsh plugin add ${base}${main.name}\`。`,
+  '',
+  `npm：\`dsh plugin add ${main.pkg}@${version}\`（npm 上的同一个包）。`,
   '',
   `Install: add \`${base}${main.name}\` in DSH Plugins → Add plugin, or run \`dsh plugin add ${base}${main.name}\`.`,
   '',

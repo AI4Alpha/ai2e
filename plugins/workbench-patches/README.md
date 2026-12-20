@@ -2,7 +2,7 @@
 
 DSH 原生「插件 → Workbench → Workbench补丁 → 配置」内分组查看 workbench:DSH补丁（隐藏意见反馈入口）及任务看板、Reviewer、上下文、Git、SSH状态。宿主目前只有 bundle→平面组件行；这里是行配置页的分组，不是递归组件树。新包仅声明 dsh.component，不新增独立bundle或sidebar。
 
-默认保持原隐藏入口组件的可选关闭状态。复用原 rowId @dsh-local/hide-contact-feedback:main；bootstrap将旧独立bundle选择迁移，保留旧包依赖和disabled覆盖，仅已知旧行的moduleName改为新包。旧包 `@dsh-local/hide-contact-feedback` 已删除，profile 里指向它的 `link:` 依赖由 bootstrap 作为「目录已不存在的旧链接」自动移除；反馈observer共享引用计数，最后一个使用者卸载时恢复DOM。
+默认保持原隐藏入口组件的可选关闭状态。复用原 rowId @ai4a/hide-contact-feedback:main；bootstrap将旧独立bundle选择迁移，保留旧包依赖和disabled覆盖，仅已知旧行的moduleName改为新包。旧包 `@ai4a/hide-contact-feedback` 已删除，profile 里指向它的 `link:` 依赖由 bootstrap 作为「目录已不存在的旧链接」自动移除；反馈observer共享引用计数，最后一个使用者卸载时恢复DOM。
 
 ## 桌面侧栏预览
 
@@ -20,7 +20,7 @@ DSH 原生「插件 → Workbench → Workbench补丁 → 配置」内分组查�
 
 ## 账号菜单的侧栏适配（web rc.3 / rc.5、desktop rc.4）
 
-web 配置同样用 `sidebarPreview: true` 开启（改对应 profile 的 cordis.patch.yml；默认关闭）。账号是 Workbench 组件 `@dsh-local/account`，只按模块 id 识别，不锁字节、不比指纹；它的账号面板结构——标题、原生行、唯一分隔线、最后一行「设置」——由测试守住，模块 id 与 `plugins/account`、Workbench catalog 的一致由 `npm run check` 强制。独立的第三方包 `ai4a-dsh-account` 不再识别。Host 对 profile `web` 与 `desktop` 返回 `runtime.webSidebar`：当前 DSH 版本只能是 0.2.2-rc.5、0.2.2-rc.3 或 0.2.1-rc.4（rc.5 宿主上侧栏仍是 rc.3 的 Workbench 侧栏打开器，只接受它的已发布脚本指纹，原版 rc.5 侧栏未审核、会被拒绝），并带上侧栏已发布脚本的 SHA256 + 页面模块修订。每个版本记一组已审的侧栏指纹（rc.4 同时接受原版侧栏和 Workbench 侧栏打开器两种发布脚本，见上节），客户端再次核对。版本、侧栏指纹、模块缺失、模块修订变化任一不符即不挂载、不读写 DOM，并在页面控制台留一行带原因的警告（`module-missing` / `version` / `fingerprint` / `module-revision`），不再完全静默。
+web 配置同样用 `sidebarPreview: true` 开启（改对应 profile 的 cordis.patch.yml；默认关闭）。账号是 Workbench 组件 `@ai4a/account`，只按模块 id 识别，不锁字节、不比指纹；它的账号面板结构——标题、原生行、唯一分隔线、最后一行「设置」——由测试守住，模块 id 与 `plugins/account`、Workbench catalog 的一致由 `npm run check` 强制。独立的第三方包 `ai4a-dsh-account` 不再识别。Host 对 profile `web` 与 `desktop` 返回 `runtime.webSidebar`：当前 DSH 版本只能是 0.2.2-rc.5、0.2.2-rc.3 或 0.2.1-rc.4（rc.5 宿主上侧栏仍是 rc.3 的 Workbench 侧栏打开器，只接受它的已发布脚本指纹，原版 rc.5 侧栏未审核、会被拒绝），并带上侧栏已发布脚本的 SHA256 + 页面模块修订。每个版本记一组已审的侧栏指纹（rc.4 同时接受原版侧栏和 Workbench 侧栏打开器两种发布脚本，见上节），客户端再次核对。版本、侧栏指纹、模块缺失、模块修订变化任一不符即不挂载、不读写 DOM，并在页面控制台留一行带原因的警告（`module-missing` / `version` / `fingerprint` / `module-revision`），不再完全静默。
 
 **侧栏指纹只在 release 前锁定。** 受支持版本的 `sidebar` 可以是 `null`：develop 上先支持、暂不锁定（账号仍校验，侧栏脚本不比对）。release 前运行 `npm run check:release`，任一版本仍是 `null` 就失败；锁定即审核——在真实宿主上读 `/api/workbench-patches` 的 `runtime.webSidebar.sourceHashes.sidebar`，实机验证适配后，把它写进 `src/web-sidebar-dom.js` 的 `WEB_SOURCE_PROFILES`。
 

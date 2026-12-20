@@ -39,7 +39,7 @@ test('the plugin registers no settings page and no lookup-key form; disposing re
   assert.deepEqual(Array.from(harness.plugin.parts.balance.inject), ['slots', 'locale'])
   for (const name of ['workbench.component.settings', 'plugins.row.config', 'ai2e-balance']) assert.equal(harness.registrations.has(name), false, name)
   // The AI2E account page is the one settings section; it has no credential form (checked below).
-  assert.ok(harness.registrations.has('@dsh-local/account:ai2e'))
+  assert.ok(harness.registrations.has('@ai4a/account:ai2e'))
   assert.ok(harness.registrations.get('conversation.composer.dock'))
   assert.equal('openSettings' in harness.registrations.get('conversation.composer.dock').options.inject('fixture'), false)
   for (const forbidden of ['walletKey', '?view=settings', "type: 'password'", 'lookup key']) assert.equal(client.includes(forbidden), false, forbidden)

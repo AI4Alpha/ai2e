@@ -1,18 +1,18 @@
-// Workbench 记忆（@dsh-local/team-memory）客户端（Linear A4A-2320）：左侧栏「记忆」页面，同一页面也在「设置 → 记忆」和插件详情的组件配置页（服务地址、自动整理与记忆管理）；按范围浏览、搜索、添加、编辑、删除记忆，
+// Workbench 记忆（@ai4a/team-memory）客户端（Linear A4A-2320）：左侧栏「记忆」页面，同一页面也在「设置 → 记忆」和插件详情的组件配置页（服务地址、自动整理与记忆管理）；按范围浏览、搜索、添加、编辑、删除记忆，
 // 创建团队，按账号邮箱加入或移除团队、项目成员，显示服务连接状态和当前账号；
 // 对话里：每条回复下的回合记忆栏（这一轮读到、写入了哪些记忆）和「存入记忆」按钮。
 // 手写文件，无构建步骤。数据来自 Host 的 POST api/team-memory；浏览器只传操作名、ID、文本、邮箱与团队名，不接触令牌。
 window.__ModuleLoader__.load({
-  id: '@dsh-local/team-memory',
+  id: '@ai4a/team-memory',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
     const { useState, useEffect, useRef, useCallback } = React;
 
-    const PKG = '@dsh-local/team-memory';
+    const PKG = '@ai4a/team-memory';
     const PANEL_ID = PKG + ':memory';
     const ROW_ID = 'team-memory';
-    const WORKBENCH = '@dsh-local/workbench';
+    const WORKBENCH = '@ai4a/workbench';
     const NS = 'dshLocal.teamMemory';
     const API_PATH = 'api/team-memory';
 

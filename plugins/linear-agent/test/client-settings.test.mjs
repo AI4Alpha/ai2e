@@ -52,7 +52,7 @@ function harness({ navigation, legacyNavigation, ads, featureTab = 'issues', pag
     },
   }
   mod.apply(ctx)
-  const main = registrations.get('@dsh-local/linear-agent:page')
+  const main = registrations.get('@ai4a/linear-agent:page')
   const props = main.opts.inject()
   props.store.set({ featureTab, issueFilter: taskFilter, issuePage: page })
   const render = (type, input = {}) => {
@@ -89,10 +89,10 @@ const snapshot = () => ({
 
 test('DSH Settings renders the same form and uses the same state and actions as plugin configuration', () => {
   const h = harness()
-  const native = h.registrations.get('@dsh-local/linear-agent')
-  const plugin = h.registrations.get('@dsh-local/workbench#linear-agent')
+  const native = h.registrations.get('@ai4a/linear-agent')
+  const plugin = h.registrations.get('@ai4a/workbench#linear-agent')
   assert.equal(native.opts.name, 'settings.section')
-  const icon = h.registrations.get('settings.section.icon:@dsh-local/linear-agent')
+  const icon = h.registrations.get('settings.section.icon:@ai4a/linear-agent')
   assert.equal(icon.opts.id, native.opts.id)
   assert.equal(h.render(icon.component, { size: 18 }).props.width, 18)
   assert.equal(h.requests.length, 0, 'settings icon does not fetch business data')
@@ -135,7 +135,7 @@ test('no ad without the Workbench ads service, and none on any settings page', (
   failing.dispose()
   const h = harness({ ads: fakeAds })
   h.props.store.set({ data: snapshot(), workflow: { teams: [], merge: { autoMerge: true, method: 'squash', baseBranches: ['develop'] } } })
-  for (const key of ['@dsh-local/linear-agent', '@dsh-local/linear-agent#linear-agent', '@dsh-local/workbench#linear-agent']) {
+  for (const key of ['@ai4a/linear-agent', '@ai4a/linear-agent#linear-agent', '@ai4a/workbench#linear-agent']) {
     const slot = h.registrations.get(key)
     assert.ok(slot, key)
     assert.equal('ads' in slot.opts.inject(), false, key)
@@ -149,9 +149,9 @@ test('no ad without the Workbench ads service, and none on any settings page', (
 test('legacy hosts retain settings without an icon seam', () => {
   for (const options of [{ version: '0.2.1-rc.4' }, { rejectIcons: true }]) {
     const h = harness(options)
-    assert.ok(h.registrations.get('@dsh-local/linear-agent'))
-    assert.ok(h.registrations.get('@dsh-local/workbench#linear-agent'))
-    assert.equal(h.registrations.has('settings.section.icon:@dsh-local/linear-agent'), false)
+    assert.ok(h.registrations.get('@ai4a/linear-agent'))
+    assert.ok(h.registrations.get('@ai4a/workbench#linear-agent'))
+    assert.equal(h.registrations.has('settings.section.icon:@ai4a/linear-agent'), false)
     h.dispose()
   }
 })
@@ -160,7 +160,7 @@ test('native settings slots use aggregate and legacy keys with the unchanged pat
   const h = harness()
   const patch = readFileSync(new URL('../cordis.patch.yml', import.meta.url), 'utf8')
   assert.match(patch, /id: linear-agent/)
-  for (const key of ['@dsh-local/workbench#linear-agent', '@dsh-local/linear-agent#linear-agent']) {
+  for (const key of ['@ai4a/workbench#linear-agent', '@ai4a/linear-agent#linear-agent']) {
     const slot = h.registrations.get(key)
     assert.equal(slot.opts.name, 'plugins.row.config')
     assert.equal(slot.opts.locale, 'dshLocal.linearAgent')
@@ -390,7 +390,7 @@ test('unconfigured task page opens the exact shared component settings without a
 test('native credential inputs are empty password fields and actions use the authenticated endpoint', async () => {
   const h = harness()
   h.props.store.set({ data: { ...snapshot(), auth: { status: 'unconfigured', clientSecret: 'must-not-echo' }, owner: { status: 'unconfigured', apiKey: 'must-not-echo' } } })
-  const slot = h.registrations.get('@dsh-local/workbench#linear-agent')
+  const slot = h.registrations.get('@ai4a/workbench#linear-agent')
   const tree = h.render(slot.component, { ...slot.opts.inject(), view: 'page' })
   const passwords = h.nodes(tree).filter((n) => n.type === 'input' && n.props.type === 'password')
   assert.equal(passwords.length, 2)
@@ -464,7 +464,7 @@ test('header actions share a right-hand container, exact geometry and icon-only 
   assert.doesNotMatch(JSON.stringify(tree), /poll.next/)
   const shared = h.registrations.get('linear-agent')
   assert.equal(shared.opts.name, 'workbench.component.settings')
-  for (const key of ['@dsh-local/workbench#linear-agent', '@dsh-local/linear-agent#linear-agent']) {
+  for (const key of ['@ai4a/workbench#linear-agent', '@ai4a/linear-agent#linear-agent']) {
     assert.equal(h.registrations.get(key).component, shared.component, 'same Settings UI')
     assert.equal(shared.opts.inject().store, h.props.store)
   }
@@ -581,7 +581,7 @@ for (const locale of ['zh', 'en']) {
     test('workspace unbinding from ' + entry + ' in ' + locale + ' cancels safely and confirms only the empty project mapping', async () => {
       const h = harness({ locale, featureTab: 'weekly', confirmationState: true, fetchImpl: () => snapshot() })
       h.props.store.set({ data: snapshot() })
-      const slot = entry === 'settings' ? h.registrations.get('@dsh-local/workbench#linear-agent') : h.main
+      const slot = entry === 'settings' ? h.registrations.get('@ai4a/workbench#linear-agent') : h.main
       const render = () => h.render(slot.component, { ...slot.opts.inject(), view: 'page' })
       const label = locale === 'zh' ? '解除工作区绑定' : 'Unbind workspace'
       const submit = locale === 'zh' ? '解除绑定' : 'Unbind'
@@ -745,7 +745,7 @@ test('status slot keeps old rows on failure, marks them stale with the time, and
 test('boolean settings use the shared wb-switch and keep role, state and toggling', () => {
   const h = harness(), data = snapshot()
   h.props.store.set({ data, workflow: { teams: [], merge: { autoMerge: false, method: 'squash', baseBranches: ['develop'] } } })
-  const slot = h.registrations.get('@dsh-local/workbench#linear-agent')
+  const slot = h.registrations.get('@ai4a/workbench#linear-agent')
   const tree = h.render(slot.component, { ...slot.opts.inject(), view: 'page' })
   const switches = h.nodes(tree).filter((n) => n.props.role === 'switch')
   assert.equal(switches.length, 1, 'auto merge')
@@ -812,7 +812,7 @@ const CATALOG = {
 function modelsPage(models, view = CATALOG) {
   const h = harness()
   h.props.store.set({ data: { ...snapshot(), models }, workflow: { teams: [], merge: { autoMerge: true, method: 'squash', baseBranches: ['develop'] } }, modelsView: view ? { ...models, catalog: view } : null })
-  const slot = h.registrations.get('@dsh-local/workbench#linear-agent')
+  const slot = h.registrations.get('@ai4a/workbench#linear-agent')
   const form = call(slot.component({ ...slot.opts.inject(), view: 'page' }))
   const [section] = named(h, form, 'ModelsSection')
   const sectionTree = call(section)
@@ -920,7 +920,7 @@ test('settings: selects stay locked until the catalog arrives and while the host
   assert.match(JSON.stringify(none.sectionTree), /models\.noCatalog/)
   const h = harness()
   h.props.store.set({ data: snapshot(), workflow: { teams: [], merge: { autoMerge: true, method: 'squash', baseBranches: ['develop'] } } })
-  const slot = h.registrations.get('@dsh-local/workbench#linear-agent')
+  const slot = h.registrations.get('@ai4a/workbench#linear-agent')
   const form = call(slot.component({ ...slot.opts.inject(), view: 'page' }))
   assert.equal(call(named(h, form, 'ModelsSection')[0]), null)
   for (const page of [loading.h, none.h, h]) page.dispose()
@@ -945,7 +945,7 @@ test('task page: no model for issues gives the single blocker alert with an open
   const go = h.nodes(alerts[0]).find((n) => n.type === 'button' && n.props.children.includes('block.go'))
   go.props.onClick()
   assert.deepEqual(opened, [['linear-agent']])
-  for (const key of ['@dsh-local/workbench#linear-agent', '@dsh-local/linear-agent#linear-agent']) assert.equal(h.registrations.get(key).opts.name, 'plugins.row.config')
+  for (const key of ['@ai4a/workbench#linear-agent', '@ai4a/linear-agent#linear-agent']) assert.equal(h.registrations.get(key).opts.name, 'plugins.row.config')
   assert.equal(h.registrations.get('linear-agent').opts.name, 'workbench.component.settings')
   h.props.store.set({ data: { ...snapshot(), models: { issue: { provider: 'p1', model: 'm-plain' }, weekly: null, missing: [], catalog: { ok: true } } } })
   assert.equal(h.nodes(h.render(h.main.component, h.props)).filter((n) => n.props.className === 'lna-alert' && /block\.models/.test(JSON.stringify(n))).length, 0)
@@ -956,7 +956,7 @@ test('credential settings group and rows use API Keys Application Personal in bo
   for (const locale of ['zh', 'en']) {
     const h = harness({ locale })
     h.props.store.set({ data: snapshot(), workflow: { teams: [], merge: { autoMerge: true, method: 'squash', baseBranches: ['develop'] } } })
-    const slot = h.registrations.get('@dsh-local/workbench#linear-agent')
+    const slot = h.registrations.get('@ai4a/workbench#linear-agent')
     const nodes = h.nodes(h.render(slot.component, { ...slot.opts.inject(), view: 'page' }))
     const group = nodes.find(n => n.type === 'section' && n.props['aria-label'] === 'API Keys')
     assert.ok(group)
@@ -981,7 +981,7 @@ test('authorized Application shows the actual app name while missing or revoked 
     const h = harness({ locale: 'zh' }), data = snapshot()
     data.auth = { ...data.auth, status, appUser }
     h.props.store.set({ data, workflow: { teams: [], merge: { autoMerge: true, method: 'squash', baseBranches: ['develop'] } } })
-    const slot = h.registrations.get('@dsh-local/workbench#linear-agent')
+    const slot = h.registrations.get('@ai4a/workbench#linear-agent')
     const tree = h.render(slot.component, { ...slot.opts.inject(), view: 'page' })
     const app = h.nodes(tree).find(n => n.props.className === 'wb-setting-row' && n.props['data-row'] === 'app')
     const state = h.nodes(app).find(n => n.props.className === 'lna-state')
@@ -1000,7 +1000,7 @@ test('connection check has no stand-alone button in the Application row (it live
     data.auth = { ...data.auth, status }
     data.owner = { ...data.owner, status: ownerStatus }
     h.props.store.set({ data, workflow: { teams: [], merge: { autoMerge: true, method: 'squash', baseBranches: ['develop'] } } })
-    const slot = h.registrations.get('@dsh-local/workbench#linear-agent')
+    const slot = h.registrations.get('@ai4a/workbench#linear-agent')
     const tree = h.render(slot.component, { ...slot.opts.inject(), view: 'page' })
     const app = h.nodes(tree).find(n => n.props.className === 'wb-setting-row' && n.props['data-row'] === 'app')
     assert.equal(h.nodes(app).some(n => n.type === 'button' && JSON.stringify(n.props.children).includes('连接诊断')), false, status + '/' + ownerStatus)
@@ -1058,7 +1058,7 @@ test('diagnostic renders Host running stages and stops polling on finish or unmo
     await entry[1].fn()
   }
   const dialog = () => {
-    const native = h.registrations.get('@dsh-local/linear-agent')
+    const native = h.registrations.get('@ai4a/linear-agent')
     return h.nodes(h.render(native.component, native.opts.inject()))
   }
   await tick()
@@ -1094,7 +1094,7 @@ test('diagnostic renders Host running stages and stops polling on finish or unmo
 test('native settings frame: fixed tab head, one scrolling body with all four panels mounted, constant save bar', () => {
   const h = harness()
   h.props.store.set({ data: { ...snapshot(), projects: [], issues: [] }, workflow: { teams: [], merge: { autoMerge: true, method: 'squash', baseBranches: ['develop'] } } })
-  const slot = h.registrations.get('@dsh-local/workbench#linear-agent')
+  const slot = h.registrations.get('@ai4a/workbench#linear-agent')
   const tree = h.render(slot.component, { ...slot.opts.inject(), view: 'page' })
   const all = h.nodes(tree)
   const frame = all.find((n) => n.props.className === 'wb-settings')
@@ -1128,7 +1128,7 @@ test('native settings frame: fixed tab head, one scrolling body with all four pa
 test('merge validation sits in the field rows and reserves its line', () => {
   const h = harness({ locale: 'zh' })
   h.props.store.set({ data: snapshot(), workflow: { teams: [], merge: { autoMerge: true, method: 'fast-forward', baseBranches: [] } } })
-  const slot = h.registrations.get('@dsh-local/workbench#linear-agent')
+  const slot = h.registrations.get('@ai4a/workbench#linear-agent')
   const all = h.nodes(h.render(slot.component, { ...slot.opts.inject(), view: 'page' }))
   const row = (field) => all.find((n) => n.props.className === 'wb-setting-row' && n.props['data-field'] === field)
   const err = (field) => h.nodes(row(field)).find((n) => n.props.className === 'wb-setting-err').props.children.join('')

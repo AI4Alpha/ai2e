@@ -1,8 +1,8 @@
-# Linear 委托 @dsh-local/linear-agent（Linear A4A-2133）。
+# Linear 委托 @ai4a/linear-agent（Linear A4A-2133）。
 # Client ID / Secret 与个人 API key 不写在这里：在 DSH 插件详情的 Linear 委托组件「配置」里填写，存进 DSH 凭据。
 - insert:
     - id: linear-agent
-      name: '@dsh-local/linear-agent'
+      name: '@ai4a/linear-agent'
       config:
         # 获取间隔（秒，默认 30、最少 30）；每轮稳态 1 个请求，额度剩余不到 10% 或被限流时自动等到额度恢复
         intervalSeconds: 30

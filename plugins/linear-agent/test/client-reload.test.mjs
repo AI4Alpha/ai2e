@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import { buildClient } from '../build.mjs'
 import { buildClient as buildWorkbench } from '../../workbench/build.mjs'
 
-const id = '@dsh-local/linear-agent'
+const id = '@ai4a/linear-agent'
 const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
 const workbench = readFileSync(new URL('../../workbench/client.js', import.meta.url), 'utf8')
 const React = { createElement() {} }
@@ -26,7 +26,7 @@ test('Linear factories reload in the same page even with old Workbench global Wb
   // bundle. Linear must not redeclare or accidentally consume these globals.
   vm.runInContext('const WbCss = Object.freeze({ legacy: true }); const WbSelectKit = null; const ModelPickerKit = null;', page)
   for (let revision = 0; revision < 3; revision++) {
-    for (const [moduleId, bytes] of [['@dsh-local/workbench', workbench], [id, source]]) {
+    for (const [moduleId, bytes] of [['@ai4a/workbench', workbench], [id, source]]) {
       factories.delete(moduleId)
       vm.runInContext(bytes, page, { filename: moduleId + '-revision-' + revision + '.js' })
       const module = factories.get(moduleId)

@@ -1,6 +1,6 @@
 # 记忆
 
-`@dsh-local/team-memory` 是 Workbench 组件：接入自部署的 cognee 定制版（cognee-ai4a），用 AI4A 账号访问四种记忆。与 dsh-mnemon 并存、互不影响：dsh-mnemon 继续负责本机记忆（USER.md、MEMORY.md、项目文档）。
+`@ai4a/team-memory` 是 Workbench 组件：接入自部署的 cognee 定制版（cognee-ai4a），用 AI4A 账号访问四种记忆。与 dsh-mnemon 并存、互不影响：dsh-mnemon 继续负责本机记忆（USER.md、MEMORY.md、项目文档）。
 
 | 范围 | 谁能看到 | 在哪些项目里用 |
 |---|---|---|

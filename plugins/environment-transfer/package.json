@@ -1,5 +1,5 @@
 {
-  "name": "@dsh-local/environment-transfer",
+  "name": "@ai4a/environment-transfer",
   "version": "0.1.0",
   "private": true,
   "description": "环境迁移：把 DSH 插件机状态、插件数据、工作区与对话导出为 tar.gz 迁移包，并在另一台机器导入（先写回滚包，导入后重启生效）（见 Linear A4A-2226）。",

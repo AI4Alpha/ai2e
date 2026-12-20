@@ -30,9 +30,9 @@ const { renderToString } = require('react-dom/server');
     get: () => undefined,
   };
   mod.apply(ctx);
-  const main = registrations['@dsh-local/linear-agent:page'];
-  const settings = registrations['@dsh-local/workbench#linear-agent'];
-  if (!settings || !registrations['@dsh-local/linear-agent#linear-agent']) throw new Error('native config slots missing');
+  const main = registrations['@ai4a/linear-agent:page'];
+  const settings = registrations['@ai4a/workbench#linear-agent'];
+  if (!settings || !registrations['@ai4a/linear-agent#linear-agent']) throw new Error('native config slots missing');
   const props = main.opts.inject();
   if (!registrations['sidebar.panellist']) throw new Error('sidebar icon not registered');
 

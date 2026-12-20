@@ -1,4 +1,4 @@
-# @dsh-local/linear-agent
+# @ai4a/linear-agent
 
 Linear 委托：按间隔获取 Linear 上委托（delegate）给应用 dsh、负责人（assignee）是本机用户的 issue，每个 issue 在本机开一个 DSH 对话处理，并以应用 dsh 的身份写回。负责人始终是人，插件不改它。
 
@@ -81,8 +81,8 @@ Host 插件通过 `ctx.get('linearSessionOrigin')` 获取只读服务；`await s
   - 添加工作区：选已有 Linear 项目（已绑定的置灰）或新建项目，选 DSH 已打开的工作区或新建目录。项目没有本地工作区（新建项目或未绑定）时，默认新建 `~/workbench/<项目名>` 同名目录（主目录内缺失的上级目录一并创建；主目录之外只创建最后一级）；添加 Issue 选到未绑定项目时，也会先创建并绑定该目录，失败则不创建 issue。添加 Issue 可同时新建标签（同名不区分大小写则复用）。Linear 没有该项目（按名称不区分大小写匹配）时创建；本机目录不存在时只创建最后一级（上级必须存在）并加入 DSH 工作区列表；提交前列出将发生的动作。已绑定其他目录的项目拒绝，不静默覆盖；Linear 创建不可逆，之后的本机步骤失败时项目保留，重试按名称复用，不重复创建。
   - 周报行开关：「Project 周报」每行可单独开关该项目的自动周报（默认开；`setWeeklyProject`，存 `weekly.projectSwitch`），图标在操作列。关闭后不自动生成，「立即生成」仍可手动；重新开启时，开启前已过的发布时刻不补发。
 - **广告位**：左侧栏「Linear 委托」页内容末尾（两个业务标签下都在列表之后，placement `linear-page`）放 Workbench 广告位（可选服务 `workbenchAds.AdSlot`，Linear FDE-8）；数据首次读到前不显示，DSH 设置与插件配置里的设置页不显示。Workbench 没有提供服务或没有可显示的内容时什么都不显示。
-- **原生设置**：DSH「插件 → Workbench」详情，点「Linear 委托」组件的「配置」。应用授权、本人账号、项目工作区映射、模型、状态流转和自动合并策略使用原有共享状态与 authenticated endpoint 保存，不通过通用 Config 或草稿存储秘密。标题与面包屑由 DSH 负责。原生配置摘要只说明配置范围，不显示账号或路径。兼容旧独立安装的 `@dsh-local/linear-agent#linear-agent` 与聚合安装的 `@dsh-local/workbench#linear-agent` 行键，原始行 id 与存储键不变。
-- **设置导航**：使用可选的公开 `pluginNavigation.openBundle('@dsh-local/workbench')`，打开 Workbench 详情后由用户点击 Linear 组件「配置」；不假定公开接口支持直接打开行页。旧独立安装仍在其原生包详情提供配置控件；未装 Workbench 时可从 DSH 插件列表手动打开独立包详情。无导航权限时保留任务功能并显示如何打开设置的提示，不增加硬注入依赖。
+- **原生设置**：DSH「插件 → Workbench」详情，点「Linear 委托」组件的「配置」。应用授权、本人账号、项目工作区映射、模型、状态流转和自动合并策略使用原有共享状态与 authenticated endpoint 保存，不通过通用 Config 或草稿存储秘密。标题与面包屑由 DSH 负责。原生配置摘要只说明配置范围，不显示账号或路径。兼容旧独立安装的 `@ai4a/linear-agent#linear-agent` 与聚合安装的 `@ai4a/workbench#linear-agent` 行键，原始行 id 与存储键不变。
+- **设置导航**：使用可选的公开 `pluginNavigation.openBundle('@ai4a/workbench')`，打开 Workbench 详情后由用户点击 Linear 组件「配置」；不假定公开接口支持直接打开行页。旧独立安装仍在其原生包详情提供配置控件；未装 Workbench 时可从 DSH 插件列表手动打开独立包详情。无导航权限时保留任务功能并显示如何打开设置的提示，不增加硬注入依赖。
 - **禁用与恢复**：关闭 Linear 组件后，DSH 会卸载它的 Host 及 Client，因此此组件自己的自定义设置控件与接口也会消失；并不保证禁用时可直接编辑。先用 DSH 原生组件开关重新启用，设置控件恢复，原存储与凭据保持不变。
 - **控件与列表**：沿用原有暗色 token、键盘选择器、tag 输入、未保存/放弃修改及二次确认；布尔设置项（自动合并）用共享 ui-kit 的 `wb-switch` 开关；设置表单正文最大 760。任务每页最多 20 个，切页不请求、刷新保持页码；需关注的优先，其余按最近变动倒序，他人负责的置灰在最后。完成后 7 天内没有变动的任务不显示，Host 记录保留。
 

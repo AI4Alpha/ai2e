@@ -53,7 +53,7 @@ export async function exportPackage(env, selectionInput, { file, progress = () =
   const exclude = (category, p, reason) => { if (excluded.length < MAX_EXCLUDED) excluded.push({ category, path: p, reason }) }
   const manifest = {
     format: FORMAT, version: FORMAT_VERSION, kind: 'migration', createdAt: now.toISOString(),
-    tool: { name: '@dsh-local/environment-transfer', version: env.toolVersion || null },
+    tool: { name: '@ai4a/environment-transfer', version: env.toolVersion || null },
     source: sourceInfo(env),
     profile: null, localPlugins: null, data: null, workspaces: null, sessions: null, attachments: null,
     excluded, files,

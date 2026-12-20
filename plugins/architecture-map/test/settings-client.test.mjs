@@ -19,14 +19,14 @@ test('native row settings keys, summary privacy, page controls and optional navi
   };
   plugin.apply(ctx);
   const settings = slots.filter(r=>r.opts.name==='plugins.row.config');
-  assert.deepEqual(settings.map(r=>r.opts.key),['@dsh-local/workbench#@dsh-local/architecture-map:main','@dsh-local/architecture-map#@dsh-local/architecture-map:main']);
+  assert.deepEqual(settings.map(r=>r.opts.key),['@ai4a/workbench#@ai4a/architecture-map:main','@ai4a/architecture-map#@ai4a/architecture-map:main']);
   const shared = slots.find(r=>r.opts.name==='workbench.component.settings');
-  assert.equal(shared.opts.key,'@dsh-local/architecture-map:main');
+  assert.equal(shared.opts.key,'@ai4a/architecture-map:main');
   assert.equal(shared.comp,settings[0].comp,'same Settings UI, no duplicated form');
   assert.equal(shared.opts.inject().ctx,ctx);
   const global = slots.find(r=>r.opts.name==='settings.section');
   assert.ok(global);
-  assert.equal(global.opts.id, '@dsh-local/architecture-map');
+  assert.equal(global.opts.id, '@ai4a/architecture-map');
   assert.equal(global.opts.order, 140);
   const icon = slots.find(r=>r.opts.name==='settings.section.icon');
   assert.equal(icon.opts.id,global.opts.id);
@@ -129,7 +129,7 @@ test('global settings uses package identity and localized plugin title with unch
     host.plugin.apply(host.ctx);
     assert.equal(host.globals().length, 1);
     const global = host.globals()[0];
-    assert.equal(global.opts.id, '@dsh-local/architecture-map');
+    assert.equal(global.opts.id, '@ai4a/architecture-map');
     assert.equal(global.opts.order, 140);
     assert.equal(global.opts.locale, 'dshLocal.architectureMap');
     assert.equal(global.opts.label(), expected);

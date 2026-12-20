@@ -68,7 +68,7 @@ function load(fetch) {
   const entries = []
   vm.runInNewContext(fs.readFileSync(new URL('../client.js', import.meta.url), 'utf8'), {
     fetch, TextDecoder, setTimeout, clearTimeout, console, navigator: { language: 'zh-CN' }, Date, JSON, Promise, encodeURIComponent,
-    window: { __ModuleLoader__: { load(m) { assert.equal(m.id, '@dsh-local/environment-transfer'); plugin = m.factory((n) => { assert.equal(n, 'react'); return React }) } } },
+    window: { __ModuleLoader__: { load(m) { assert.equal(m.id, '@ai4a/environment-transfer'); plugin = m.factory((n) => { assert.equal(n, 'react'); return React }) } } },
   })
   plugin.apply({
     effect: (fn) => fn(),

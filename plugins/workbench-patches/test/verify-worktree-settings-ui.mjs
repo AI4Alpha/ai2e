@@ -45,7 +45,7 @@ try {
         window.plugin.apply({ effect() {}, slots: { inject(_name, work) { work(); }, register(opts, render) { entries.push({opts,render}); } } });
         const nav = entries.find(r => r.opts.name==='settings.section');
         const icon = entries.find(r => r.opts.name==='settings.section.icon');
-        const row = entries.find(r => r.opts.name==='plugins.row.config' && r.opts.key.startsWith('@dsh-local/workbench#'));
+        const row = entries.find(r => r.opts.name==='plugins.row.config' && r.opts.key.startsWith('@ai4a/workbench#'));
         if (Boolean(icon) !== version.startsWith('0.2.2') || row.render !== nav.render) throw Error('settings slot contract');
         const React = window.fixtureRequire('react'); const {createRoot}=window.fixtureRequire('react-dom/client');
         createRoot(document.querySelector('#nav')).render(React.createElement(React.Fragment,null,icon?React.createElement(icon.render,{size:16}):null,nav.opts.label()));

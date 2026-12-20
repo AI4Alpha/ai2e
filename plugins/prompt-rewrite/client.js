@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@dsh-local/prompt-rewrite',
+  id: '@ai4a/prompt-rewrite',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
@@ -344,7 +344,7 @@ return { parseTipMarkdown, parseTipInline, createWbTip };
         ctx.slots.inject('workbench.component.settings', () => ctx.slots.register({
           name: 'workbench.component.settings', key: 'prompt-rewrite', locale: NS, inject: () => ({ t }),
         }, Settings));
-        for (const key of ['@dsh-local/workbench#prompt-rewrite', '@dsh-local/prompt-rewrite#prompt-rewrite']) {
+        for (const key of ['@ai4a/workbench#prompt-rewrite', '@ai4a/prompt-rewrite#prompt-rewrite']) {
           ctx.slots.inject('plugins.row.config', () => ctx.slots.register({
             name: 'plugins.row.config', key, locale: NS, inject: () => ({ t }),
           }, Settings));

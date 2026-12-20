@@ -47,7 +47,7 @@ export function expandHome(p) {
 export const Config = {
   '~standard': {
     version: 1,
-    vendor: '@dsh-local/architecture-map',
+    vendor: '@ai4a/architecture-map',
     validate(input) {
       const value = input === undefined || input === null ? {} : input;
       if (typeof value !== 'object' || Array.isArray(value)) return { issues: [{ message: 'config must be an object' }] };

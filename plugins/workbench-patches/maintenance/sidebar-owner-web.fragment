@@ -1,10 +1,10 @@
 
 // Workbench panel order for the 0.2.2-rc.3 sidebar (stable panel ids). The review panel is the first row of the list, above the group; the group opens like the native More menu.
-const WB_PANEL_FIRST=['@dsh-local/review:board'];
-const WB_PANEL_GROUP=['@dsh-local/experiment-board:board','@dsh-local/config-board:board','@dsh-local/monitor-panel:page','@dsh-local/connector:page','@dsh-local/ledger:page'];
-const WB_PANEL_ORDER=['@dsh-local/workflow:page','mnemon','schedules','@dsh-local/linear-agent:page'];
+const WB_PANEL_FIRST=['@ai4a/review:board'];
+const WB_PANEL_GROUP=['@ai4a/experiment-board:board','@ai4a/config-board:board','@ai4a/monitor-panel:page','@ai4a/connector:page','@ai4a/ledger:page'];
+const WB_PANEL_ORDER=['@ai4a/workflow:page','mnemon','schedules','@ai4a/linear-agent:page'];
 // Panels this build never shows (stable ids): Agent Teams console, plugin market, context insights (dsh-context) and team memory are not part of the Workbench sidebar.
-const WB_PANEL_HIDDEN=['agent-teams-console','dsh-market','dsh-context','@dsh-local/team-memory:memory'];
+const WB_PANEL_HIDDEN=['agent-teams-console','dsh-market','dsh-context','@ai4a/team-memory:memory'];
 function workbenchPanelList({panels,wide,usePanelInfo,selectPanel,trackEntryClick,renderFactorySlot}){
  const jsx=react_jsx_runtime.jsx,byId=new Map(panels.map(p=>[p.id,p]));
  const pick=ids=>ids.flatMap(id=>byId.has(id)?[byId.get(id)]:[]);

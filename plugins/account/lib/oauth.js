@@ -287,7 +287,7 @@ export async function mcpClient(grant, fetcher = accountFetch, signal) {
   }
   if (handshake) {
     sessionId = undefined
-    const init = await call('initialize', { protocolVersion: MCP_PROTOCOL, capabilities: {}, clientInfo: { name: '@dsh-local/account', version: '0.0.3' } }, nextId++)
+    const init = await call('initialize', { protocolVersion: MCP_PROTOCOL, capabilities: {}, clientInfo: { name: '@ai4a/account', version: '0.0.3' } }, nextId++)
     if (!init?.protocolVersion) throw fail('INVALID_RESPONSE', 'Invalid MCP initialization')
     await call('notifications/initialized', {}, undefined)
   }

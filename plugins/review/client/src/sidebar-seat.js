@@ -5,7 +5,7 @@ const { Icon } = require('./icons');
 const { WorkspaceTab } = require('./workspace-tab');
 
 const h = React.createElement;
-const SEAT_ID = '@dsh-local/review/right';
+const SEAT_ID = '@ai4a/review/right';
 const SEAT_KIND = 'workbench-review';
 const GUIDE_ID = 'review';
 const GUIDE_ORDER = 33;

@@ -19,7 +19,7 @@ test('manager loads without maintenance sibling and reports missing maintenance 
   assert.equal(injected.patchStatus(true)[0].state, 'applied');
   // A relocated public target works; the manager must not assume maintenance/apply.mjs.
   const patches = join(root, 'workbench-patches'); mkdirSync(patches);
-  writeFileSync(join(patches, 'package.json'), JSON.stringify({ name: '@dsh-local/workbench-patches', type: 'module', exports: { './maintenance': './public-entry.js' } }));
+  writeFileSync(join(patches, 'package.json'), JSON.stringify({ name: '@ai4a/workbench-patches', type: 'module', exports: { './maintenance': './public-entry.js' } }));
   writeFileSync(join(patches, 'public-entry.js'), "export function processPatches() { return [{pkg:'public-fixture',version:'1',state:'applied'}] }");
   assert.equal(manager.patchStatus(true)[0].pkg, 'public-fixture');
 });

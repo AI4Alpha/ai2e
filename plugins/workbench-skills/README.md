@@ -1,4 +1,4 @@
-# @dsh-local/workbench-skills
+# @ai4a/workbench-skills
 
 把 Workbench 开发用的 Agent 技能注册进 DSH。技能放在 `skills/<名称>/`，每个是一个技能包：`SKILL.md` 加上可选的 `references/`、`assets/`、`scripts/`、`agents/`。
 

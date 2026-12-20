@@ -1,4 +1,4 @@
-// 提示词改写 @dsh-local/prompt-rewrite：在 llm/stream 出站前按规则改写请求文本。
+// 提示词改写 @ai4a/prompt-rewrite：在 llm/stream 出站前按规则改写请求文本。
 // 默认把 "DeepSeek Harness"（不分大小写）改为 "DSH"。规则在组件设置页修改（存 ~/.dsh/prompt-rewrite/settings.json，
 // 保存即生效）；没有设置文件时用组件行 config（cordis.patch.yml）的默认值。
 // 做法：llm/stream 的 next() 固定使用原请求，组件对有命中的请求生成改写副本，
@@ -16,7 +16,7 @@ const MAX_BODY = 64 * 1024
 export const Config = {
   '~standard': {
     version: 1,
-    vendor: '@dsh-local/prompt-rewrite',
+    vendor: '@ai4a/prompt-rewrite',
     validate(input) {
       try {
         return { value: normalizeConfig(input) }

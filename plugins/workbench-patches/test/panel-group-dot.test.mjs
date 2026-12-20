@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 let JSDOM;
 try { ({ JSDOM } = require('jsdom')); } catch { JSDOM = null; }
 const skip = !JSDOM && 'jsdom is not installed';
-const EXP = '@dsh-local/experiment-board:board', CFG = '@dsh-local/config-board:board', OTHER = '@dsh-local/workflow:page';
+const EXP = '@ai4a/experiment-board:board', CFG = '@ai4a/config-board:board', OTHER = '@ai4a/workflow:page';
 
 const windows = [];
 function sidebar({ lang = 'zh', label = '面板', groupButtons = 1 } = {}) {

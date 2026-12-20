@@ -57,7 +57,7 @@ function harness({ globalSettings = true } = {}) {
           },
           register: (options, component) => {
             // The balance and AI2E account page part of the merged component has its own tests.
-            if (options.id === '@dsh-local/account:ai2e' || options.locale === 'ai2e-balance') return () => {}
+            if (options.id === '@ai4a/account:ai2e' || options.locale === 'ai2e-balance') return () => {}
             const entry = { options, component }
             entries.add(entry)
             assert.ok(activeScope, 'registration is inside an optional slot lifecycle')
@@ -78,7 +78,7 @@ test('global account settings uses the exact existing renderer, injection and lo
   try {
     const [global] = ui.entries('settings.section')
     assert.equal(ui.entries('settings.section').length, 1)
-    assert.equal(global.options.id, '@dsh-local/account')
+    assert.equal(global.options.id, '@ai4a/account')
     assert.equal(global.options.order, 160)
     assert.equal(global.options.label(), 'AI4A账号')
     ui.language('en')

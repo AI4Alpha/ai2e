@@ -1,6 +1,6 @@
 // Configuration-only bridge. DSH owns Plugins navigation and row configuration pages.
 window.__ModuleLoader__.load({
-  id: '@dsh-local/workbench',
+  id: '@ai4a/workbench',
   factory(require) {
     const SettingsIcons = (function () {
 // Build-time shared adapter. Native icon slot on newer hosts; narrowly scoped rc.4 fallback.
@@ -863,10 +863,10 @@ return { AD_SLOT_CSS, ROTATE_SECONDS, watchView, watchVisible, createAdSlot };
               h(Github, null)))))
           : null);
     }
-    const SELF = '@dsh-local/workbench';
+    const SELF = '@ai4a/workbench';
     const NS = 'dshLocal.workbench';
     const SLOT = 'workbench.component.settings';
-    const ROWS = {"review-remote":{"zh":"审核","en":"Review"},"review":{"zh":"审核","en":"Review"},"linear-agent":{"zh":"Linear 委托","en":"Linear Delegation"},"@dsh-local/architecture-map:main":{"zh":"架构图","en":"Architecture map"},"workbench-skills":{"zh":"Workbench 技能","en":"Workbench skills"},"image-limits":{"zh":"图片尺寸上限","en":"Image size limit"},"prompt-rewrite":{"zh":"提示词改写","en":"Prompt rewrite"},"environment-transfer":{"zh":"环境迁移","en":"Environment transfer"},"account":{"zh":"AI4A账号","en":"AI4A Account"},"sidebar-organizer":{"zh":"布局整理器","en":"Layout organizer"},"@dsh-local/hide-contact-feedback:main":{"zh":"Workbench补丁","en":"Workbench patches"},"team-memory":{"zh":"记忆","en":"Memory"}};
+    const ROWS = {"review-remote":{"zh":"审核","en":"Review"},"review":{"zh":"审核","en":"Review"},"linear-agent":{"zh":"Linear 委托","en":"Linear Delegation"},"@ai4a/architecture-map:main":{"zh":"架构图","en":"Architecture map"},"workbench-skills":{"zh":"Workbench 技能","en":"Workbench skills"},"image-limits":{"zh":"图片尺寸上限","en":"Image size limit"},"prompt-rewrite":{"zh":"提示词改写","en":"Prompt rewrite"},"environment-transfer":{"zh":"环境迁移","en":"Environment transfer"},"account":{"zh":"AI4A账号","en":"AI4A Account"},"sidebar-organizer":{"zh":"布局整理器","en":"Layout organizer"},"@ai4a/hide-contact-feedback:main":{"zh":"Workbench补丁","en":"Workbench patches"},"team-memory":{"zh":"记忆","en":"Memory"}};
     const zh = {"language":"zh","settingsSummary":"组件设置","componentSettings":"指定组件设置","componentSettingsTitle":"{name}设置","backToComponents":"返回组件列表","closeSettings":"关闭","componentUnavailable":"组件设置暂不可用，请先在下方组件列表启用组件，或重新加载后重试。","globalTitle":"Workbench","githubTitle":"GitHub 同步仓库","modelTitle":"全局默认调用模型","modelProvider":"提供商","modelName":"模型","modelLevel":"思考等级","modelLevelDefault":"模型默认","modelLevelNone":"不支持思考等级","modelGone":"（不可用）","modelSave":"保存","modelClear":"清除","modelUndo":"撤销","modelRetry":"重试","modelLoadFailed":"无法读取默认模型设置。","modelSaved":"已保存","modelSaveFailed":"保存失败，请检查模型是否可用后重试。","modelUnavailable":"默认模型或思考等级已不可用，请重新选择。","modelNoCatalog":"没有可用的模型目录，请先配置模型提供商。","adLabel":"广告"};
     const en = {"language":"en","settingsSummary":"Component settings","componentSettings":"Selected component settings","componentSettingsTitle":"{name} settings","backToComponents":"Back to components","closeSettings":"Close","componentUnavailable":"Component settings are unavailable. Enable the component in the list below, or reload and try again.","globalTitle":"Workbench","githubTitle":"GitHub sync repository","modelTitle":"Default model for Workbench calls","modelProvider":"Provider","modelName":"Model","modelLevel":"Thinking level","modelLevelDefault":"Model default","modelLevelNone":"No thinking levels","modelGone":" (unavailable)","modelSave":"Save","modelClear":"Clear","modelUndo":"Undo","modelRetry":"Retry","modelLoadFailed":"Could not load the default model settings.","modelSaved":"Saved","modelSaveFailed":"Could not save. Check that the model is available and try again.","modelUnavailable":"The default model or level is unavailable. Choose another.","modelNoCatalog":"No model catalog is available. Configure a model provider first.","adLabel":"Ad"};
 

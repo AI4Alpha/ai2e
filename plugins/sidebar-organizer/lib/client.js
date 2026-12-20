@@ -10626,7 +10626,7 @@ function apply(ctx) {
     if (SettingsNavIcon) SettingsIcons.registerSettingsIcon(ctx, SETTINGS_ID, SettingsNavIcon);
 
     // Native row configuration: both bundle identities render the same live layout form.
-    for (const bundle of ["@dsh-local/workbench", PLUGIN_ID]) {
+    for (const bundle of ["@ai4a/workbench", PLUGIN_ID]) {
       ctx.slots.inject("plugins.row.config", () => ctx.slots.register({
         name: "plugins.row.config", key: bundle + "#sidebar-organizer", registrant: REGISTRANT,
       }, SettingsPage));

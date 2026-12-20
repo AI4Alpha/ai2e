@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const NAME = '@dsh-local/account'
+const NAME = '@ai4a/account'
 const problems = []
 const check = (cond, msg) => {
   if (!cond) problems.push(msg)

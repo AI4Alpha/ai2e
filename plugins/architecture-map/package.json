@@ -1,5 +1,5 @@
 {
-  "name": "@dsh-local/architecture-map",
+  "name": "@ai4a/architecture-map",
   "version": "0.1.0",
   "description": "Architecture map: offline scan of a workspace project into directory-tree, architecture and class diagrams drawn by the bundled Archify renderers, refreshed on demand or on the plugin's own schedule.",
   "private": true,

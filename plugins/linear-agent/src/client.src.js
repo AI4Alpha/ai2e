@@ -1,14 +1,14 @@
 window.__ModuleLoader__.load({
-  id: '@dsh-local/linear-agent',
+  id: '@ai4a/linear-agent',
   factory(require) {
     /*@@MODULE ../ui-kit/src/settings-icon.js as SettingsIcons@@*/
     const React = require('react');
     const h = React.createElement;
     const { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, useCallback } = React;
 
-    const PKG = '@dsh-local/linear-agent';
+    const PKG = '@ai4a/linear-agent';
     const PANEL_ID = PKG + ':page';
-    const WORKBENCH = '@dsh-local/workbench';
+    const WORKBENCH = '@ai4a/workbench';
     const ROW_ID = 'linear-agent'; // cordis.patch.yml 原始行 id
     const NS = 'dshLocal.linearAgent';
     /** 页面读取状态的间隔；Host 报告正在获取时 1.5 秒后再读一次 */
@@ -156,7 +156,7 @@ window.__ModuleLoader__.load({
           }
         };
         const InstallationSettings = ({ view, ...props }) => view === 'summary' ? tBound('settings.summary') : h(SettingsForm, props);
-        SettingsIcons.registerSettingsIcon(ctx, '@dsh-local/linear-agent', PanelIcon);
+        SettingsIcons.registerSettingsIcon(ctx, '@ai4a/linear-agent', PanelIcon);
         ctx.slots.inject('settings.section', () => ctx.slots.register({
           name: 'settings.section', id: PKG, order: 100, locale: NS,
           label: () => tBound('panel'),

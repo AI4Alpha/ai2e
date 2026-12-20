@@ -1,10 +1,10 @@
-# AI4A账号 @dsh-local/account（Linear A4A-2116）。
+# AI4A账号 @ai4a/account（Linear A4A-2116）。
 # 用 AI4A 账号（Casdoor OIDC）登录，再授权 ai2e MCP：账号菜单显示昵称、邮箱、余额，可一键创建 ai2e API Key 并写入模型线路。
 # 令牌与 Key 存进 DSH 凭据，不写在这里。侧栏账号菜单以更高的插槽优先级替换 DSH 官方账号菜单，
 # 不改 DSH 内置组件；停用本组件即恢复官方菜单。下面的地址也可在组件「配置」页修改。
 - insert:
     - id: account
-      name: '@dsh-local/account'
+      name: '@ai4a/account'
       config:
         # ai2e 源站（只接受 HTTPS；localhost 本机联调可用 HTTP）
         baseUrl: https://ai2e.ai4a.dev

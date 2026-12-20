@@ -15,7 +15,7 @@ import { thirdPartyPlan, checkThirdParty, patchSnapshot, assertPatchScope, defau
 import { processPatches } from './lib/maintenance.js'
 import { backupBeside, dshHomeOf, findPnpm, pluginState, ProfileError, readProfile, runPnpm, writeBundles } from './lib/profile.js'
 
-export const SELF = '@dsh-local/workbench'
+export const SELF = '@ai4a/workbench'
 
 export const USAGE = [
   '用法：node plugins/workbench/bootstrap.mjs [选项]',

@@ -67,8 +67,8 @@ test('服务齐全：注册一个右侧栏类型（id / kind / 卡片 / 保持�
   registerRightSidebar(host.ctx, makeDeps())
   assert.equal(host.log.types.length, 1)
   const type = host.log.types[0]
-  assert.equal(type.id, '@dsh-local/review/right')
-  assert.equal(SEAT_ID, '@dsh-local/review/right')
+  assert.equal(type.id, '@ai4a/review/right')
+  assert.equal(SEAT_ID, '@ai4a/review/right')
   assert.equal(type.kind, 'workbench-review')
   assert.equal(SEAT_KIND, 'workbench-review')
   assert.equal(type.keepMounted, true)
@@ -85,7 +85,7 @@ test('服务齐全：注册一个右侧栏类型（id / kind / 卡片 / 保持�
   assert.deepEqual(host.log.injected, [SLOT])
   assert.equal(SLOT, 'sidebar.right.pane.tab')
   assert.equal(host.log.bodies.length, 1)
-  assert.deepEqual(host.log.bodies[0].meta, { name: 'sidebar.right.pane.tab', key: '@dsh-local/review/right', locale: 'dshLocal.review' })
+  assert.deepEqual(host.log.bodies[0].meta, { name: 'sidebar.right.pane.tab', key: '@ai4a/review/right', locale: 'dshLocal.review' })
 })
 
 test('服务缺一个：什么也不注册、不报错；服务后到时才注册', () => {
@@ -167,8 +167,8 @@ test('入口：服务齐全时头部标签与右侧栏都注册；没有右侧�
     return { registered, types }
   }
   const full = await run({})
-  assert.ok(full.registered.some((r) => r.meta.name === 'conversation.view' && r.meta.id === '@dsh-local/review:workspace'))
-  assert.ok(full.registered.some((r) => r.meta.name === 'sidebar.right.pane.tab' && r.meta.key === '@dsh-local/review/right'))
+  assert.ok(full.registered.some((r) => r.meta.name === 'conversation.view' && r.meta.id === '@ai4a/review:workspace'))
+  assert.ok(full.registered.some((r) => r.meta.name === 'sidebar.right.pane.tab' && r.meta.key === '@ai4a/review/right'))
   assert.equal(full.types.length, 1)
   assert.equal(full.types[0].guide[0].order, 33)
   const bare = await run({ withTabs: false })

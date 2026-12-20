@@ -1,13 +1,13 @@
 // Maintained client source; build.mjs also emits the legacy package entry.
 window.__ModuleLoader__.load({
-  id: '@dsh-local/workbench-patches',
+  id: '@ai4a/workbench-patches',
   factory(require) {
     const React = require('react'), h = React.createElement;
     // DOM_JOURNAL
     // SIDEBAR_MODULES
     // SETTINGS_ICONS_MODULE
     // WORKTREE_SETTINGS_MODULE
-    const ROW = '@dsh-local/hide-contact-feedback:main';
+    const ROW = '@ai4a/hide-contact-feedback:main';
     const LABELS = new Set(['意见反馈', 'Feedback', 'フィードバック', 'Comentarios', 'Commentaires', 'Rückmeldung', 'Обратная связь', 'Comentários']);
     // dsh-session-log-export menu.feedback copy (rc.4).
     const HEADER_LABELS = new Set(['反馈', 'Feedback', 'フィードバック', 'Comentarios', 'Commentaires', 'Rückmeldung', 'Обратная связь', 'Comentários']);
@@ -146,10 +146,10 @@ window.__ModuleLoader__.load({
         };
       }, 'workbench-patches: shared feedback observer');
       const SettingsEntry = ({ view }) => view === 'summary' ? null : h(PatchSettings);
-      for (const key of ['@dsh-local/workbench#' + ROW, '@dsh-local/workbench-patches#' + ROW]) ctx.slots.inject('plugins.row.config', () => ctx.slots.register({ name: 'plugins.row.config', key }, SettingsEntry));
+      for (const key of ['@ai4a/workbench#' + ROW, '@ai4a/workbench-patches#' + ROW]) ctx.slots.inject('plugins.row.config', () => ctx.slots.register({ name: 'plugins.row.config', key }, SettingsEntry));
       ctx.slots.inject('workbench.component.settings', () => ctx.slots.register({ name: 'workbench.component.settings', key: ROW }, SettingsEntry));
-      ctx.slots.inject('settings.section', () => ctx.slots.register({ name: 'settings.section', id: '@dsh-local/workbench-patches', order: 190, label: () => /^zh/i.test(document.documentElement?.lang || '') ? 'Workbench补丁' : 'Workbench patches' }, SettingsEntry));
-      SettingsIcons.registerSettingsIcon(ctx, '@dsh-local/workbench-patches', SettingsPatchIcon);
+      ctx.slots.inject('settings.section', () => ctx.slots.register({ name: 'settings.section', id: '@ai4a/workbench-patches', order: 190, label: () => /^zh/i.test(document.documentElement?.lang || '') ? 'Workbench补丁' : 'Workbench patches' }, SettingsEntry));
+      SettingsIcons.registerSettingsIcon(ctx, '@ai4a/workbench-patches', SettingsPatchIcon);
     } };
   },
 });

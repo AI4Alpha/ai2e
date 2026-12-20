@@ -39,16 +39,20 @@ export function compositionPlan(profile, plugins) {
     if (disabled && !componentRows(p).length) throw new ProfileError('覆盖型配置包 ' + p.id + ' 原先未选中；未改动。请先决定是否将该配置纳入 Workbench 聚合。')
     if (disabled || (p.optional && selected)) for (const row of componentRows(p)) (disabled ? after : before).push({ ...row, disabled })
   }
-  // A renamed component: user overrides of its old row id (and old module name) follow the current row.
-  const renames = plugins.filter((p) => !p.self && p.legacyRowIds?.length).flatMap((p) => {
-    const [row] = componentRows(p)
-    return row ? [{ ids: p.legacyRowIds, names: p.legacyNames || [], rowId: row.rowId, moduleName: row.moduleName }] : []
-  })
+  // A renamed component (package or row id): user overrides of its old row id and old module name follow the current row.
+  // Every row of the package is covered, including subpath modules (`<package>/remote`) and Workbench's own row.
+  const renames = plugins.filter((p) => p.legacyRowIds?.length || p.legacyNames?.length).flatMap((p) => componentRows(p).map((row, i) => ({
+    ids: [row.rowId, ...(i === 0 ? p.legacyRowIds || [] : [])],
+    names: (p.legacyNames || []).map((name) => (row.moduleName.startsWith(p.name) ? name + row.moduleName.slice(p.name.length) : name)),
+    rowId: row.rowId,
+    moduleName: row.moduleName,
+  })))
   return { bundles, before, after, renames, changed: !migrated || JSON.stringify(bundles) !== JSON.stringify(profile.bundles) }
 }
 /**
  * Old package names of renamed components still declared as `link:`/`file:` dependencies whose directory is gone
- * (the component moved to a new directory). The package manager cannot resolve them, so the installer drops them.
+ * (the component moved to a new directory) or now holds the package under its new name (`@dsh-local/x` → `@ai4a/x`
+ * in place). The installer drops them so one directory is not linked under two names.
  */
 export function staleLegacyDeps(profileDir, profile, plugins) {
   const stale = []
@@ -56,7 +60,9 @@ export function staleLegacyDeps(profileDir, profile, plugins) {
     const spec = profile.deps[name]
     if (typeof spec !== 'string' || !/^(link|file):/.test(spec)) continue
     const target = resolve(profileDir, spec.replace(/^(link|file):/, '').replace(/^~(?=$|[\\/])/, homedir()))
-    if (!fs.existsSync(join(target, 'package.json'))) stale.push(name)
+    let actual
+    try { actual = JSON.parse(fs.readFileSync(join(target, 'package.json'), 'utf8')).name } catch { actual = undefined }
+    if (actual !== name) stale.push(name)
   }
   return stale
 }
@@ -86,7 +92,7 @@ function renameRows(text, renames = []) {
 export function migratedPatch(original, plan) {
   // Same row identity: old profile name assertions must follow the replacement module.
   // Restrict rewrites to known top-level row blocks, never parse/evaluate user YAML tags.
-  let body = original.replace(/(^- id: ['"]?@dsh-local\/hide-contact-feedback:main['"]?\r?\n)([\s\S]*?)(?=^- |$(?![\s\S]))/gm, (block) => block.replace(/^(  name: )(['"]?)@dsh-local\/hide-contact-feedback\2(\r?)$/m, '$1"@dsh-local/workbench-patches"$3'))
+  let body = original.replace(/(^- id: ['"]?@(?:dsh-local|ai4a)\/hide-contact-feedback:main['"]?\r?\n)([\s\S]*?)(?=^- |$(?![\s\S]))/gm, (block) => block.replace(/^(  name: )(['"]?)@dsh-local\/hide-contact-feedback\2(\r?)$/m, '$1"@ai4a/workbench-patches"$3'))
   body = renameRows(body, plan.renames)
   // An empty flow list, alone or under the comment header DSH writes into new profiles, is an empty patch.
   if (/^(?:\s*#.*\r?\n|\s*\r?\n)*\s*\[\s*\]\s*$/.test(body)) body = body.replace(/^\s*\[\s*\]\s*$/m, '').replace(/\s+$/, '\n')

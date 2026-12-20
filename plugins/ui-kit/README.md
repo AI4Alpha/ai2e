@@ -1,4 +1,4 @@
-# @dsh-local/ui-kit
+# @ai4a/ui-kit
 
 Workbench 插件共用的控件样式与菜单，**构建期库**：只被各插件的 `build.mjs` 内联进自己的 `client.js`，不是 DSH 组件（`package.json` 无 `dsh` 声明，不在 `plugins/workbench/catalog.json`），没有依赖，不用外链。
 

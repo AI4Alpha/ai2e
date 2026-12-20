@@ -9,7 +9,7 @@ const problems = [];
 const check = (cond, msg) => { if (!cond) problems.push(msg); };
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-check(pkg.name === '@dsh-local/ui-kit' && pkg.private === true && pkg.type === 'module', 'package identity');
+check(pkg.name === '@ai4a/ui-kit' && pkg.private === true && pkg.type === 'module', 'package identity');
 check(!pkg.dsh, 'ui-kit is not a DSH component: package.json must not declare dsh');
 check(!pkg.dependencies && !pkg.devDependencies && !pkg.exports, 'no dependencies, no runtime exports');
 const catalog = JSON.parse(readFileSync(join(root, '..', 'workbench', 'catalog.json'), 'utf8'));

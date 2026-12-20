@@ -18,7 +18,7 @@ const isFile = (rel) => {
 }
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
-check(pkg.name === '@dsh-local/linear-agent', 'package name')
+check(pkg.name === '@ai4a/linear-agent', 'package name')
 check(pkg.type === 'module' && pkg.private === true, 'type module / private')
 check(pkg.dsh?.component?.patch === './cordis.patch.yml' && !pkg.dsh?.bundle, 'dsh.component.patch (Workbench component, not a standalone bundle)')
 check(pkg.dsh?.client?.platform === 'web', 'dsh.client.platform')
@@ -42,7 +42,7 @@ for (const [key, target] of Object.entries(pkg.exports)) {
 }
 check(isFile('cordis.patch.yml'), 'cordis.patch.yml')
 const patch = readFileSync(join(root, 'cordis.patch.yml'), 'utf8')
-check(patch.includes("name: '@dsh-local/linear-agent'"), 'patch 引用包名')
+check(patch.includes("name: '@ai4a/linear-agent'"), 'patch 引用包名')
 check(!/secret\s*:/i.test(patch.replace(/^\s*#.*$/gm, '')), 'patch 里不能有 secret 配置项')
 
 const js = ['index.js', 'build.mjs', 'client.js', 'scripts/check.mjs', 'scripts/smoke-client.cjs', ...readdirSync(join(root, 'lib')).map((f) => `lib/${f}`), ...readdirSync(join(root, 'test')).map((f) => `test/${f}`), ...readdirSync(join(root, 'src')).filter((f) => f !== 'client.src.js').map((f) => `src/${f}`), 'src/client.src.js']

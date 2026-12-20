@@ -7,8 +7,8 @@ import { buildClient } from '../build.mjs'
 import { componentRows } from '../lib/components.js'
 import { discoverPlugins } from '../lib/catalog.js'
 
-const SELF = '@dsh-local/workbench'
-const ROW = '@dsh-local/experiment-board:main'
+const SELF = '@ai4a/workbench'
+const ROW = '@ai4a/experiment-board:main'
 const SLOT = 'workbench.component.settings'
 const source = fs.readFileSync(new URL('../client.js', import.meta.url), 'utf8')
 test('same page can reload Workbench client without leaking inline modules', () => {

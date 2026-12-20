@@ -53,7 +53,7 @@ test('public client exchange sends exact registered client ID without Authorizat
 test('component patch inserts only its own row and leaves DSH built-in account rows untouched', async () => {
   const patch = await readFile(new URL('../cordis.patch.yml', import.meta.url), 'utf8')
   assert.doesNotMatch(patch, /^- id: /m, 'no top-level overrides of built-in rows')
-  assert.match(patch, /^    - id: account\n      name: '@dsh-local\/account'$/m)
+  assert.match(patch, /^    - id: account\n      name: '@ai4a\/account'$/m)
 })
 test('dispose aborts and awaits a complete in-flight profile request', async () => {
   let entered, aborted = false

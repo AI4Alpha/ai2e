@@ -162,7 +162,7 @@ test('the account menu has API management instead of model routes: it opens the 
   assert.ok(!ui.hasButton('routes'))
   assert.ok(!ui.hasButton('routesAdd'))
   ui.click('apiManage')
-  assert.deepEqual(selected, ['@dsh-local/account:ai2e'])
+  assert.deepEqual(selected, ['@ai4a/account:ai2e'])
 })
 
 test('without an AI2E authorization the menu offers no API management', async () => {
@@ -175,9 +175,9 @@ test('the account menu shadows the official launcher by priority and registers t
   const ui = await mount(async () => host().reply())
   const launcher = ui.registrations.find(r => r.name === 'settings.launcher')
   assert.equal(launcher.priority, -100, 'smaller priority wins the single settings.launcher slot')
-  assert.equal(launcher.id, '@dsh-local/account:launcher')
+  assert.equal(launcher.id, '@ai4a/account:launcher')
   assert.deepEqual(ui.registrations.filter(r => r.name === 'workbench.component.settings').map(r => r.key), ['account'])
-  assert.deepEqual(ui.registrations.filter(r => r.name === 'plugins.row.config').map(r => r.key), ['@dsh-local/workbench#account', '@dsh-local/account#account'])
+  assert.deepEqual(ui.registrations.filter(r => r.name === 'plugins.row.config').map(r => r.key), ['@ai4a/workbench#account', '@ai4a/account#account'])
 })
 
 for (const language of ['en', 'zh']) {

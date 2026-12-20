@@ -1,5 +1,5 @@
 {
-  "name": "@dsh-local/workbench",
+  "name": "@ai4a/workbench",
   "version": "0.1.0",
   "private": true,
   "description": "Workbench 项目组合包：在 DSH 插件详情管理全部组件与技能；保留各业务面板入口。",

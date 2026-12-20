@@ -1,5 +1,5 @@
 {
-  "name": "@dsh-local/image-limits",
+  "name": "@ai4a/image-limits",
   "version": "1.1.0",
   "description": "Cap the long edge of images stored for the conversation so multi-image requests stay within the provider's per-side limit; the cap is set on the component's settings.",
   "private": true,

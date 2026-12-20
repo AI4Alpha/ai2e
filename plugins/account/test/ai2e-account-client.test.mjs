@@ -122,7 +122,7 @@ async function settle(ui) { ui.render(); await new Promise((r) => setTimeout(r, 
 test('the AI2E account page is a main page opened from the account menu: no sidebar entry, no settings section', () => {
   const ui = load({})
   const main = ui.registered.slots.find((s) => s.meta.name === 'main')
-  assert.equal(main.meta.key, '@dsh-local/account:ai2e')
+  assert.equal(main.meta.key, '@ai4a/account:ai2e')
   for (const name of ['sidebar.panellist', 'settings.section', 'sidebar.right.pane.tab']) assert.ok(!ui.registered.slots.some((s) => s.meta.name === name), name)
   assert.ok(ui.dict.zh['account.title'] && ui.dict.en['account.title'])
   assert.deepEqual(Object.keys(ui.dict.zh).filter((k) => !(k in ui.dict.en)), [])
@@ -273,7 +273,7 @@ test('the details popup opens the page by selecting its panel, and shows no link
   assert.equal(entry(undefined).openAccount, undefined)
   const calls = []
   entry({ selectPanel: (id) => calls.push(id), panelInfo: { getSnapshot: () => ({}) } }).openAccount()
-  assert.deepEqual(calls, ['@dsh-local/account:ai2e'])
+  assert.deepEqual(calls, ['@ai4a/account:ai2e'])
 })
 
 test('a DSH Agent is titled by the group it bills to now, not by its key name', async () => {

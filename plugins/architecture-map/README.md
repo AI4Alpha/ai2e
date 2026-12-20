@@ -1,11 +1,11 @@
-# @dsh-local/architecture-map
+# @ai4a/architecture-map
 
 架构图：在会话视图「架构图」中浏览当前工作区项目的目录树、架构（模块依赖）和类图。图由插件在本机离线扫描源码生成，由随插件打包的 Archify 渲染器绘制，不向外部发送源码。用户要求时，AI 还可以为项目画其他类型的图（ERD、数据流、时序等），放在同一视图的「AI 生成」组。
 
 ## 用法
 
 - 打开会话头部的「架构图」视图。项目下拉框列出当前会话的工作区目录（标「当前工作区」）、DSH 左栏的工作区和已开启定时的项目；首次打开某项目且没有图时自动生成一次。
-- 同一视图也能在 DSH 右侧栏打开：右侧栏「开始」页的「架构图」卡片（排序 32，类型 `workbench-architecture-map`，面板 id `@dsh-local/architecture-map/right`，保持挂载）。内容与头部视图相同，按右侧栏所属会话的 id 取项目与数据；宿主没有右侧栏服务时不注册，头部视图不受影响。右侧栏标签不在前台（或右侧栏收起、会话在后台）时不轮询状态，回到前台后恢复；窄栏（约 320–480px）里详情改为覆盖在画布上，生成/定时/搜索下拉面板按栏宽收缩。
+- 同一视图也能在 DSH 右侧栏打开：右侧栏「开始」页的「架构图」卡片（排序 32，类型 `workbench-architecture-map`，面板 id `@ai4a/architecture-map/right`，保持挂载）。内容与头部视图相同，按右侧栏所属会话的 id 取项目与数据；宿主没有右侧栏服务时不注册，头部视图不受影响。右侧栏标签不在前台（或右侧栏收起、会话在后台）时不轮询状态，回到前台后恢复；窄栏（约 320–480px）里详情改为覆盖在画布上，生成/定时/搜索下拉面板按栏宽收缩。
 - 刷新图标立即生成；生成中禁用，状态区显示「生成中…」，再次触发会被跳过（不排队）。
 - 展开「定时」后勾选并选择间隔（15 分钟～1 天）：插件在 DSH 运行期间按间隔重新生成；DSH 关闭时不运行，重新打开约 8 秒后对已过期的项目补生成一次（错过多个间隔也只补一次）。插件卸载或 DSH 退出时清除定时器并中止进行中的生成，被中止的那次不算一次尝试。
 - 三张自动图以紧凑标签切换，数量是整张图的总量，不是当前页数量；生成时间与状态只在工具栏显示一份。图在沙箱框架中由 Archify 绘制，保留缩放、拖动、关系透镜、路径与节点查找；搜索结果可直接点击，跨分页聚焦并打开详情，回车/Shift+回车切换结果。右侧全屏包含搜索、页导航、图例和详情。
@@ -55,7 +55,7 @@ Archify 对布局有严格检查（连线穿过节点、标签重叠等会拒绝
 
 ## 安装设置（DSH 插件详情）
 
-- DSH 全局设置中的「架构图」（英文「Architecture map」，`settings.section` id `@dsh-local/architecture-map`，排序 140）复用下述配置页的同一组件和注入；API、权限与存储保持一致。通过可选 slot 注册，旧宿主缺少该扩展点时不影响插件详情配置；插件卸载时撤销入口。
+- DSH 全局设置中的「架构图」（英文「Architecture map」，`settings.section` id `@ai4a/architecture-map`，排序 140）复用下述配置页的同一组件和注入；API、权限与存储保持一致。通过可选 slot 注册，旧宿主缺少该扩展点时不影响插件详情配置；插件卸载时撤销入口。
 - DSH「插件 → Workbench → 架构图 → 配置」提供安装设置；独立 bundle 同样提供原生行配置。宿主绘制标题，功能页齿轮通过可选 `workbenchSettingsNavigation.openComponent` 精确打开架构图配置；服务不可用或组件禁用时提示启用/重新加载，不回退到泛 Workbench 详情，也不静默启用组件。
 - `python`：现有可执行解释器；留空自动检测。`root`：当前数据根，只读。
 - 路径保存为可随设置同步的形式：主目录内写 `~/.venv/bin/python`，各台机器按自己的主目录展开；可填 `~/…`、相对主目录的 `x/y` 或绝对路径，主目录内的绝对路径保存时换成 `~/…`，主目录外的保持绝对，不含 `..`。存在性、类型与可执行检查对展开后的本机路径进行。旧文件里主目录内的绝对路径照常读取，页面显示 `~/…`，下次保存改写为该形式；旧路径已失效时仍可启动，页面可修复。设置文件和接口响应不含绝对主目录路径。
@@ -63,7 +63,7 @@ Archify 对布局有严格检查（连线穿过节点、标签重叠等会拒绝
 - 保存只写 `$DSH_HOME/architecture-map/installation-settings.json`（DSH_HOME 缺省 `~/.dsh`），位置与可修改的数据根无关。仅接受上述可编辑非秘密白名单字段；私有目录 0700、文件 0600、临时文件原子替换。首次兼容既有 Cordis Config；文件中明确保存的字段覆盖 Config，其余仍用 Config，不存凭据。
 - 保存区分 `current` 与 `saved`，返回 `applied: false` / `reloadRequired: true`。请重新加载 Host 组件（关闭再开启组件，或重启 DSH）；刷新业务页不应用。旧调度卸载时停止定时器并等待中止 worker，下一次激活使用新 Python；已保存图与定时留在原数据根。
 - `POST /api/architecture-map/settings` 接受 `{op:"read"}` / `{op:"save",values:{...}}`，经 Connection exact route 继承 Host/Origin、浏览器认证和 non-owner Peer 403 边界，无 AI 设置写工具。summary 仅「数据源已配置」，不读取路径。业务首屏不展示安装路径；缺数据源/解释器时引导设置。
-- 当前 DSH settings README:33/47 只投影 volatile 字段，本插件手写 Standard Config 没有 volatile，因此不使用 `form.state/mutate`。公开 `plugins.row.config` slot key 为 `@dsh-local/workbench#@dsh-local/architecture-map:main`，兼容 `@dsh-local/architecture-map#@dsh-local/architecture-map:main`；同一配置 UI 同时注册 root keyed `workbench.component.settings`，key 为 `@dsh-local/architecture-map:main`，不复制表单或设置 API。
+- 当前 DSH settings README:33/47 只投影 volatile 字段，本插件手写 Standard Config 没有 volatile，因此不使用 `form.state/mutate`。公开 `plugins.row.config` slot key 为 `@ai4a/workbench#@ai4a/architecture-map:main`，兼容 `@ai4a/architecture-map#@ai4a/architecture-map:main`；同一配置 UI 同时注册 root keyed `workbench.component.settings`，key 为 `@ai4a/architecture-map:main`，不复制表单或设置 API。
 
 ## 模型（DSH 插件详情 → 架构图 → 配置）
 

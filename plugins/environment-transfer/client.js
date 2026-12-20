@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@dsh-local/environment-transfer',
+  id: '@ai4a/environment-transfer',
   factory(require) {
     const SettingsIcons = (() => {
 // Build-time shared adapter. Native icon slot on newer hosts; narrowly scoped rc.4 fallback.
@@ -554,18 +554,18 @@ return { registerSettingsIcon }; })();
         ctx.effect(() => ctx.locale.register(NS, { zh: flat(zh), en: flat(en) }), 'environment-transfer: dictionaries');
         const t = ctx.locale.bind(NS);
         const Settings = ({ view }) => (view === 'summary' ? null : h(TransferSettings, { t }));
-        SettingsIcons.registerSettingsIcon(ctx, '@dsh-local/environment-transfer', function SettingsIcon({ size: s = 20 } = {}) {
+        SettingsIcons.registerSettingsIcon(ctx, '@ai4a/environment-transfer', function SettingsIcon({ size: s = 20 } = {}) {
           return h('svg', { width: s, height: s, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
             h('path', { d: 'M21 8 12 3 3 8v8l9 5 9-5z' }), h('path', { d: 'M3 8l9 5 9-5M12 13v8' }));
         });
         ctx.slots.inject('settings.section', () => ctx.slots.register({
-          name: 'settings.section', id: '@dsh-local/environment-transfer', order: 175, locale: NS,
+          name: 'settings.section', id: '@ai4a/environment-transfer', order: 175, locale: NS,
           label: () => t('title'), inject: () => ({}),
         }, Settings));
         ctx.slots.inject('workbench.component.settings', () => ctx.slots.register({
           name: 'workbench.component.settings', key: 'environment-transfer', locale: NS, inject: () => ({}),
         }, Settings));
-        for (const key of ['@dsh-local/workbench#environment-transfer', '@dsh-local/environment-transfer#environment-transfer']) {
+        for (const key of ['@ai4a/workbench#environment-transfer', '@ai4a/environment-transfer#environment-transfer']) {
           ctx.slots.inject('plugins.row.config', () => ctx.slots.register({ name: 'plugins.row.config', key, locale: NS, inject: () => ({}) }, Settings));
         }
       },

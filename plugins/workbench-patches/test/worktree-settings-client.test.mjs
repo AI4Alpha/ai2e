@@ -46,7 +46,7 @@ async function mount(t, transport) {
     } },
     fetch() { assert.fail('must use the Host transport'); },
   }, { filename: 'workbench-patches/client.js' });
-  const entry = entries.find(({ options }) => options.name === 'settings.section' && options.id === '@dsh-local/workbench-patches');
+  const entry = entries.find(({ options }) => options.name === 'settings.section' && options.id === '@ai4a/workbench-patches');
   assert.ok(entry, 'the generated plugin registers the Workbench patches settings section');
   const root = createRoot(dom.window.document.getElementById('root'));
   let mounted = true;

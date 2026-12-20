@@ -1,5 +1,5 @@
 {
-  "name": "@dsh-local/review-client-dev",
+  "name": "@ai4a/review-client-dev",
   "private": true,
   "description": "Development-only sources of the review panel Client. Not shipped; the build writes ../client.js.",
   "type": "commonjs",

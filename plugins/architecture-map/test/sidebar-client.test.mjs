@@ -16,7 +16,7 @@ try {
 }
 const skip = !(React?.act && createRoot && JSDOM) && 'development React and jsdom not installed';
 
-const SEAT_ID = '@dsh-local/architecture-map/right';
+const SEAT_ID = '@ai4a/architecture-map/right';
 const BOTH = ['sidebarRightTabs', 'slots'];
 
 /**

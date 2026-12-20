@@ -23,7 +23,7 @@ test('runtime patch status binds maintained module directly, not the legacy cach
 const catalog = discoverPlugins()
 const byId = (id) => catalog.find((p) => p.id === id)
 const defaults = catalog.filter((p) => !p.optional && !p.self)
-const SELF = '@dsh-local/workbench'
+const SELF = '@ai4a/workbench'
 
 function setup(t, opts = {}) {
   const h = makeHome()
@@ -33,8 +33,8 @@ function setup(t, opts = {}) {
   pkg.dependencies[SELF] = 'link:' + byId('workbench').dir
   pkg.dsh.profile.bundles.push(SELF)
   writePkg(h.dir, pkg)
-  fs.mkdirSync(join(h.dir, 'node_modules', '@dsh-local'), { recursive: true })
-  fs.symlinkSync(byId('workbench').dir, join(h.dir, 'node_modules', '@dsh-local', 'workbench'))
+  fs.mkdirSync(join(h.dir, 'node_modules', '@ai4a'), { recursive: true })
+  fs.symlinkSync(byId('workbench').dir, join(h.dir, 'node_modules', '@ai4a', 'workbench'))
   const svc = opts.noService ? undefined : fakePluginManager(h.dir, opts)
   const patchCalls = []
   const m = new WorkbenchManager({
@@ -102,16 +102,16 @@ test('禁用、启用、重新加载、卸载、自身与非本仓库链接', FU
   assert.equal(row(m, 'config-board').state, 'installed')
   svc.log.length = 0
   await m.run('reload', { id: 'config-board' })
-  assert.deepEqual(svc.log, [['disable', '@dsh-local/config-board'], ['enable', '@dsh-local/config-board']])
+  assert.deepEqual(svc.log, [['disable', '@ai4a/config-board'], ['enable', '@ai4a/config-board']])
   await m.run('uninstall', { id: 'config-board' })
   assert.equal(row(m, 'config-board').state, 'missing')
-  assert.equal(readPkg(h.dir).dependencies['@dsh-local/config-board'], undefined)
+  assert.equal(readPkg(h.dir).dependencies['@ai4a/config-board'], undefined)
   assert.equal(m.start('uninstall', { id: 'workbench' }).error.code, 'self')
   assert.equal(m.start('install', { id: 'nope' }).error.code, 'unknown-plugin')
   assert.equal(m.start('rm -rf', {}).error.code, 'invalid-op')
   const pkg = readPkg(h.dir)
-  pkg.dependencies['@dsh-local/experiment-board'] = 'link:/elsewhere/experiment-board'
-  pkg.dsh.profile.bundles.push('@dsh-local/experiment-board')
+  pkg.dependencies['@ai4a/experiment-board'] = 'link:/elsewhere/experiment-board'
+  pkg.dsh.profile.bundles.push('@ai4a/experiment-board')
   writePkg(h.dir, pkg)
   const elsewhere = row(m, 'experiment-board')
   assert.equal(elsewhere.state, 'outdated')
@@ -127,19 +127,19 @@ test('需要更新：链接到别处、文件变化；全部更新重新链接�
   const { h, m, svc } = setup(t)
   await m.run('install', { id: 'workflow' })
   const pkg = readPkg(h.dir)
-  pkg.dependencies['@dsh-local/connector'] = 'link:/elsewhere/connector'
-  pkg.dsh.profile.bundles.push('@dsh-local/connector')
+  pkg.dependencies['@ai4a/connector'] = 'link:/elsewhere/connector'
+  pkg.dsh.profile.bundles.push('@ai4a/connector')
   writePkg(h.dir, pkg)
   assert.equal(row(m, 'workflow').state, 'installed')
   // 文件在加载之后变化
-  m.baseline.set('@dsh-local/workflow', 'old')
+  m.baseline.set('@ai4a/workflow', 'old')
   assert.deepEqual(row(m, 'workflow').reasons, ['changed'])
   assert.equal(m.status().counts.updatable, 2)
   svc.log.length = 0
   const r = await m.run('updateAll')
   assert.equal(r.ok, true, JSON.stringify(r.items))
-  assert.deepEqual(svc.log.filter((x) => x[1].includes('connector')), [['remove', '@dsh-local/connector'], ['install', 'link:' + byId('connector').dir]])
-  assert.deepEqual(svc.log.filter((x) => x[1].includes('workflow')), [['disable', '@dsh-local/workflow'], ['enable', '@dsh-local/workflow']])
+  assert.deepEqual(svc.log.filter((x) => x[1].includes('connector')), [['remove', '@ai4a/connector'], ['install', 'link:' + byId('connector').dir]])
+  assert.deepEqual(svc.log.filter((x) => x[1].includes('workflow')), [['disable', '@ai4a/workflow'], ['enable', '@ai4a/workflow']])
   assert.equal(row(m, 'connector').state, 'installed')
   assert.equal(row(m, 'workflow').state, 'installed')
   assert.equal(m.status().counts.updatable, 0)
@@ -166,7 +166,7 @@ test('宿主服务不可用时直接运行 pnpm（假 pnpm）', async (t) => {
   await m.run('reload', { id: 'workbench-skills' })
   assert.deepEqual(readPkg(h.dir).dsh.profile.bundles, before)
   await m.run('uninstall', { id: 'workbench-skills' })
-  assert.deepEqual(calls(h.log).at(-1), ['remove', '@dsh-local/workbench-skills'])
+  assert.deepEqual(calls(h.log).at(-1), ['remove', '@ai4a/workbench-skills'])
   assert.equal(row(m, 'workbench-skills').state, 'missing')
 })
 

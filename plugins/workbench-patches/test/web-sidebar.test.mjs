@@ -125,7 +125,7 @@ test('adapter refuses other host versions, other fingerprints and mounts nothing
 });
 
 test('activation requires the exact release, both module revisions and the reviewed fingerprints', () => {
-  const ids = ['@deepseek-ai/dsh-client-ui-sidebar', '@dsh-local/account'];
+  const ids = ['@deepseek-ai/dsh-client-ui-sidebar', '@ai4a/account'];
   const sources = { version: '0.2.2-rc.3', sourceHashes: WEB_SOURCE_HASHES, revisions: { [ids[0]]: 'a', [ids[1]]: 'b' } };
   const manifest = { release: { version: '0.2.2-rc.3' }, modules: ids.map((id, i) => ({ id, rev: 'ab'[i] })) };
   assert.equal(matchesWebSidebarSources(sources, manifest), true);
@@ -238,7 +238,7 @@ test('dispose and a stale revision restore the host DOM and remove the panel row
 });
 
 test('the Workbench-account variant is read for reviewed releases only; desktop falls back to it when the official account module is gone', async () => {
-  const ai4a = ['@deepseek-ai/dsh-client-ui-sidebar', '@dsh-local/account'];
+  const ai4a = ['@deepseek-ai/dsh-client-ui-sidebar', '@ai4a/account'];
   const official = ['@deepseek-ai/dsh-client-ui-sidebar', '@deepseek-ai/dsh-client-ui-settings-account'];
   const registry = (version, ids = ai4a) => {
     const rows = ids.map((id, i) => ({ id, rev: 'r' + i, url: 'plugins/??' + id + '/client.js&rev=r' + i }));
@@ -310,9 +310,9 @@ test('the bookmarks label follows the document language unless the host supplies
   a.dispose(); b.dispose();
 });
 
-// The Workbench account component (@dsh-local/account) is the account of this repository's own web and desktop profiles.
+// The Workbench account component (@ai4a/account) is the account of this repository's own web and desktop profiles.
 test('the Workbench account component is read by module id, for both reviewed releases', async () => {
-  const ids = ['@deepseek-ai/dsh-client-ui-sidebar', '@dsh-local/account'];
+  const ids = ['@deepseek-ai/dsh-client-ui-sidebar', '@ai4a/account'];
   const registry = version => {
     const rows = ids.map((id, i) => ({ id, rev: 'r' + i, url: 'plugins/??' + id + '/client.js&rev=r' + i }));
     return { graph: (graph => () => graph)({ release: { version }, entries: rows }), async fetchBundle(request) {
@@ -367,7 +367,7 @@ test('an unpinned release is supported on develop and refused by the release gat
 });
 
 test('every mismatch has a named reason', () => {
-  const ids = ['@deepseek-ai/dsh-client-ui-sidebar', '@dsh-local/account'];
+  const ids = ['@deepseek-ai/dsh-client-ui-sidebar', '@ai4a/account'];
   const sources = { version: '0.2.2-rc.3', sourceHashes: WEB_SOURCE_HASHES, revisions: { [ids[0]]: 'a', [ids[1]]: 'b' } };
   const manifest = { release: { version: '0.2.2-rc.3' }, modules: ids.map((id, i) => ({ id, rev: 'ab'[i] })) };
   assert.equal(webSidebarMismatch(sources, manifest), null);
@@ -380,7 +380,7 @@ test('every mismatch has a named reason', () => {
 });
 
 test('an inactive adapter says why once, and never touches the page', () => {
-  const ids = ['@deepseek-ai/dsh-client-ui-sidebar', '@dsh-local/account'];
+  const ids = ['@deepseek-ai/dsh-client-ui-sidebar', '@ai4a/account'];
   const sources = { version: '0.2.2-rc.3', sourceHashes: { ...WEB_SOURCE_HASHES, sidebar: 'f'.repeat(64) }, revisions: { [ids[0]]: 'a', [ids[1]]: 'b' } };
   const manifest = { release: { version: '0.2.2-rc.3' }, modules: ids.map((id, i) => ({ id, rev: 'ab'[i] })) };
   const forbidden = new Proxy({}, { get(target, key) { if (typeof key === 'symbol') return target[key]; assert.fail('DOM read: ' + String(key)); }, set(target, key, value) { target[key] = value; return true; } });

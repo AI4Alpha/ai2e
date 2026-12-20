@@ -1,6 +1,6 @@
 // Maintained client source; build.mjs also emits the legacy package entry.
 window.__ModuleLoader__.load({
-  id: '@dsh-local/workbench-patches',
+  id: '@ai4a/workbench-patches',
   factory(require) {
     const React = require('react'), h = React.createElement;
     // Compare-before-restore: never overwrite a newer React/user write.
@@ -31,8 +31,8 @@ window.__ModuleLoader__.load({
       return { write, writeStyle, restore, elements: () => [...records.keys()], dispose() { for (const el of [...records.keys()]) restore(el); } };
     }
     // Capability read model: stable identity only. Labels never merge different IDs.
-    const PANEL_GROUP = ['@dsh-local/experiment-board:board', '@dsh-local/config-board:board', '@dsh-local/monitor-panel:page', '@dsh-local/connector:page'];
-    const PANEL_ORDER = ['@dsh-local/workflow:page', 'mnemon', 'schedules', '@dsh-local/linear-agent:page'];
+    const PANEL_GROUP = ['@ai4a/experiment-board:board', '@ai4a/config-board:board', '@ai4a/monitor-panel:page', '@ai4a/connector:page'];
+    const PANEL_ORDER = ['@ai4a/workflow:page', 'mnemon', 'schedules', '@ai4a/linear-agent:page'];
     function normalizeNavigation({ entries = [], mainIds = [] } = {}) {
       const main = new Set(mainIds), byId = new Map(), conflicts = new Set();
       for (const row of entries) {
@@ -565,15 +565,15 @@ window.__ModuleLoader__.load({
     // Moves the Plugins row and the Toolbox footer button into the account panel. Host nodes are never
     // reparented and no host control is clicked; hidden rows are restored byte-for-byte on dispose.
     // What is checked, and why:
-    //  - account: the Workbench component (@dsh-local/account, ours) is recognised by its module id and WORKBENCH_ACCOUNT_MARK,
+    //  - account: the Workbench component (@ai4a/account, ours) is recognised by its module id and WORKBENCH_ACCOUNT_MARK,
     //    never by its bytes: it changes with this repository. The panel shape that readPanel checks is asserted next to its source.
     //  - sidebar: the native DSH sidebar is third-party code, so each supported DSH version lists the SHA-256 of its reviewed
     //    published script (registry trailer excluded; rc.4 also accepts the Workbench owner build of it). `sidebar: null` means
     //    "supported on develop, not yet pinned"; `npm run check:release` fails until every version is pinned, which is the
     //    review step of a release: measure the served script on a real host, verify the adapter there, then record the hash.
     // Published script of the rc.3 Workbench owner sidebar (maintenance/sidebar-owner-web.mjs): the served bytes of its client.js.
-    const WEB_OWNER_SIDEBAR_HASH = 'f4131dc820ed3c4ffcce4a90040ee689207eca9a40922592bc6b18edbbc73fd2';
-    const WEB_ACCOUNT_MODULE_ID = '@dsh-local/account';
+    const WEB_OWNER_SIDEBAR_HASH = 'cd1f2820b11ed5bc20b851f0c30365961f45f9f1c8da6c5a11962077210f82d8';
+    const WEB_ACCOUNT_MODULE_ID = '@ai4a/account';
     const WORKBENCH_ACCOUNT_MARK = 'workbench-component:' + WEB_ACCOUNT_MODULE_ID;
     const WEB_SOURCE_PROFILES = Object.freeze({
       // rc.5 host: the sidebar is the rc.3 Workbench owner build (the stock rc.5 sidebar is not reviewed and is refused).
@@ -1672,7 +1672,7 @@ window.__ModuleLoader__.load({
         h('style', null, WB_CSS + WB_TABS_CSS + WB_SETTINGS_CSS + patchSettingsCss),
         h(WorktreeNamingSettings, { head, hidden: tab !== 'naming', extra: maintenance, panelId: 'wb-patch-settings-panel', labelledBy: 'wb-patch-settings-tab-' + tab }));
     }
-    const ROW = '@dsh-local/hide-contact-feedback:main';
+    const ROW = '@ai4a/hide-contact-feedback:main';
     const LABELS = new Set(['意见反馈', 'Feedback', 'フィードバック', 'Comentarios', 'Commentaires', 'Rückmeldung', 'Обратная связь', 'Comentários']);
     // dsh-session-log-export menu.feedback copy (rc.4).
     const HEADER_LABELS = new Set(['反馈', 'Feedback', 'フィードバック', 'Comentarios', 'Commentaires', 'Rückmeldung', 'Обратная связь', 'Comentários']);
@@ -1811,10 +1811,10 @@ window.__ModuleLoader__.load({
         };
       }, 'workbench-patches: shared feedback observer');
       const SettingsEntry = ({ view }) => view === 'summary' ? null : h(PatchSettings);
-      for (const key of ['@dsh-local/workbench#' + ROW, '@dsh-local/workbench-patches#' + ROW]) ctx.slots.inject('plugins.row.config', () => ctx.slots.register({ name: 'plugins.row.config', key }, SettingsEntry));
+      for (const key of ['@ai4a/workbench#' + ROW, '@ai4a/workbench-patches#' + ROW]) ctx.slots.inject('plugins.row.config', () => ctx.slots.register({ name: 'plugins.row.config', key }, SettingsEntry));
       ctx.slots.inject('workbench.component.settings', () => ctx.slots.register({ name: 'workbench.component.settings', key: ROW }, SettingsEntry));
-      ctx.slots.inject('settings.section', () => ctx.slots.register({ name: 'settings.section', id: '@dsh-local/workbench-patches', order: 190, label: () => /^zh/i.test(document.documentElement?.lang || '') ? 'Workbench补丁' : 'Workbench patches' }, SettingsEntry));
-      SettingsIcons.registerSettingsIcon(ctx, '@dsh-local/workbench-patches', SettingsPatchIcon);
+      ctx.slots.inject('settings.section', () => ctx.slots.register({ name: 'settings.section', id: '@ai4a/workbench-patches', order: 190, label: () => /^zh/i.test(document.documentElement?.lang || '') ? 'Workbench补丁' : 'Workbench patches' }, SettingsEntry));
+      SettingsIcons.registerSettingsIcon(ctx, '@ai4a/workbench-patches', SettingsPatchIcon);
     } };
   },
 });

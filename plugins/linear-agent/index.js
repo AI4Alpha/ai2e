@@ -1,5 +1,5 @@
 /**
- * Linear 委托插件 Host 入口（@dsh-local/linear-agent）。
+ * Linear 委托插件 Host 入口（@ai4a/linear-agent）。
  * - 应用授权：client credentials，凭据存 DSH 凭据记录 linear-agent/app（lib/auth.js、lib/vault.js）；
  * - 本机负责人：个人 API key 存 DSH 凭据记录 linear-agent/owner，只用来确认身份（lib/owner.js）；
  * - 后台按间隔获取委托给 dsh 的 issue（lib/poller.js），每个 issue 一个对话（lib/coordinator.js、lib/session-host.js）；

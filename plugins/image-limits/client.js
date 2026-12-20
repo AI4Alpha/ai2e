@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@dsh-local/image-limits',
+  id: '@ai4a/image-limits',
   factory(require) {
     const SettingsIcons = (() => {
 // Build-time shared adapter. Native icon slot on newer hosts; narrowly scoped rc.4 fallback.
@@ -457,15 +457,15 @@ return { validateField, validateMessage, validateAll };
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'image-limits: dictionaries');
         const t = ctx.locale.bind(NS);
         const Settings = ({ view, ...props }) => (view === 'summary' ? null : h(LimitSettings, props));
-        SettingsIcons.registerSettingsIcon(ctx, '@dsh-local/image-limits', function SettingsIcon({ size = 20 } = {}) { return h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, h('rect', { x: 3, y: 3, width: 18, height: 18, rx: 3 }), h('circle', { cx: 8, cy: 8, r: 1.5 }), h('path', { d: 'm3 16 5-5 5 5 3-3 5 5M8 23h8' })); });
+        SettingsIcons.registerSettingsIcon(ctx, '@ai4a/image-limits', function SettingsIcon({ size = 20 } = {}) { return h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, h('rect', { x: 3, y: 3, width: 18, height: 18, rx: 3 }), h('circle', { cx: 8, cy: 8, r: 1.5 }), h('path', { d: 'm3 16 5-5 5 5 3-3 5 5M8 23h8' })); });
         ctx.slots.inject('settings.section', () => ctx.slots.register({
-          name: 'settings.section', id: '@dsh-local/image-limits', order: 170, locale: NS,
+          name: 'settings.section', id: '@ai4a/image-limits', order: 170, locale: NS,
           label: () => t('title'), inject: () => ({ t }),
         }, Settings));
         ctx.slots.inject('workbench.component.settings', () => ctx.slots.register({
           name: 'workbench.component.settings', key: 'image-limits', locale: NS, inject: () => ({ t }),
         }, Settings));
-        for (const key of ['@dsh-local/workbench#image-limits', '@dsh-local/image-limits#image-limits']) {
+        for (const key of ['@ai4a/workbench#image-limits', '@ai4a/image-limits#image-limits']) {
           ctx.slots.inject('plugins.row.config', () => ctx.slots.register({
             name: 'plugins.row.config', key, locale: NS, inject: () => ({ t }),
           }, Settings));

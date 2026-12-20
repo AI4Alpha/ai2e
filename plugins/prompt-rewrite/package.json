@@ -1,5 +1,5 @@
 {
-  "name": "@dsh-local/prompt-rewrite",
+  "name": "@ai4a/prompt-rewrite",
   "version": "0.1.0",
   "private": true,
   "description": "提示词改写：发给模型的请求在出站前按规则替换文本，默认把 DeepSeek Harness 改为 DSH（路径保留），规则在组件配置里维护。",

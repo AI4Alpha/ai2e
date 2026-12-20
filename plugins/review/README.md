@@ -1,4 +1,4 @@
-# @dsh-local/review
+# @ai4a/review
 
 审核插件（Linear A4A-2195）：普通业务审核单有两种来源，进同一个列表——AI 完成任务后用 `review_submit` 提交，或审核插件自己定时扫描工作区发现需要审核的对象后创建。用户在面板通过或驳回；通过后插件通知对话，由 AI 执行 commit、push、PR 合并、任务标记等原操作并回报结果。驳回带意见，返工后向同一审核单提交新一轮。需求与设计决定见 Linear A4A-2195（插件）与 A4A-2175（并入的八插件任务）。
 
@@ -312,7 +312,7 @@ web 实际可用性：只用假端口验证过；真实可用取决于所选模�
 
 审核面板也出现在 DSH 右侧栏的「开始」页（与 Git、上下文一样是一张卡片），内容是会话头部「审核」标签用的同一个 `WorkspaceTab`：按右侧栏给的会话 id 取所属工作区，只显示该工作区的审核单。头部标签与全局侧栏入口不变。
 
-- 注册（`client/src/sidebar-seat.js`）：`ctx.inject(['sidebarRightTabs', 'slots'])` 等两个服务都出现后，注册右侧栏类型 `@dsh-local/review/right`（kind `workbench-review`，`keepMounted`）、「开始」页卡片（id `review`、order 33、没有说明文字、图标为侧栏同一个盾牌勾）和 `sidebar.right.pane.tab` 面板（key 同类型 id）。宿主没有 ui-sidebar-right 时什么也不注册，头部标签不受影响；卸载时类型与面板一起释放。
+- 注册（`client/src/sidebar-seat.js`）：`ctx.inject(['sidebarRightTabs', 'slots'])` 等两个服务都出现后，注册右侧栏类型 `@ai4a/review/right`（kind `workbench-review`，`keepMounted`）、「开始」页卡片（id `review`、order 33、没有说明文字、图标为侧栏同一个盾牌勾）和 `sidebar.right.pane.tab` 面板（key 同类型 id）。宿主没有 ui-sidebar-right 时什么也不注册，头部标签不受影响；卸载时类型与面板一起释放。
 - 每个面板实例有自己的作用域 API 与路由；头部标签与右侧栏同时打开时互不影响。
 - 标签状态点的「正在查看」按实例计数（`client/src/viewing-claims.js`）：右侧栏面板一直挂载，只有面板可见（`useTabInfo().tab.visible`）时才算已读，宿主拿不到可见性时不算；一个实例放手不会让另一个失效。
 - 版面本来就用容器查询与可收缩宽度，窄侧栏里不出现整页横向滚动；右侧栏里把页头的 macOS 窗口按钮顶部留白归零。

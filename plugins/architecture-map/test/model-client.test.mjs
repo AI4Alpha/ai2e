@@ -73,7 +73,7 @@ test('settings page: provider / model / level selects, no default, picking a mod
     throw new Error('unexpected ' + body.op);
   });
   const rows = slots.filter((s) => s.options.name === 'plugins.row.config');
-  assert.deepEqual(rows.map((r) => r.options.key), ['@dsh-local/workbench#@dsh-local/architecture-map:main', '@dsh-local/architecture-map#@dsh-local/architecture-map:main']);
+  assert.deepEqual(rows.map((r) => r.options.key), ['@ai4a/workbench#@ai4a/architecture-map:main', '@ai4a/architecture-map#@ai4a/architecture-map:main']);
   const row = rows[0];
   await React.act(() => root.render(React.createElement(row.comp, { ...row.options.inject(), view: 'page' })));
   await flush();
@@ -169,7 +169,7 @@ test('「让 AI 生成…」 without a usable model says what is missing, opens 
   assert.ok(blocked.textContent.includes(message));
   assert.equal(rootNode.querySelector('.amp-ask button[type="submit"]').disabled, true);
   await click(blocked.querySelector('button'));
-  assert.deepEqual(opened, ['@dsh-local/architecture-map:main']);
+  assert.deepEqual(opened, ['@ai4a/architecture-map:main']);
   const form = rootNode.querySelector('.amp-ask');
   await React.act(() => { form.dispatchEvent(new rootNode.ownerDocument.defaultView.Event('submit', { bubbles: true, cancelable: true })); });
   assert.ok(!operations.includes('ai-request'), 'nothing is requested while the model is unset');

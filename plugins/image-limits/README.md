@@ -1,4 +1,4 @@
-# 图片尺寸上限（@dsh-local/image-limits）
+# 图片尺寸上限（@ai4a/image-limits）
 
 新进入对话的图片（截图、Computer Use、MCP 工具、`read_image`）在存入附件时，长边压到设定值以内，默认 2000 像素；旧会话里已经入库的大图，在发给模型的请求里同样把长边压到这个值。避免会话里图片多了以后，因为某张图单边过长，之后每次请求都返回 400。
 
@@ -12,7 +12,7 @@
 
 - Host 端依赖内置附件存储服务 `attachments`（`@deepseek-ai/dsh-attachment-local`）。DSH 没有公开的运行时设置接口，组件替换该存储实例上的 `normalizationPolicy`（每次入库时读取）中的 `maxDimension`，停用时只撤销自己的改动。存储没有这个字段时不做改动，设置页显示「当前未生效」。
 - 路由 `/api/image-limits`：`GET` 返回已保存值、当前生效值和内置值；`POST {maxDimension}` 校验后原子写入设置文件（600）并立即应用。
-- 客户端在 `settings.section`（`@dsh-local/image-limits`）、`workbench.component.settings`（`image-limits`）和 `plugins.row.config`（`@dsh-local/workbench#image-limits`、`@dsh-local/image-limits#image-limits`）复用同一设置页、翻译和 API。
+- 客户端在 `settings.section`（`@ai4a/image-limits`）、`workbench.component.settings`（`image-limits`）和 `plugins.row.config`（`@ai4a/workbench#image-limits`、`@ai4a/image-limits#image-limits`）复用同一设置页、翻译和 API。
 
 - 请求阶段：DSH 的模型线路（llm-pi-ai）只按总像素预算（`requestImagePixelBudget`）缩小请求用图，不看单边，所以长宽比极端的旧图（如 800×5000 的长截图）缩小后长边仍可能超过 2000。组件另外包装附件存储的 `readImageRequest`（线路取请求用图的唯一入口），把请求目标的长边压到设定值以内，等比缩小；请求用图按目标尺寸另存缓存，不改写已存附件。存储没有该方法时不做改动，状态里 `requestLive` 为 false。
 

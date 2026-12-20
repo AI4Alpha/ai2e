@@ -8,13 +8,13 @@ import { Script } from 'node:vm';
 
 export const WEB_OWNER_VERSION = '0.2.2-rc.3';
 const INPUT = 'ca42b30e3baf3bb1503d93a35c83ae668a45643c2e51f24b4c01c412b7479b76';
-export const WEB_OWNER_OUTPUT = '7de3a6385c026d6a424ab96a0dbe93d6212514da6575ea7de2cf28035ba88003';
+export const WEB_OWNER_OUTPUT = 'e23b382d59723cfa240353952fead8e33a97b7b950c424e157eb730c54f08cde';
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const STOCK_ROW = 'ui-sidebar';
 const STOCK_PACKAGE = '@deepseek-ai/dsh-client-ui-sidebar';
 const OWNER_ROW = 'workbench-sidebar-owner';
-const PATCH_ROW = '@dsh-local/hide-contact-feedback:main';
-const PATCH_PACKAGE = '@dsh-local/workbench-patches';
+const PATCH_ROW = '@ai4a/hide-contact-feedback:main';
+const PATCH_PACKAGE = '@ai4a/workbench-patches';
 const OWNER_SOURCE = './workbench-sidebar-owner/dsh-client-ui-sidebar/lib/index.js';
 
 const SOURCE_FILES = Object.freeze({

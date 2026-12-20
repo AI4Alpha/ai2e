@@ -1,4 +1,4 @@
-# 提示词改写 @dsh-local/prompt-rewrite：发给模型的请求在出站前按规则替换文本。
+# 提示词改写 @ai4a/prompt-rewrite：发给模型的请求在出站前按规则替换文本。
 # 用途：部分线路（如 Gemini）遇到提示词里的 "DeepSeek Harness" 会限流 429，默认改成 "DSH"。
 # 改写范围：系统提示词、运行时上下文、工作区说明、技能目录、工具结果、历史回复的文本，以及工具描述；
 # 不改 reasoning 块、工具调用参数。keepPaths 默认 false：路径里的命中也改（每轮运行时上下文都带
@@ -8,7 +8,7 @@
 # 设置页「恢复默认」删除该文件、回到这里的值。
 - insert:
     - id: prompt-rewrite
-      name: '@dsh-local/prompt-rewrite'
+      name: '@ai4a/prompt-rewrite'
       config:
         enabled: true
         keepPaths: false

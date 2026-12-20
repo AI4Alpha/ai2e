@@ -55,20 +55,20 @@ const listFor = ids => {
 
 // The Agent Teams console, plugin market ('dsh-market'), context insights ('dsh-context') and team memory entries are never shown in either build.
 test('panel list: review is the first row above the group, then the fixed order, then every other panel; absent plugins are skipped', () => {
-  const all = ['mnemon', '@dsh-local/linear-agent:page', 'plugins', '@dsh-local/monitor-panel:page', 'dsh-context', '@dsh-local/workflow:page', '@dsh-local/review:board', '@dsh-local/config-board:board', '@dsh-local/experiment-board:board', 'schedules', '@dsh-local/connector:page', '@dsh-local/ledger:page', 'agent-teams-console', 'dsh-market', '@dsh-local/team-memory:memory'];
+  const all = ['mnemon', '@ai4a/linear-agent:page', 'plugins', '@ai4a/monitor-panel:page', 'dsh-context', '@ai4a/workflow:page', '@ai4a/review:board', '@ai4a/config-board:board', '@ai4a/experiment-board:board', 'schedules', '@ai4a/connector:page', '@ai4a/ledger:page', 'agent-teams-console', 'dsh-market', '@ai4a/team-memory:memory'];
   assert.deepEqual(listFor(all), [
-    '@dsh-local/review:board',
-    ['@dsh-local/experiment-board:board', '@dsh-local/config-board:board', '@dsh-local/monitor-panel:page', '@dsh-local/connector:page', '@dsh-local/ledger:page'],
-    '@dsh-local/workflow:page', 'mnemon', 'schedules', '@dsh-local/linear-agent:page', 'plugins',
+    '@ai4a/review:board',
+    ['@ai4a/experiment-board:board', '@ai4a/config-board:board', '@ai4a/monitor-panel:page', '@ai4a/connector:page', '@ai4a/ledger:page'],
+    '@ai4a/workflow:page', 'mnemon', 'schedules', '@ai4a/linear-agent:page', 'plugins',
   ]);
-  assert.deepEqual(listFor(['mnemon', '@dsh-local/experiment-board:board', 'plugins']), [['@dsh-local/experiment-board:board'], 'mnemon', 'plugins'], 'without the review plugin the group still works');
-  assert.deepEqual(listFor(['@dsh-local/review:board', 'mnemon']), ['@dsh-local/review:board', 'mnemon'], 'review alone: a row, no empty group');
+  assert.deepEqual(listFor(['mnemon', '@ai4a/experiment-board:board', 'plugins']), [['@ai4a/experiment-board:board'], 'mnemon', 'plugins'], 'without the review plugin the group still works');
+  assert.deepEqual(listFor(['@ai4a/review:board', 'mnemon']), ['@ai4a/review:board', 'mnemon'], 'review alone: a row, no empty group');
   assert.deepEqual(listFor(['mnemon', 'plugins']), ['mnemon', 'plugins'], 'no panels of ours: nothing is grouped');
   assert.deepEqual(listFor([]), []);
 });
 
 const sidebar = Object.freeze({ id: 'ui-sidebar', name: '@deepseek-ai/dsh-client-ui-sidebar' });
-const workbench = Object.freeze({ id: '@dsh-local/hide-contact-feedback:main', name: '@dsh-local/workbench-patches', disabled: false });
+const workbench = Object.freeze({ id: '@ai4a/hide-contact-feedback:main', name: '@ai4a/workbench-patches', disabled: false });
 const plan = (entries = [sidebar, workbench], options = {}) => planSidebarOwnerWebOverlay({ profile: 'web', version: '0.2.2-rc.3', entries, ...options });
 
 test('web overlay replaces only the sidebar owner and restores the preview config on rollback', () => {

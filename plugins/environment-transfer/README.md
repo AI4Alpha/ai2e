@@ -1,4 +1,4 @@
-# 环境迁移（@dsh-local/environment-transfer）
+# 环境迁移（@ai4a/environment-transfer）
 
 把本机 DSH 环境导出为一个 `.tar.gz` 迁移包，在另一台机器（或重装后的 DSH）导入。不做云同步，不依赖账号或云存储。入口：DSH「设置 → 环境迁移」，也可从「插件 → Workbench → 环境迁移」的组件配置打开。Linear：A4A-2226。
 

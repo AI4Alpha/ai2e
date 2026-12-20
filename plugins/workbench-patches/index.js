@@ -10,16 +10,16 @@ const SIDEBAR_SOURCES = Object.freeze({
   account: '@deepseek-ai/dsh-client-ui-settings-account',
 });
 
-// web (rc.3, rc.5) and desktop (rc.4): the native sidebar plus the Workbench account component (@dsh-local/account, ours), which
+// web (rc.3, rc.5) and desktop (rc.4): the native sidebar plus the Workbench account component (@ai4a/account, ours), which
 // replaces the account entry. The component changes with this repository, so it is recognised by its module id and the
 // adapter's exact panel-shape check (asserted by a test next to the component's source), never by its bytes. Keep the id
 // equal to plugins/account/package.json (scripts/check.mjs enforces it). The native sidebar is third-party: its script
 // hash is reported here and compared by the client against the reviewed pins in src/web-sidebar-dom.js.
 export const WEB_COMPONENT_SOURCES = Object.freeze({
   sidebar: '@deepseek-ai/dsh-client-ui-sidebar',
-  account: '@dsh-local/account',
+  account: '@ai4a/account',
 });
-export const WORKBENCH_ACCOUNT_MARK = 'workbench-component:@dsh-local/account';
+export const WORKBENCH_ACCOUNT_MARK = 'workbench-component:@ai4a/account';
 
 // Hash the served revision, not the file on disk: the registry holds published bytes.
 async function readSources(registry, supportedVersions, sources, fixed = {}) {
@@ -57,7 +57,7 @@ export const inject = ['connection'];
 export const Config = {
   '~standard': {
     version: 1,
-    vendor: '@dsh-local/workbench-patches',
+    vendor: '@ai4a/workbench-patches',
     validate(input) {
       const value = input ?? {};
       if (typeof value !== 'object' || Array.isArray(value)) return { issues: [{ message: 'config must be an object' }] };

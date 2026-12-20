@@ -1,4 +1,4 @@
-// Host entry of @dsh-local/workbench-skills: registers a skill provider on ctx.skills that serves the skill packages
+// Host entry of @ai4a/workbench-skills: registers a skill provider on ctx.skills that serves the skill packages
 // under ./skills/<name>/ (SKILL.md plus references/, assets/, scripts/). The skill tool receives each skill's
 // directory as its resource base, so relative paths inside a skill resolve against the plugin's copy.
 import { fileURLToPath } from 'node:url';

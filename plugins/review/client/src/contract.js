@@ -2,7 +2,7 @@
 // 线格式约定：每个方法只有一个 json 参数 `input`（即契约里的那个对象）；getPendingCounts 无参数。
 // Client 侧严格 codec 只需 mode === 'strict'（Host 用自己的 codec 校验）。
 
-const PACKAGE = '@dsh-local/review';
+const PACKAGE = '@ai4a/review';
 const NAMESPACE = 'review';
 
 const READ_METHODS = ['listReviews', 'getReview', 'getPendingCounts', 'getSettings', 'getScan', 'getModels', 'getRiskPolicy'];

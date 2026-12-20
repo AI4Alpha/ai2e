@@ -1,5 +1,5 @@
 {
-  "name": "@dsh-local/account",
+  "name": "@ai4a/account",
   "version": "0.0.3",
   "private": true,
   "description": "AI4A账号与 AI2E：用 AI4A 账号（Casdoor OIDC）登录并授权 ai2e，账号菜单显示昵称、邮箱、余额；输入框下显示 AI2E 余额；设置里的「AI2E 账户」管理套餐、用量与密钥，创建密钥时自动写入模型线路。",

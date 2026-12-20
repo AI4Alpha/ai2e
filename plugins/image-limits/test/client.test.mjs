@@ -26,7 +26,7 @@ function loadClient(fetch = async () => { throw new Error('unexpected request') 
   const t = key => dictionaries[language][key]
   vm.runInNewContext(fs.readFileSync(new URL('../client.js', import.meta.url), 'utf8'), {
     fetch, AbortController, window: { __ModuleLoader__: { load(module) {
-      assert.equal(module.id, '@dsh-local/image-limits')
+      assert.equal(module.id, '@ai4a/image-limits')
       plugin = module.factory(name => { assert.equal(name, 'react'); return React })
     } } },
   })
@@ -73,7 +73,7 @@ test('global and component slots share native settings renderer, props and trans
   client.activate('settings.section')
   assert.equal(client.entries.length, 1)
   const global = client.entries[0]
-  assert.equal(global.options.id, '@dsh-local/image-limits')
+  assert.equal(global.options.id, '@ai4a/image-limits')
   assert.equal(global.options.order, 170)
   assert.equal(global.options.label(), 'Image long-edge limit')
   client.language('zh')
@@ -85,7 +85,7 @@ test('global and component slots share native settings renderer, props and trans
   assert.equal(component.options.key, 'image-limits')
   const natives = client.entries.filter(entry => entry.options.name === 'plugins.row.config')
   assert.deepEqual(natives.map(entry => entry.options.key), [
-    '@dsh-local/workbench#image-limits', '@dsh-local/image-limits#image-limits',
+    '@ai4a/workbench#image-limits', '@ai4a/image-limits#image-limits',
   ])
   const form = { mutate() { throw new Error('native form must not save settings') } }
   const native = natives[0].renderer({ view: 'page', form, t: client.t })

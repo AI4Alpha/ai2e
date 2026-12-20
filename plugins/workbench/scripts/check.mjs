@@ -23,7 +23,7 @@ const isFile = (rel) => {
 }
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
-check(pkg.name === '@dsh-local/workbench', 'package name')
+check(pkg.name === '@ai4a/workbench', 'package name')
 check(pkg.type === 'module' && pkg.private === true, 'type module / private')
 check(JSON.stringify(pkg.dsh?.bundle?.patch) === JSON.stringify(['./cordis.patch.yml', './components.patch.yml']), 'dsh.bundle.patch')
 check(pkg.exports['./client'] === './client.js', 'configuration client export')
@@ -51,7 +51,7 @@ for (const rel of ['client.js', 'index.js', 'catalog.json', 'ads.json', 'third-p
   check(covered(rel), `files 没有覆盖 ${rel}`)
 }
 const patch = readFileSync(join(root, 'cordis.patch.yml'), 'utf8')
-check(patch.includes("name: '@dsh-local/workbench'"), 'patch 行引用包名')
+check(patch.includes("name: '@ai4a/workbench'"), 'patch 行引用包名')
 const icon = readFileSync(join(root, 'icon.svg'), 'utf8')
 check(icon.startsWith('<svg') && icon.trim().endsWith('</svg>') && icon.includes('currentColor'), 'icon.svg 应为线条 SVG')
 
@@ -61,7 +61,7 @@ check(icon.startsWith('<svg') && icon.trim().endsWith('</svg>') && icon.includes
   const text = readFileSync(join(root, 'default-layout.json'), 'utf8')
   check(!/\/Users\/|\/home\/|[A-Za-z]:\\/.test(text), 'default-layout.json 不得含绝对路径')
   const layout = JSON.parse(text).layout
-  const ids = { taskboard: 'taskboard', fleet: 'fleet', git: 'ide-git', 'architecture-map': 'architecture-map', 'experiment-board': '@dsh-local/experiment-board:workspace', context: 'context' }
+  const ids = { taskboard: 'taskboard', fleet: 'fleet', git: 'ide-git', 'architecture-map': 'architecture-map', 'experiment-board': '@ai4a/experiment-board:workspace', context: 'context' }
   const want = Object.entries(TAB_ORDER.conversation).filter(([k]) => ids[k]).sort((a, b) => a[1] - b[1]).map(([k]) => ids[k])
   const got = (layout.scopes.tabs?.order || []).filter((id) => want.includes(id))
   check(JSON.stringify(got) === JSON.stringify(want), 'default-layout.json 的 tabs 先后 (' + got.join(' < ') + ') 与 tab-order.js (' + want.join(' < ') + ') 不一致')

@@ -6,17 +6,17 @@ Workbench 以 DSH（DeepSeek Harness）为基座，功能以 DSH 插件交付。
 
 | 目录 | 包名 | 用途 |
 |---|---|---|
-| `workbench/` | `@dsh-local/workbench` | Workbench 原生组合包：一步安装全部组件，在 DSH 插件详情管理；不占左侧栏；提供广告位服务 `workbenchAds.AdSlot`（Carbon 与云服务器返佣推广同框轮播，zone key 与推广链接在 `ads.json`，为空不显示） |
-| `architecture-map/` | `@dsh-local/architecture-map` | 架构图：离线扫描工作区项目生成目录树、架构、类图，一键与定时刷新，节点跳源码 |
-| `review/` | `@dsh-local/review` | 审核：AI 提交审核单（commit、push、PR 合并、issue/任务标记、对话确认），用户在面板通过或驳回，通过后由 AI 执行并回报；驳回带意见返工后提交新一轮；便宜模型初审只给意见，高风险动作必须用户确认 |
-| `image-limits/` | `@dsh-local/image-limits` | 图片尺寸上限：新进入对话的图片（截图、Computer Use、MCP、`read_image`）长边压到 2000 像素以内，旧会话已入库的大图在发请求时也按此缩小，避免多图请求因单边超限返回 400 |
-| `prompt-rewrite/` | `@dsh-local/prompt-rewrite` | 提示词改写：发给模型的请求在出站前按规则替换文本，默认把 `DeepSeek Harness`（不分大小写）改为 `DSH`，路径里的保留；规则与生效线路在组件配置里修改，用于提示词含该关键词会被限流（429）的线路 |
-| `environment-transfer/` | `@dsh-local/environment-transfer` | 环境迁移：把插件机状态（profile 与本地插件源码）、插件数据、工作区与对话导出为 tar.gz 迁移包，在另一台机器导入；凭据不导出，导入前写回滚包，导入后重启生效（Linear A4A-2226） |
-| `account/` | `@dsh-local/account` | AI4A账号：AI4A 账号（Casdoor OIDC）登录并授权 ai2e，侧栏账号菜单显示昵称、邮箱、余额，可一键创建 ai2e API Key 写入模型线路，线路跟随 ai2e 网站上的 Key 同步（Linear A4A-2116）；以插槽优先级替换 DSH 官方账号菜单，停用即恢复；输入框下方显示 AI2E 余额（原 ai2e-balance 组件，已并入）；独立的「AI2E 账户」页含套餐（余额与充值、订阅用量、更多套餐链接）、用量、密钥（创建时选 Agent 协议、预算、删除），账号菜单「API 管理」打开它 |
-| `workbench-patches/` | `@dsh-local/workbench-patches` | Workbench补丁：配置页分组管理 `workbench:DSH补丁` 与第三方插件补丁状态，显式脚本维护版本锁定修复；`sidebarPreview` 在 desktop（rc.4）与 web（rc.3）各自版本锁定地启用侧栏适配，web 把「插件」「工具箱」收进账号面板 |
-| `linear-agent/` | `@dsh-local/linear-agent` | Linear 委托：委托给应用 dsh 的 issue 按间隔获取，每个 issue 开一个对话处理，并以 dsh 身份写回 |
-| `workbench-skills/` | `@dsh-local/workbench-skills` | 注册 Workbench 开发用的 Agent 技能（设计与动效、逆向研究、Figma、Playwright、CI 等） |
-| `team-memory/` | `@dsh-local/team-memory` | 记忆：接入自部署的 cognee（cognee-ai4a），用 AI4A 账号访问个人全局、个人项目、项目、团队四种记忆；每轮按会话所在项目（Git 远程）自动召回，AI 工具 `workbench_memory_search`/`_add`/`_remove`（存入项目、团队记忆和删除前请用户确认），仅在「设置 → 记忆」与插件配置页浏览、搜索、编辑记忆，创建团队，按邮箱加入或移除成员（Linear A4A-2320） |
+| `workbench/` | `@ai4a/workbench` | Workbench 原生组合包：一步安装全部组件，在 DSH 插件详情管理；不占左侧栏；提供广告位服务 `workbenchAds.AdSlot`（Carbon 与云服务器返佣推广同框轮播，zone key 与推广链接在 `ads.json`，为空不显示） |
+| `architecture-map/` | `@ai4a/architecture-map` | 架构图：离线扫描工作区项目生成目录树、架构、类图，一键与定时刷新，节点跳源码 |
+| `review/` | `@ai4a/review` | 审核：AI 提交审核单（commit、push、PR 合并、issue/任务标记、对话确认），用户在面板通过或驳回，通过后由 AI 执行并回报；驳回带意见返工后提交新一轮；便宜模型初审只给意见，高风险动作必须用户确认 |
+| `image-limits/` | `@ai4a/image-limits` | 图片尺寸上限：新进入对话的图片（截图、Computer Use、MCP、`read_image`）长边压到 2000 像素以内，旧会话已入库的大图在发请求时也按此缩小，避免多图请求因单边超限返回 400 |
+| `prompt-rewrite/` | `@ai4a/prompt-rewrite` | 提示词改写：发给模型的请求在出站前按规则替换文本，默认把 `DeepSeek Harness`（不分大小写）改为 `DSH`，路径里的保留；规则与生效线路在组件配置里修改，用于提示词含该关键词会被限流（429）的线路 |
+| `environment-transfer/` | `@ai4a/environment-transfer` | 环境迁移：把插件机状态（profile 与本地插件源码）、插件数据、工作区与对话导出为 tar.gz 迁移包，在另一台机器导入；凭据不导出，导入前写回滚包，导入后重启生效（Linear A4A-2226） |
+| `account/` | `@ai4a/account` | AI4A账号：AI4A 账号（Casdoor OIDC）登录并授权 ai2e，侧栏账号菜单显示昵称、邮箱、余额，可一键创建 ai2e API Key 写入模型线路，线路跟随 ai2e 网站上的 Key 同步（Linear A4A-2116）；以插槽优先级替换 DSH 官方账号菜单，停用即恢复；输入框下方显示 AI2E 余额（原 ai2e-balance 组件，已并入）；独立的「AI2E 账户」页含套餐（余额与充值、订阅用量、更多套餐链接）、用量、密钥（创建时选 Agent 协议、预算、删除），账号菜单「API 管理」打开它 |
+| `workbench-patches/` | `@ai4a/workbench-patches` | Workbench补丁：配置页分组管理 `workbench:DSH补丁` 与第三方插件补丁状态，显式脚本维护版本锁定修复；`sidebarPreview` 在 desktop（rc.4）与 web（rc.3）各自版本锁定地启用侧栏适配，web 把「插件」「工具箱」收进账号面板 |
+| `linear-agent/` | `@ai4a/linear-agent` | Linear 委托：委托给应用 dsh 的 issue 按间隔获取，每个 issue 开一个对话处理，并以 dsh 身份写回 |
+| `workbench-skills/` | `@ai4a/workbench-skills` | 注册 Workbench 开发用的 Agent 技能（设计与动效、逆向研究、Figma、Playwright、CI 等） |
+| `team-memory/` | `@ai4a/team-memory` | 记忆：接入自部署的 cognee（cognee-ai4a），用 AI4A 账号访问个人全局、个人项目、项目、团队四种记忆；每轮按会话所在项目（Git 远程）自动召回，AI 工具 `workbench_memory_search`/`_add`/`_remove`（存入项目、团队记忆和删除前请用户确认），仅在「设置 → 记忆」与插件配置页浏览、搜索、编辑记忆，创建团队，按邮箱加入或移除成员（Linear A4A-2320） |
 
 `ui-kit/` 是**构建期库**，不是 DSH 组件：共用的 `wb-` 控件样式与自绘选择菜单 `WbSelect`，各插件的 `build.mjs` 用 `/*@@MODULE ../ui-kit/src/… as 名@@*/` 内联进自己的 `client.js`（无 `dsh` 声明、不在 `workbench/catalog.json`、无依赖），说明见 [ui-kit](ui-kit/README.md)。架构图、部署面板、审核、Linear 委托、工作流、连接器等插件均有消费；修改共享模块后须重建实际引用它的客户端产物。
 

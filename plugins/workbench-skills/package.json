@@ -1,5 +1,5 @@
 {
-  "name": "@dsh-local/workbench-skills",
+  "name": "@ai4a/workbench-skills",
   "version": "0.1.0",
   "description": "Workbench agent skills (design and motion, reverse engineering, Figma, Playwright, CI) registered as a DSH skill provider.",
   "private": true,

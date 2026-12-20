@@ -20,7 +20,7 @@ const isFile = (rel) => {
 };
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-check(pkg.name === '@dsh-local/workbench-skills', 'package name');
+check(pkg.name === '@ai4a/workbench-skills', 'package name');
 check(pkg.type === 'module', 'type must be module');
 check(pkg.private === true, 'private must be true');
 check(pkg.dsh?.component?.patch === './cordis.patch.yml' && !pkg.dsh?.bundle, 'dsh.component.patch (Workbench component, not a standalone bundle)');

@@ -2,5 +2,5 @@
 # 需要宿主已挂载 @deepseek-ai/dsh-skill（ctx.skills）；没有时本行不激活。
 - insert:
     - id: workbench-skills
-      name: '@dsh-local/workbench-skills'
+      name: '@ai4a/workbench-skills'
       config: {}

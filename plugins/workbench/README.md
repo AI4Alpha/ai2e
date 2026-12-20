@@ -1,4 +1,4 @@
-# Workbench（@dsh-local/workbench）
+# Workbench（@ai4a/workbench）
 
 项目原生组合包。在 DSH「插件 → Workbench → 包含的组件」管理所有项目组件，包含 Workbench 技能；自身不注册侧栏或自定义 main 页面。各业务组件保留原有入口与配置。
 
@@ -43,7 +43,7 @@ DSH 公开的 `pluginNavigation` 只有 `openList()` 与 `openBundle(packageName
 
 业务 client 可选调用（不得将缺失服务加入自己的必需 inject）：
 
-`ctx.get('workbenchSettingsNavigation')?.openComponent('@dsh-local/experiment-board:main')`
+`ctx.get('workbenchSettingsNavigation')?.openComponent('@ai4a/experiment-board:main')`
 
 返回值是同步 boolean：只有 catalog 内原始 rowId、Workbench 聚合 key 的原生 row config 与共享设置 renderer 都存在、公开导航可用时才返回 true。缺少导航、未知 rowId、组件禁用/未加载、未接入共享 renderer 或配置区未声明均返回 false，不退回包总览冒充成功；调用方应提示先启用组件或重新加载后重试。已打开后 renderer 消失会在桥内显示同样恢复提示，绝不自动启用组件。
 
@@ -52,7 +52,7 @@ DSH 公开的 `pluginNavigation` 只有 `openList()` 与 `openBundle(packageName
 ```js
 ctx.slots.inject('workbench.component.settings', () => ctx.slots.register({
   name: 'workbench.component.settings',
-  key: '@dsh-local/experiment-board:main', // 原始 rowId；不加 Workbench 前缀
+  key: '@ai4a/experiment-board:main', // 原始 rowId；不加 Workbench 前缀
   locale: NS,
   inject: () => ({ ctx, connection, store }),
 }, InstallationConfig))

@@ -1,4 +1,4 @@
-# Workbench @dsh-local/workbench（Linear A4A-2151）：管理本仓库的其他插件。没有配置项。
+# Workbench @ai4a/workbench（Linear A4A-2151）：管理本仓库的其他插件。没有配置项。
 - insert:
-    - id: '@dsh-local/workbench:main'
-      name: '@dsh-local/workbench'
+    - id: '@ai4a/workbench:main'
+      name: '@ai4a/workbench'

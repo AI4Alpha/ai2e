@@ -1,5 +1,5 @@
 /**
- * 审核插件 Host 主行（Loader 行 `review`，name '@dsh-local/review'）：
+ * 审核插件 Host 主行（Loader 行 `review`，name '@ai4a/review'）：
  * - AI 工具 review_*（提交审核单、查询结果、通过后回报执行结果），通过共享服务 `ctx.review`（remote.js 行提供）拿到同一个 ReviewBoard，
  *   以 actor.kind='ai' 调用；没有通过/驳回工具，也不拦截任何现有操作；
  * - 初审：提交后在后台用模型读一遍并写入意见（宿主 llm 服务，按设置里选的 provider/model 路由；不需要对话、不需要父 Agent，
@@ -82,7 +82,7 @@ export function apply(ctx, rawConfig) {
           let active = true, bootstrap, external
           Promise.resolve().then(() => {
             const loader = scope.get('loader')
-            return typeof loader?.import === 'function' ? loader.import('@dsh-local/workbench-patches/approval-bootstrap') : import('@dsh-local/workbench-patches/approval-bootstrap')
+            return typeof loader?.import === 'function' ? loader.import('@ai4a/workbench-patches/approval-bootstrap') : import('@ai4a/workbench-patches/approval-bootstrap')
           }).then(({ attachDualChannelBootstrap }) => {
             if (!active || disposed) return
             const presentation = scope.get('approvalPresentation')

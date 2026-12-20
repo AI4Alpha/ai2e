@@ -41,17 +41,17 @@ test('arguments and dry run have zero side effects', FULL_REPO, async (t) => {
 })
 test('generated patch preserves original rows and config-board remote root; unique 20 native declarations', FULL_REPO, () => {
   const rows = plugins.flatMap(componentRows)
-  assert.equal(plugins.some((p) => p.name === '@dsh-local/polybot'), false, 'retired plugin is not installable through the catalog')
-  assert.equal(rows.some((r) => r.moduleName === '@dsh-local/polybot'), false)
+  assert.equal(plugins.some((p) => p.name === '@ai4a/polybot'), false, 'retired plugin is not installable through the catalog')
+  assert.equal(rows.some((r) => r.moduleName === '@ai4a/polybot'), false)
   assert.equal(rows.length, 20)
   assert.equal(new Set(rows.map((r) => r.rowId)).size, 20)
   const generated = buildComponents()
   assert.equal(generated, fs.readFileSync(new URL('../components.patch.yml', import.meta.url), 'utf8'))
   for (const p of plugins.filter((p) => !p.self && !p.optional)) assert.ok(generated.includes(fs.readFileSync(join(p.dir, 'cordis.patch.yml'), 'utf8').trimEnd()))
-  assert.match(generated, /- id: config-board-remote\n      name: '@dsh-local\/config-board\/remote'\n    - id: config-board/)
+  assert.match(generated, /- id: config-board-remote\n      name: '@ai4a\/config-board\/remote'\n    - id: config-board/)
   assert.equal((generated.match(/disabled: true/g) || []).length, 1, 'only the optional workbench-patches row ships disabled')
   assert.equal(plugins.some(p => p.id === 'backup-sync'), false, 'retired backup component is not installable')
-  assert.doesNotMatch(generated, /@dsh-local\/backup-sync/)
+  assert.doesNotMatch(generated, /@ai4a\/backup-sync/)
 })
 test('install repeat upgrade relink and reload preserve an existing user review skill byte-for-byte', async t => {
   const h = setup(t), dir = join(h.home, 'skills', 'review-policy'), file = join(dir, 'SKILL.md')
@@ -248,7 +248,7 @@ test('backup rollback recovers exact original selection and patch, pnpm can reco
 test('image-limits is a component row with its own settings; no bundle override of the built-in attachment store', () => {
   const image = plugins.find((p) => p.id === 'image-limits')
   if (!image) return
-  assert.deepEqual(componentRows(image), [{ rowId: 'image-limits', moduleName: '@dsh-local/image-limits' }])
+  assert.deepEqual(componentRows(image), [{ rowId: 'image-limits', moduleName: '@ai4a/image-limits' }])
   const text = buildComponents()
   assert.ok(!/^- id: attachment-local/m.test(text) && !/    - id: attachment-local/.test(text))
   const profile = { json: { dsh: { profile: {} } }, deps: {}, bundles: [SELF, '@deepseek-ai/dsh-base', image.name] }
@@ -257,7 +257,7 @@ test('image-limits is a component row with its own settings; no bundle override 
 
 test('Workbench is placed after bundles whose rows a component overrides, even when such a bundle was re-added later', () => {
   // No current component overrides another bundle's rows; a catalog entry with `after` stands in.
-  const withOverride = [...plugins, { id: 'override-example', name: '@dsh-local/override-example', after: ['dsh-mnemon'] }]
+  const withOverride = [...plugins, { id: 'override-example', name: '@ai4a/override-example', after: ['dsh-mnemon'] }]
   assert.deepEqual(misplacedTargets(['@deepseek-ai/dsh-base', SELF, 'dsh-mnemon'], plugins), [])
   const json = { dsh: { profile: { workbenchComposition: 1 } } }
   // An update re-adds dsh-mnemon at the end, behind Workbench: the override would be skipped.

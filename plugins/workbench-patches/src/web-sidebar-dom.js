@@ -4,15 +4,15 @@ import { createDomJournal } from './navigation.js';
 // Moves the Plugins row and the Toolbox footer button into the account panel. Host nodes are never
 // reparented and no host control is clicked; hidden rows are restored byte-for-byte on dispose.
 // What is checked, and why:
-//  - account: the Workbench component (@dsh-local/account, ours) is recognised by its module id and WORKBENCH_ACCOUNT_MARK,
+//  - account: the Workbench component (@ai4a/account, ours) is recognised by its module id and WORKBENCH_ACCOUNT_MARK,
 //    never by its bytes: it changes with this repository. The panel shape that readPanel checks is asserted next to its source.
 //  - sidebar: the native DSH sidebar is third-party code, so each supported DSH version lists the SHA-256 of its reviewed
 //    published script (registry trailer excluded; rc.4 also accepts the Workbench owner build of it). `sidebar: null` means
 //    "supported on develop, not yet pinned"; `npm run check:release` fails until every version is pinned, which is the
 //    review step of a release: measure the served script on a real host, verify the adapter there, then record the hash.
 // Published script of the rc.3 Workbench owner sidebar (maintenance/sidebar-owner-web.mjs): the served bytes of its client.js.
-export const WEB_OWNER_SIDEBAR_HASH = 'f4131dc820ed3c4ffcce4a90040ee689207eca9a40922592bc6b18edbbc73fd2';
-export const WEB_ACCOUNT_MODULE_ID = '@dsh-local/account';
+export const WEB_OWNER_SIDEBAR_HASH = 'cd1f2820b11ed5bc20b851f0c30365961f45f9f1c8da6c5a11962077210f82d8';
+export const WEB_ACCOUNT_MODULE_ID = '@ai4a/account';
 export const WORKBENCH_ACCOUNT_MARK = 'workbench-component:' + WEB_ACCOUNT_MODULE_ID;
 export const WEB_SOURCE_PROFILES = Object.freeze({
   // rc.5 host: the sidebar is the rc.3 Workbench owner build (the stock rc.5 sidebar is not reviewed and is refused).

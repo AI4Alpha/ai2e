@@ -9,7 +9,7 @@
 import { validateRiskThreshold, validateModelConcurrency } from './lib/risk-settings.js'
 import { REMOTE_METHODS, REMOTE_NO_INPUT, REMOTE_READ_METHODS, REMOTE_WRITE_METHODS } from './lib/remote-shape.js'
 
-export const PACKAGE = '@dsh-local/review'
+export const PACKAGE = '@ai4a/review'
 export const NAMESPACE = 'review'
 export const METHODS = REMOTE_METHODS
 export const READ_METHODS = REMOTE_READ_METHODS

@@ -20,10 +20,10 @@ const { ReviewPopup } = require('./popup-view');
 const { createPopupQueue } = require('./popup-queue');
 const { createPendingFeed } = require('./pending-feed');
 
-const PANEL_ID = '@dsh-local/review:board';
+const PANEL_ID = '@ai4a/review:board';
 const NS = 'dshLocal.review';
-const PKG = '@dsh-local/review';
-const WORKBENCH = '@dsh-local/workbench';
+const PKG = '@ai4a/review';
+const WORKBENCH = '@ai4a/workbench';
 const ROW_ID = 'review'; // cordis.patch.yml 里客户端行的 id
 const PENDING_REFRESH_MS = 60000;
 const TAB_DOT_POLL_MS = 20000;
@@ -121,7 +121,7 @@ module.exports = {
     const claims = createViewingClaims(dot);
     ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register({
       name: 'conversation.session.header.utilities',
-      id: '@dsh-local/review:tab-dot',
+      id: '@ai4a/review:tab-dot',
       order: 9999,
       inject: (sessionId) => ({ sessionId, dot, startTimer }),
     }, TabDotHost));
@@ -200,7 +200,7 @@ module.exports = {
     }, ReviewPage));
     ctx.slots.inject('conversation.view', () => ctx.slots.register({
       name: 'conversation.view',
-      id: '@dsh-local/review:workspace',
+      id: '@ai4a/review:workspace',
       order: 22,
       label: () => tBound('panel'),
       inject: (sessionId) => ({ sessionId }),

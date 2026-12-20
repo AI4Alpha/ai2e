@@ -1,6 +1,6 @@
 // Capability read model: stable identity only. Labels never merge different IDs.
-export const PANEL_GROUP = ['@dsh-local/experiment-board:board', '@dsh-local/config-board:board', '@dsh-local/monitor-panel:page', '@dsh-local/connector:page'];
-export const PANEL_ORDER = ['@dsh-local/workflow:page', 'mnemon', 'schedules', '@dsh-local/linear-agent:page'];
+export const PANEL_GROUP = ['@ai4a/experiment-board:board', '@ai4a/config-board:board', '@ai4a/monitor-panel:page', '@ai4a/connector:page'];
+export const PANEL_ORDER = ['@ai4a/workflow:page', 'mnemon', 'schedules', '@ai4a/linear-agent:page'];
 export function normalizeNavigation({ entries = [], mainIds = [] } = {}) {
   const main = new Set(mainIds), byId = new Map(), conflicts = new Set();
   for (const row of entries) {

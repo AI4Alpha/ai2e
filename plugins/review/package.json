@@ -1,5 +1,5 @@
 {
-  "name": "@dsh-local/review",
+  "name": "@ai4a/review",
   "version": "0.1.0",
   "private": true,
   "description": "审核插件：AI 提交审核单，用户在面板通过或驳回；通过后 AI 执行 commit、push、PR 合并、任务标记等原操作并回报。",

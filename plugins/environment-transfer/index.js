@@ -1,4 +1,4 @@
-// 环境迁移（@dsh-local/environment-transfer，Linear A4A-2226）：把本机 DSH 的插件机状态（profile 与本地插件）、
+// 环境迁移（@ai4a/environment-transfer，Linear A4A-2226）：把本机 DSH 的插件机状态（profile 与本地插件）、
 // 插件数据、工作区与对话导出为 tar.gz 迁移包，并在另一台机器导入；导入前写回滚包，导入后需要重启 DSH。
 // 路由都在 /api/environment-transfer/ 下，精确路由只对本人（owner）开放。
 import fs from 'node:fs'

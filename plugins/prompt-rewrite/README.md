@@ -1,4 +1,4 @@
-# 提示词改写（@dsh-local/prompt-rewrite）
+# 提示词改写（@ai4a/prompt-rewrite）
 
 发给模型的请求在出站前按规则替换文本。默认把 `DeepSeek Harness`（不分大小写）改成 `DSH`，用于提示词含该关键词时会被限流（429）的线路，例如 Gemini。
 

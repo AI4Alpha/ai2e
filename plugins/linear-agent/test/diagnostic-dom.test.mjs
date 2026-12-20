@@ -42,7 +42,7 @@ test('built diagnostic DOM follows delayed Host stages and disposes polling', as
     vm.runInNewContext(code, sandbox);
     const mod = loaded.factory(name => { assert.equal(name, 'react'); return React; });
     mod.apply({ effect(fn) { const d = fn(); if (d) disposers.push(d); }, locale: { register: () => () => {}, bind: () => key => key }, get() {}, layout: { panelInfo: { getSnapshot: () => ({}) }, selectPanel() {} }, slots: { inject(_name, fn) { fn(); }, register(opts, component) { registrations.set(opts.key || opts.id || opts.name, { opts, component }); return () => {}; } } });
-    const slot = registrations.get('@dsh-local/workbench#linear-agent'); assert.ok(slot);
+    const slot = registrations.get('@ai4a/workbench#linear-agent'); assert.ok(slot);
     const props = slot.opts.inject(); props.store.set({ data: state });
     root = require('react-dom/client').createRoot(document.getElementById('root'));
     await React.act(async () => root.render(React.createElement(slot.component, { ...props, view: 'page' })));

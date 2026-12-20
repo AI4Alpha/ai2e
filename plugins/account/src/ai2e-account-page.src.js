@@ -3,7 +3,7 @@
     /*@@MODULE ../ui-kit/src/wb-icons.js as WbIcons@@*/
     const ACCOUNT_ROUTE = 'api/ai2e.account';
     /** Panel id of the main page and its sidebar entry; Workbench navigation lists this id. */
-    const ACCOUNT_PANEL_ID = '@dsh-local/account:ai2e';
+    const ACCOUNT_PANEL_ID = '@ai4a/account:ai2e';
     const LOADING_REVEAL_MS = 300;
     const AWAIT_MS = 10 * 60_000;
     const AWAIT_POLL_MS = 15_000;

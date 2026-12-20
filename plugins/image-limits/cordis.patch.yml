@@ -2,4 +2,4 @@
 # 运行时把内置附件存储（attachment-local）的规范化长边上限改为设置值（默认 2000），停用时恢复原值。
 - insert:
     - id: image-limits
-      name: '@dsh-local/image-limits'
+      name: '@ai4a/image-limits'

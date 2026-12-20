@@ -24,7 +24,7 @@ function fixture({ version = '0.2.2', unknownIcon = false, fetch, rpc } = {}) {
   })
   const ctx = { effect(fn) { fn() }, locale: { register(ns, value) { if (ns === 'dshLocal.account') dictionaries = value }, bind() { return key => dictionaries.zh[key] }, subscribe() {}, getSnapshot() { return 0 } },
     connection: { rpc: { call: async (_path, action, params, signal) => ({ ok: true, value: await (rpc?.(action.split('/')[1], params.args, signal) || {}) }) } },
-    slots: { inject(name, fn) { injects.push(name); if (unknownIcon && name === 'settings.section.icon') throw Error('unknown slot'); scope = name; fn(); scope = null }, register(meta, render) { if (meta.id === '@dsh-local/account:ai2e' || meta.locale === 'ai2e-balance') return; entries.push({ meta, render, scope }) } },
+    slots: { inject(name, fn) { injects.push(name); if (unknownIcon && name === 'settings.section.icon') throw Error('unknown slot'); scope = name; fn(); scope = null }, register(meta, render) { if (meta.id === '@ai4a/account:ai2e' || meta.locale === 'ai2e-balance') return; entries.push({ meta, render, scope }) } },
   }
   plugin.apply(ctx)
   const global = entries.find(e => e.meta.name === 'settings.section')
