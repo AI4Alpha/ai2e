@@ -68,7 +68,7 @@ npm test
 npm run release    # 在 dist/ 生成 Release 用的安装包与 SHA256SUMS
 ```
 
-推送 `v<版本>` 标签后，GitHub Actions 检查、打包并创建 Release。各插件的 `client.js` 是提交在库里的构建产物，改了客户端源码要用该插件自己的构建脚本重新生成。
+推送 `v<版本>` 标签后，GitHub Actions 检查、打包，创建 Release 并发布到 npm（可信发布，不存令牌；同一版本重跑不会重复发布）。各插件的 `client.js` 是提交在库里的构建产物，改了客户端源码要用该插件自己的构建脚本重新生成。
 
 ## 许可
 

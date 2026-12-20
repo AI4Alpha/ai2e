@@ -1,11 +1,16 @@
 name: release
 
+# 推 v* 标签时：检查、打包，发布 GitHub Release，再发布到 npm。
+# npm 用可信发布（OIDC）认证，不存令牌；需要先在 npm 上为这个包登记本仓库的 release.yml。
+# 重跑同一个标签不会重复发布：Release 已存在时只覆盖附件，npm 上已有的版本跳过。
+
 on:
   push:
     tags: ['v*']
 
 permissions:
   contents: write
+  id-token: write
 
 jobs:
   release:
@@ -14,14 +19,31 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
+      - name: npm 版本（可信发布需要 11.5.1 以上）
+        run: npm install -g npm@^11.15.0 && npm --version
       - name: Tag matches package version
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
       - name: Check
         run: npm run check
       - name: Pack
         run: node scripts/release.mjs
-      - name: Publish release
+      - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.tgz dist/SHA256SUMS --title "$GITHUB_REF_NAME" --notes-file dist/RELEASE_NOTES.md
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/*.tgz dist/SHA256SUMS --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/*.tgz dist/SHA256SUMS --title "$GITHUB_REF_NAME" --notes-file dist/RELEASE_NOTES.md
+          fi
+      - name: Publish to npm
+        run: |
+          tarball="$(ls dist/*.tgz)"
+          name="$(tar -xzOf "$tarball" package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).name')"
+          version="${GITHUB_REF_NAME#v}"
+          if npm view "$name@$version" version --registry https://registry.npmjs.org > /dev/null 2>&1; then
+            echo "$name@$version 已在 npm 上，跳过"
+          else
+            npm publish "./$tarball" --access public --registry https://registry.npmjs.org
+          fi
