@@ -118,6 +118,19 @@ export function isChatModel(entry, catalogModel) {
   // Image-generation and review models named by an `image` / `review` segment (gemini-2.5-flash-image, codex-auto-review) carry no catalog marker.
   return !NON_CHAT_IDS.has(entry.id) && !NON_CHAT_ID_SEGMENT.test(entry.id)
 }
+/**
+ * Replace an older version's window override without catalog or platform facts: a chat model gets the current
+ * override, a model known to be non-chat loses it. Any other window is kept. Returns the input when nothing changes.
+ */
+export function replaceLegacyWindows(models) {
+  if (!models.some(model => LEGACY_CHAT_CONTEXT_WINDOWS.has(model?.contextWindow))) return models
+  return models.map(model => {
+    if (!LEGACY_CHAT_CONTEXT_WINDOWS.has(model?.contextWindow)) return model
+    if (isChatModel(model)) return { ...model, contextWindow: CHAT_CONTEXT_WINDOW }
+    const { contextWindow, ...rest } = model
+    return rest
+  })
+}
 /** Translate pi-ai's actual per-model thinkingLevelMap, never a universal max. */
 export function reasoningEffortsOf(model) {
   if (!model.reasoning) return false

@@ -661,3 +661,20 @@ test('new route uses installed per-model effort map and 600K policy', async () =
   assert.equal(models[2].contextWindow, undefined)
   resetCatalogCache()
 })
+
+test('sync drops the old 60M override on routes it cannot classify: group no longer listed, or key binding unknown', async () => {
+  resetCatalogCache()
+  const old = () => [{ id: 'gemini-2.5-flash', name: 'gemini-2.5-flash', contextWindow: 60000000 }, { id: 'gemini-2.5-flash-image', name: 'Image', contextWindow: 60000000 }, { id: 'kept', name: 'kept', contextWindow: 272000 }]
+  const f = fixture({ serverKeys: [{ id: 70, name: 'DSH · test', group_id: 52, status: 'active' }, { id: 71, name: 'renamed on site', group_id: 53, status: 'active' }] })
+  const listed = routeKey(52), unbound = routeKey(53)
+  f.providers[listed] = { displayName: 'AI2E · test', api: 'google-generative-ai', baseURL: BASE, apiKeyEnv: 'ACCOUNT_S2A_52_API_KEY', models: old() }
+  f.providers[unbound] = { displayName: 'AI2E · other', api: 'anthropic-messages', baseURL: BASE, apiKeyEnv: 'ACCOUNT_S2A_53_API_KEY', models: old() }
+  await f.routes.syncFromServer()
+  for (const route of [listed, unbound]) {
+    const p = f.providers[route]
+    assert.deepEqual(p.models, [{ id: 'gemini-2.5-flash', name: 'gemini-2.5-flash', contextWindow: 600000 }, { id: 'gemini-2.5-flash-image', name: 'Image' }, { id: 'kept', name: 'kept', contextWindow: 272000 }])
+    assert.equal(p.api === 'google-generative-ai' || p.api === 'anthropic-messages', true)
+  }
+  assert.equal(f.providers[listed].apiKeyEnv, 'ACCOUNT_S2A_52_API_KEY')
+  resetCatalogCache()
+})

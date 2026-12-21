@@ -6,7 +6,7 @@
 // deleted on ai2e takes its route with it (`sync`). Signing out keeps both.
 import { randomUUID } from 'node:crypto'
 import { AccountError, accountFetch, fail, mcpClient } from './oauth.js'
-import { enrichModels, fetchCodexWindows, loadCodexWindows } from './model-catalog.js'
+import { enrichModels, fetchCodexWindows, loadCodexWindows, replaceLegacyWindows } from './model-catalog.js'
 
 export const SETTINGS_NS = 'llm-pi-ai'
 const MAX_GROUPS = 10
@@ -494,21 +494,30 @@ export class ModelRoutes {
     if (ops.length) await owned.settings.mutate(SETTINGS_NS, ops, owned.revision)
     return renamed
   }
-  /** Refresh bound routes without revealing keys or replacing local transport/auth settings. */
+  /**
+   * Refresh bound routes without revealing keys or replacing local transport/auth settings. A route the refresh
+   * cannot classify (key binding unknown, or its group no longer listed) still drops an older version's window override.
+   */
   async refreshModelMetadata(keys, bindings) {
     const owned = this.ownedRoutes()
     if (!owned) return
     const live = new Map(keys.filter(key => key.status === 'active').map(key => [key.id, key]))
-    const candidates = [...bindings].filter(([route, id]) => live.has(id) && Array.isArray(owned.routes[route]?.models))
-    if (!candidates.length) return
-    const groups = await this.withMcp(mcp => this.listGroups(mcp))
-    const platforms = new Map(groups.map(group => [group.id, group.platform]))
+    const inactive = new Set(keys.filter(key => key?.status === 'inactive').map(key => key.id))
+    // Routes about to be removed (key gone or switched off on the site) are left alone.
+    const kept = [...bindings].filter(([route, id]) => id !== undefined && !inactive.has(id) && Array.isArray(owned.routes[route]?.models))
+    if (!kept.length) return
+    let platforms
+    if (kept.some(([, id]) => live.has(id))) {
+      const groups = await this.withMcp(mcp => this.listGroups(mcp))
+      platforms = new Map(groups.map(group => [group.id, group.platform]))
+    }
     const ops = []
-    for (const [route, id] of candidates) {
+    for (const [route, id] of kept) {
       const provider = owned.routes[route]
-      const platform = platforms.get(live.get(id).groupId ?? groupOfRoute(route))
-      if (!platform) continue
-      const models = await enrichModels(provider.models, platform, provider.api, this.catalog, platform === 'openai' ? await this.codexWindows() : undefined)
+      const platform = live.has(id) ? platforms.get(live.get(id).groupId ?? groupOfRoute(route)) : undefined
+      const models = platform
+        ? await enrichModels(provider.models, platform, provider.api, this.catalog, platform === 'openai' ? await this.codexWindows() : undefined)
+        : replaceLegacyWindows(provider.models)
       if (JSON.stringify(models) !== JSON.stringify(provider.models)) ops.push({ op: 'set', path: ['providers', route, 'models'], value: models })
     }
     if (ops.length) await owned.settings.mutate(SETTINGS_NS, ops, owned.revision)
