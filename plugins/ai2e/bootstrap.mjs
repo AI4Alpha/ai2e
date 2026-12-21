@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// 一步链接全部 Workbench 组件并迁移为原生组合包，并补装缺失的默认第三方插件；带补丁的 Web 固定基线仅显式选择时安装。
-// 凭据不改动。管理在 DSH 插件 Workbench 详情。
+// 一步链接全部 ai2e 组件并迁移为原生组合包，并补装缺失的默认第三方插件；带补丁的 Web 固定基线仅显式选择时安装。
+// 凭据不改动。管理在 DSH 插件 ai2e 详情。
 // 子进程用参数数组、不经 shell，带超时与输出上限；改 package.json 前备份；不读取、不写入任何凭据。
-//   node plugins/workbench/bootstrap.mjs [--dry-run] [--uninstall] [--profile desktop] [--dsh-home <目录>] [--pnpm <路径>]
-//   node plugins/workbench/bootstrap.mjs --reload <插件目录名,...>   开发用：从插件列表去掉再加回，让 DSH 重新加载
+//   node plugins/ai2e/bootstrap.mjs [--dry-run] [--uninstall] [--profile desktop] [--dsh-home <目录>] [--pnpm <路径>]
+//   node plugins/ai2e/bootstrap.mjs --reload <插件目录名,...>   开发用：从插件列表去掉再加回，让 DSH 重新加载
 import fs from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -18,10 +18,10 @@ import { backupBeside, dshHomeOf, findPnpm, pluginState, ProfileError, readProfi
 export const SELF = '@ai4a/ai2e'
 
 export const USAGE = [
-  '用法：node plugins/workbench/bootstrap.mjs [选项]',
-  '  （无选项）            把 Workbench 插件链接并登记到 profile；一步链接全部组件，在 DSH 插件 Workbench 详情管理；并补装缺失的默认第三方插件',
+  '用法：node plugins/ai2e/bootstrap.mjs [选项]',
+  '  （无选项）            把 ai2e 插件链接并登记到 profile；一步链接全部组件，在 DSH 插件 ai2e 详情管理；并补装缺失的默认第三方插件',
   '  --dry-run             只列出将做的改动，不修改任何文件',
-  '  --uninstall           从 profile 移除 Workbench 插件（停止整组组件，保留数据和配置）',
+  '  --uninstall           从 profile 移除 ai2e 插件（停止整组组件，保留数据和配置）',
   '  --reload <列表>       开发用：从插件列表去掉、等待、按原位置加回，让 DSH 重新加载这些插件（目录名或包名）',
   '  --reload-wait <秒>    --reload 去掉与加回之间的等待（默认 3）',
   '  --skip-default-third-party  不补装默认第三方插件（清单见 third-party-baseline.json；已装的任何版本本来就不动）',
@@ -108,9 +108,9 @@ export async function run(argv, io = {}) {
     const built = fs.readFileSync(join(self.dir, 'components.patch.yml'), 'utf8')
     if (built !== buildComponents(plugins)) {
       const changed = plugins.filter((p) => !p.self && !built.includes(buildComponents([p]).split('\n').slice(1).join('\n').trim())).map((p) => p.id)
-      throw new ProfileError('聚合组件清单待重建：' + (changed.join('、') || '组件顺序或清单已变化') + '。运行 node plugins/workbench/build.mjs。')
+      throw new ProfileError('聚合组件清单待重建：' + (changed.join('、') || '组件顺序或清单已变化') + '。运行 node plugins/ai2e/build.mjs。')
     }
-    out('Workbench · profile ' + opts.profile + (opts.dryRun ? '\n预览模式（--dry-run）：不修改任何文件。' : ''))
+    out('ai2e · profile ' + opts.profile + (opts.dryRun ? '\n预览模式（--dry-run）：不修改任何文件。' : ''))
     const backup = () => {
       if (!backups.length) {
         backups = backupBeside(profileDir, (io.now || (() => new Date()))())
@@ -136,7 +136,7 @@ export async function run(argv, io = {}) {
     if (opts.reload) {
       for (const id of opts.reload) if (!plugins.some((p) => p.id === id || p.name === id)) throw new UsageError('本仓库没有插件 ' + id)
       if (!profile.bundles.includes(SELF) || profile.json.dsh.profile.workbenchComposition !== 1) throw new ProfileError('请先运行 bootstrap 完成聚合安装。')
-      out('重新加载整个 Workbench 组合包；不改变组件开关，不重新插入子包。')
+      out('重新加载整个 ai2e 组合包；不改变组件开关，不重新插入子包。')
       if (opts.dryRun) return 0
       backup()
       writeBundles(profileDir, (b) => b.filter((n) => n !== SELF))
@@ -147,10 +147,10 @@ export async function run(argv, io = {}) {
     }
     if (opts.uninstall) {
       const s = pluginState(profileDir, profile, self)
-      if (s.spec && !s.specMatches) { out('Workbench 不是本仓库的链接，未处理。'); return 0 }
+      if (s.spec && !s.specMatches) { out('ai2e 不是本仓库的链接，未处理。'); return 0 }
       const selected = profile.bundles.some((n) => own.has(n))
       if (!selected && !s.spec) { out('未安装，无改动。'); return 0 }
-      out('移除 Workbench 组合包选择和本包链接，停止整组；组件依赖、数据、配置、凭据与第三方补丁保留。')
+      out('移除 ai2e 组合包选择和本包链接，停止整组；组件依赖、数据、配置、凭据与第三方补丁保留。')
       if (opts.dryRun) return 0
       backup()
       writeBundles(profileDir, (b) => b.filter((n) => !own.has(n)))
@@ -172,19 +172,19 @@ export async function run(argv, io = {}) {
     if (defaults) out('默认第三方插件：已装 ' + defaults.reuse.length + '（不改动）；将安装 ' + (defaults.missing.map(p => p.name + '@' + p.version).join('、') || '无') + (defaults.skipped.length ? '；未处理 ' + defaults.skipped.map(s => s.name + '（' + s.reason + '）').join('、') : '') + '。')
     const plan = compositionPlan(profile, plugins)
     const misplaced = misplacedTargets(profile.bundles, plugins)
-    if (misplaced.length) out('组合包顺序：' + misplaced.join('、') + ' 排在 Workbench 之后（多半是更新后被重新加到末尾），组件对它的覆盖不会生效；将把 Workbench 移到它后面，之后需重启 DSH。')
+    if (misplaced.length) out('组合包顺序：' + misplaced.join('、') + ' 排在 ai2e 之后（多半是更新后被重新加到末尾），组件对它的覆盖不会生效；将把 ai2e 移到它后面，之后需重启 DSH。')
     if (third) plan.bundles.push(...third.bundles)
     if (defaults?.bundles.length) { plan.bundles.push(...defaults.bundles.filter(n => !plan.bundles.includes(n))); plan.changed = true }
     const originalPatch = readPatch(profileDir)
     const nextPatch = migratedPatch(originalPatch, plan)
     const toLink = plugins.filter((p) => { const s = pluginState(profileDir, profile, p); return !s.specMatches || !s.linked })
-    out('组件：' + plugins.length + ' 包 / ' + plugins.flatMap((p) => componentRowsForCount(p)).length + ' 行；仅选择 Workbench。')
+    out('组件：' + plugins.length + ' 包 / ' + plugins.flatMap((p) => componentRowsForCount(p)).length + ' 行；仅选择 ai2e。')
     out('待链接：' + (toLink.map((p) => p.id).join('、') || '无'))
     out('迁移开关：保留旧禁用行 ' + plan.after.length + '，保留已选可选行 ' + plan.before.length + '；原有覆盖保留。')
     // Renamed components: the old package's link points at a directory that no longer exists.
     const stale = staleLegacyDeps(profileDir, profile, plugins)
     if (stale.length) out('已改名组件的旧链接将移除：' + stale.join('、'))
-    if (!third && !defaults?.args.length && !plan.changed && !toLink.length && !stale.length && nextPatch === originalPatch) { out('无改动：Workbench 已安装。'); return finish() }
+    if (!third && !defaults?.args.length && !plan.changed && !toLink.length && !stale.length && nextPatch === originalPatch) { out('无改动：ai2e 已安装。'); return finish() }
     if (opts.dryRun) { out('预览结束；去掉 --dry-run 执行。'); return third ? 0 : finish() }
     const addArgs = [...toLink.map(p => 'link:' + p.dir), ...(third?.args || []), ...(defaults?.args || [])]
     const invocation = addArgs.length ? pnpm() : null
@@ -235,7 +235,7 @@ export async function run(argv, io = {}) {
     // Patch first, marker last: failed commits restore all three files below.
     if (nextPatch !== originalPatch) savePatch(profileDir, nextPatch)
     ;(io.writeManifest || writeManifest)(profileDir, (pkg) => { pkg.dsh.profile.bundles = plan.bundles; pkg.dsh.profile.workbenchComposition = 1 })
-    out(third ? 'Workbench 组件与第三方包安装完成；补丁状态另行核对（未请求应用补丁时可能仍未就绪）。' : '完成：在 DSH「插件 → Workbench → 包含的组件」启停组件；Workbench 不占左侧栏。')
+    out(third ? 'ai2e 组件与第三方包安装完成；补丁状态另行核对（未请求应用补丁时可能仍未就绪）。' : '完成：在 DSH「插件 → ai2e → 包含的组件」启停组件；ai2e 不占左侧栏。')
     return finish()
   } catch (error) {
     if (backups.length) {
@@ -263,7 +263,7 @@ export async function run(argv, io = {}) {
         if (saved) { fs.copyFileSync(saved, dest); fs.chmodSync(dest, 0o600) }
         else if (fs.existsSync(dest)) fs.unlinkSync(dest)
       })
-      for (const link of links) restore('Workbench 组件链接', () => {
+      for (const link of links) restore('ai2e 组件链接', () => {
         // Only restore symlink entries owned by this operation; never delete an existing package directory.
         let stat
         try { stat = fs.lstatSync(link.path) } catch (error) { if (error.code !== 'ENOENT') throw error }

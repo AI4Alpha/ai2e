@@ -1,4 +1,4 @@
-// Modules this component uses but does not ship. Workbench links components
+// Modules this component uses but does not ship. ai2e links components
 // with `link:`, which installs no dependencies of their own, so they are
 // resolved from the running DSH installation first and from the repository
 // (tests, standalone checks) last.

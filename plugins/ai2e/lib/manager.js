@@ -1,4 +1,4 @@
-// Workbench 插件管理：本仓库插件的状态、安装、更新、重新加载、启用/停用、卸载、第三方补丁、备份与还原。
+// ai2e 插件管理：本仓库插件的状态、安装、更新、重新加载、启用/停用、卸载、第三方补丁、备份与还原。
 // 包操作优先走宿主 pluginManager 服务（installBundle link:、setBundleEnabled、removeBundle）；服务不可用时直接在 profile 目录
 // 运行 pnpm 并改 dsh.profile.bundles。宿主没有备份/还原接口，备份与还原由本模块完成。只对本仓库的插件操作。
 import { createHash, randomUUID } from 'node:crypto'
@@ -363,7 +363,7 @@ export class WorkbenchManager {
     if (PLUGIN_OPS.has(op)) {
       const p = this.discover().find((x) => x.id === args.id)
       if (!p) return { code: 'unknown-plugin', message: '本仓库没有插件 ' + args.id }
-      if (p.self) return { code: 'self', message: 'Workbench 不能在自己的页面里修改自己' }
+      if (p.self) return { code: 'self', message: 'ai2e 不能在自己的页面里修改自己' }
     }
     if (op !== 'applyPatches' && op !== 'restore' && !this.backend()) return { code: 'no-backend', message: '宿主插件管理服务不可用，也找不到 pnpm' }
     return null

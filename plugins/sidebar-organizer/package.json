@@ -1,7 +1,7 @@
 {
   "name": "dsh-sidebar-organizer",
   "version": "0.11.2",
-  "description": "DSH 七区域布局整理器（上游 TLEWA/dsh-sidebar-organizer 0.11.2，MIT），随 Workbench 一并安装；Workbench 侧栏接管时不再整理左侧栏，设置页复用 Workbench 控件与原生配置入口。",
+  "description": "DSH 七区域布局整理器（上游 TLEWA/dsh-sidebar-organizer 0.11.2，MIT），随 ai2e 一并安装；ai2e 侧栏接管时不再整理左侧栏，设置页复用 ai2e 控件与原生配置入口。",
   "private": true,
   "type": "module",
   "license": "MIT",

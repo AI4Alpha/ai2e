@@ -30,7 +30,7 @@ function createStore(initial) {
 const INITIAL_ROUTE = { name: 'list', status: 'pending', type: '', workspaceId: '', keyword: '', source: '', risk: '' };
 
 // props: { api, tBound, refreshPending(), routeStore, scoped?, ad? }
-// ad（Linear FDE-8）：{ slot() → Workbench AdSlot 组件或 null, placement, listOnly? }；只有侧栏主页面与会话「审核」标签传入，
+// ad（Linear FDE-8）：{ slot() → ai2e AdSlot 组件或 null, placement, listOnly? }；只有侧栏主页面与会话「审核」标签传入，
 // 右侧栏面板与设置页不传。AdSlot 没有内容时渲染 null，所以放在内容末尾，出现时不推动上方内容。
 // 路由放在 apply() 持有的 store 里：切换到别的面板再回来，位置还在。
 function ReviewPage(props) {

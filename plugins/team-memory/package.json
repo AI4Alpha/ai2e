@@ -2,7 +2,7 @@
   "name": "@ai4a/team-memory",
   "version": "0.1.0",
   "private": true,
-  "description": "Workbench 记忆：接入自部署的 cognee（cognee-ai4a），提供个人全局、个人项目、项目、团队四种记忆；每轮自动召回，AI 工具检索与存入，左侧栏「记忆」页面（也在「设置 → 记忆」与插件详情的配置页）浏览、搜索与管理成员（Linear A4A-2320）。",
+  "description": "ai2e 记忆：接入自部署的 cognee（cognee-ai4a），提供个人全局、个人项目、项目、团队四种记忆；每轮自动召回，AI 工具检索与存入，左侧栏「记忆」页面（也在「设置 → 记忆」与插件详情的配置页）浏览、搜索与管理成员（Linear A4A-2320）。",
   "type": "module",
   "license": "Apache-2.0",
   "engines": {

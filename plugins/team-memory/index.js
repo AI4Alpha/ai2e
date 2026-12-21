@@ -1,5 +1,5 @@
 /**
- * Workbench 记忆 Host 入口（@ai4a/team-memory，Linear A4A-2320）。
+ * ai2e 记忆 Host 入口（@ai4a/team-memory，Linear A4A-2320）。
  * 接入自部署的 cognee 定制版（cognee-ai4a），提供四种记忆：个人全局、个人项目、项目、团队。
  * - 每轮第一步带上个人全局记忆（常驻）并按会话所在项目自动召回（agent/pre-step），超时或服务不可达时跳过召回，
  *   常驻记忆改用最近一次完整读取的本地副本（$DSH_HOME/team-memory），对话照常进行；插件加载和每个新对话开始时预读常驻记忆；

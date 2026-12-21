@@ -560,23 +560,23 @@ window.__ModuleLoader__.load({
       };
     }
 
-    // Version-locked adapter for a native DSH sidebar plus the Workbench account component's panel (web: 0.2.2-rc.3 and 0.2.2-rc.5,
+    // Version-locked adapter for a native DSH sidebar plus the ai2e account component's panel (web: 0.2.2-rc.3 and 0.2.2-rc.5,
     // desktop: 0.2.1-rc.4, where the official account module is disabled by that component).
     // Moves the Plugins row and the Toolbox footer button into the account panel. Host nodes are never
     // reparented and no host control is clicked; hidden rows are restored byte-for-byte on dispose.
     // What is checked, and why:
-    //  - account: the Workbench component (@ai4a/account, ours) is recognised by its module id and WORKBENCH_ACCOUNT_MARK,
+    //  - account: the ai2e component (@ai4a/account, ours) is recognised by its module id and WORKBENCH_ACCOUNT_MARK,
     //    never by its bytes: it changes with this repository. The panel shape that readPanel checks is asserted next to its source.
     //  - sidebar: the native DSH sidebar is third-party code, so each supported DSH version lists the SHA-256 of its reviewed
-    //    published script (registry trailer excluded; rc.4 also accepts the Workbench owner build of it). `sidebar: null` means
+    //    published script (registry trailer excluded; rc.4 also accepts the ai2e owner build of it). `sidebar: null` means
     //    "supported on develop, not yet pinned"; `npm run check:release` fails until every version is pinned, which is the
     //    review step of a release: measure the served script on a real host, verify the adapter there, then record the hash.
-    // Published script of the rc.3 Workbench owner sidebar (maintenance/sidebar-owner-web.mjs): the served bytes of its client.js.
+    // Published script of the rc.3 ai2e owner sidebar (maintenance/sidebar-owner-web.mjs): the served bytes of its client.js.
     const WEB_OWNER_SIDEBAR_HASH = 'cd1f2820b11ed5bc20b851f0c30365961f45f9f1c8da6c5a11962077210f82d8';
     const WEB_ACCOUNT_MODULE_ID = '@ai4a/account';
     const WORKBENCH_ACCOUNT_MARK = 'workbench-component:' + WEB_ACCOUNT_MODULE_ID;
     const WEB_SOURCE_PROFILES = Object.freeze({
-      // rc.5 host: the sidebar is the rc.3 Workbench owner build (the stock rc.5 sidebar is not reviewed and is refused).
+      // rc.5 host: the sidebar is the rc.3 ai2e owner build (the stock rc.5 sidebar is not reviewed and is refused).
       '0.2.2-rc.5': Object.freeze({ sidebar: Object.freeze([WEB_OWNER_SIDEBAR_HASH]), account: Object.freeze([WORKBENCH_ACCOUNT_MARK]) }),
       '0.2.2-rc.3': Object.freeze({ sidebar: Object.freeze(['301a6f64473236589323616ffa17112e347fe2b18348a936ad011e1b29450152', WEB_OWNER_SIDEBAR_HASH]), account: Object.freeze([WORKBENCH_ACCOUNT_MARK]) }),
       '0.2.1-rc.4': Object.freeze({ sidebar: Object.freeze(['8472b314b0025065659e2b0522f38439bb3a71ac071a76497a5e0d87128640f7', '318f2442d7cceb9a66cb426f09f310b57495304a025313b14c0144d833cea13c']), account: Object.freeze([WORKBENCH_ACCOUNT_MARK]) }),
@@ -875,7 +875,7 @@ window.__ModuleLoader__.load({
       };
     }
 
-    // The "面板 / Panels" group of the Workbench owner sidebar (web rc.3, desktop rc.4) is a menu button: the panels inside it only
+    // The "面板 / Panels" group of the ai2e owner sidebar (web rc.3, desktop rc.4) is a menu button: the panels inside it only
     // render their icons, and so their dots, while the menu is open. A panel with something new publishes the tone of its dot through the
     // 'workbenchPanelDots' service (set(panelId, tone | null)); this adapter shows the highest tone of the group's panels as one dot on the
     // group's own glyph. It reads nothing from the panels' DOM and only adds one element it owns next to the glyph, removed on dispose.
@@ -1101,7 +1101,7 @@ window.__ModuleLoader__.load({
     }
 
     return { registerSettingsIcon }; })();
-    // Shared control styles for Workbench plugins. ES module without imports: a plugin build inlines it with
+    // Shared control styles for ai2e plugins. ES module without imports: a plugin build inlines it with
     // /*@@MODULE ../ui-kit/src/wb-css.js as WbCss@@*/ and puts WbCss.WB_CSS into its <style>.
     // Only host --dsw-alias-* tokens, so light and dark themes follow the host. Radius 6px (controls) / 10px (menus) are literals.
     const WB_CSS = `
@@ -1168,7 +1168,7 @@ window.__ModuleLoader__.load({
     @media (prefers-reduced-motion:reduce){.wb-btn,.wb-icon-btn,.wb-input,.wb-select,.wb-switch,.wb-switch::after{transition:none}}
     `;
 
-    // WbSelect: a self-drawn select (combobox trigger + listbox popup) shared by Workbench plugins.
+    // WbSelect: a self-drawn select (combobox trigger + listbox popup) shared by ai2e plugins.
     // ES module without imports: a plugin build inlines it with /*@@MODULE ../ui-kit/src/wb-select.js as WbSelectKit@@*/ and calls
     // WbSelectKit.createWbSelect(React) once. It uses nothing but the React handed in (createElement and hooks), no react-dom.
     //
@@ -1505,15 +1505,15 @@ window.__ModuleLoader__.load({
     const isChinese = () => /^zh/i.test(document.documentElement?.lang || '');
     const namingCopy = {
       title: ['Worktree 命名模型', 'Worktree naming model'], provider: ['提供方', 'Provider'], model: ['模型', 'Model'], level: ['推理强度', 'Reasoning effort'],
-      session: ['跟随当前对话', 'Follow current conversation'], follow: ['跟随全局默认模型', 'Follow Workbench default model'], globalNow: ['当前全局默认：', 'Current default: '],
-      'global-unset': ['尚未设置全局默认模型，Worktree 将使用原生名称。请在「插件 → Workbench」设置，或取消勾选并在这里单独选择。', 'No Workbench default model is set, so Worktrees use native names. Set one in Plugins → Workbench, or clear this option and choose a model here.'], lowest: ['最低可用', 'Lowest available'], choose: ['请选择', 'Select'],
-      tabNaming: ['命名模型', 'Naming model'], tabMaintenance: ['补丁维护', 'Patch maintenance'], settings: ['Workbench补丁', 'Workbench patches'], undo: ['撤销', 'Undo'],
+      session: ['跟随当前对话', 'Follow current conversation'], follow: ['跟随全局默认模型', 'Follow ai2e default model'], globalNow: ['当前全局默认：', 'Current default: '],
+      'global-unset': ['尚未设置全局默认模型，Worktree 将使用原生名称。请在「插件 → ai2e」设置，或取消勾选并在这里单独选择。', 'No ai2e default model is set, so Worktrees use native names. Set one in Plugins → ai2e, or clear this option and choose a model here.'], lowest: ['最低可用', 'Lowest available'], choose: ['请选择', 'Select'],
+      tabNaming: ['命名模型', 'Naming model'], tabMaintenance: ['补丁维护', 'Patch maintenance'], settings: ['ai2e 补丁', 'ai2e patches'], undo: ['撤销', 'Undo'],
       save: ['保存', 'Save'], reset: ['恢复默认', 'Restore defaults'], retry: ['重试', 'Retry'], saved: ['已保存', 'Saved'],
       loading: ['正在读取…', 'Loading…'], gone: ['（不可用）', ' (unavailable)'], empty: ['此提供方没有可用的文本模型。', 'This provider has no available text models.'],
       'auth-required': ['会话认证已失效。重新打开已登录的 DSH 页面后再试。', 'Your session expired. Reopen the authenticated DSH page.'],
       forbidden: ['仅主机所有者可修改此设置。请使用所有者会话。', 'Only the Host owner can change this setting. Use the owner session.'],
-      'route-missing': ['命名设置尚未加载。请在「插件 → Workbench」启用或重新加载「Workbench 补丁」，然后刷新页面。', 'Naming settings are not loaded. Enable or reload Workbench Patches in Plugins → Workbench, then refresh.'],
-      'component-unavailable': ['Workbench 补丁正在重新加载，请稍后重试。', 'Workbench Patches is reloading. Retry shortly.'],
+      'route-missing': ['命名设置尚未加载。请在「插件 → ai2e」启用或重新加载「ai2e 补丁」，然后刷新页面。', 'Naming settings are not loaded. Enable or reload ai2e patches in Plugins → ai2e, then refresh.'],
+      'component-unavailable': ['ai2e 补丁正在重新加载，请稍后重试。', 'ai2e patches is reloading. Retry shortly.'],
       'llm-unavailable': ['模型服务未就绪；可以恢复默认设置。', 'Model service is unavailable. You can still restore defaults.'],
       'providers-failed': ['未能读取提供方。请重试。', 'Providers could not be loaded. Retry.'],
       'no-providers': ['请先在「设置 → 模型」启用至少一个提供方，然后重试。', 'Enable a provider in Settings → Models, then retry.'],
@@ -1527,7 +1527,7 @@ window.__ModuleLoader__.load({
       'unsupported-host': ['此 DSH 版本暂不支持自动命名；Worktree 仍使用原生名称。', 'This DSH version uses native Worktree names.'],
       'forge-unavailable': ['请在「插件」启用 Forge；启用前不会应用命名设置。', 'Enable Forge in Plugins to apply these naming settings.'],
       'host-starting': ['宿主仍在加载。加载完成后重试。', 'The Host is starting. Retry after it finishes.'],
-      unavailable: ['自动命名未能加载。请重新加载 Workbench 补丁。', 'Automatic naming did not load. Reload Workbench Patches.'],
+      unavailable: ['自动命名未能加载。请重新加载 ai2e 补丁。', 'Automatic naming did not load. Reload ai2e patches.'],
       disabled: ['自动命名已关闭；Worktree 仍使用原生名称。', 'Automatic naming is disabled. Worktrees use native names.'],
     };
     const namingText = key => namingCopy[key]?.[isChinese() ? 0 : 1] ?? '';
@@ -1742,11 +1742,11 @@ window.__ModuleLoader__.load({
     }
     function Settings() {
       const [status, setStatus] = React.useState(null), [error, setError] = React.useState('');
-      React.useEffect(() => { let disposed = false; read().then(s => { if (!disposed) setStatus(s); }).catch(() => { if (!disposed) setError('读取失败；请确认Workbench补丁组件已启用。'); }); return () => { disposed = true; }; }, []);
+      React.useEffect(() => { let disposed = false; read().then(s => { if (!disposed) setStatus(s); }).catch(() => { if (!disposed) setError('读取失败；请确认 ai2e 补丁组件已启用。'); }); return () => { disposed = true; }; }, []);
       return h('section', { 'data-workbench-patches-settings': true },
         h('div', { role: 'status', style: { minHeight: 20 } }, error),
         status ? h(React.Fragment, null,
-          h('details', { open: true }, h('summary', null, 'workbench:DSH补丁'), h('p', null, status.supported ? '意见反馈入口隐藏：随Workbench补丁运行时启停。' : '仅desktop支持运行时适配。')),
+          h('details', { open: true }, h('summary', null, 'ai2e:DSH补丁'), h('p', null, status.supported ? '意见反馈入口隐藏：随 ai2e 补丁运行时启停。' : '仅desktop支持运行时适配。')),
           ...status.patches.map(row => h('details', { key: row.pkg }, h('summary', null, row.title + ' · ' + (STATES[row.state] || row.state)), h('p', null, row.pkg + ' · 目标 ' + row.version + (row.installed ? ' · 已装 ' + row.installed : '')), row.files ? h('ul', null, ...row.files.map(file => h('li', { key: file.file }, file.file + ' · ' + file.state))) : null)),
           h('p', null, status.note),
           h('pre', { style: { whiteSpace: 'pre-wrap' } }, status.command + ' --check\n' + status.command + '\n' + status.command + ' --revert')) : null);
@@ -1813,7 +1813,7 @@ window.__ModuleLoader__.load({
       const SettingsEntry = ({ view }) => view === 'summary' ? null : h(PatchSettings);
       for (const key of ['@ai4a/ai2e#' + ROW, '@ai4a/workbench-patches#' + ROW]) ctx.slots.inject('plugins.row.config', () => ctx.slots.register({ name: 'plugins.row.config', key }, SettingsEntry));
       ctx.slots.inject('workbench.component.settings', () => ctx.slots.register({ name: 'workbench.component.settings', key: ROW }, SettingsEntry));
-      ctx.slots.inject('settings.section', () => ctx.slots.register({ name: 'settings.section', id: '@ai4a/workbench-patches', order: 190, label: () => /^zh/i.test(document.documentElement?.lang || '') ? 'Workbench补丁' : 'Workbench patches' }, SettingsEntry));
+      ctx.slots.inject('settings.section', () => ctx.slots.register({ name: 'settings.section', id: '@ai4a/workbench-patches', order: 190, label: () => /^zh/i.test(document.documentElement?.lang || '') ? 'ai2e 补丁' : 'ai2e patches' }, SettingsEntry));
       SettingsIcons.registerSettingsIcon(ctx, '@ai4a/workbench-patches', SettingsPatchIcon);
     } };
   },

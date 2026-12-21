@@ -30,11 +30,11 @@ function setup(t, opts = {}) {
   t.after(() => fs.rmSync(h.home, { recursive: true, force: true }))
   // 引导脚本已装好 Workbench 自己
   const pkg = readPkg(h.dir)
-  pkg.dependencies[SELF] = 'link:' + byId('workbench').dir
+  pkg.dependencies[SELF] = 'link:' + byId('ai2e').dir
   pkg.dsh.profile.bundles.push(SELF)
   writePkg(h.dir, pkg)
   fs.mkdirSync(join(h.dir, 'node_modules', '@ai4a'), { recursive: true })
-  fs.symlinkSync(byId('workbench').dir, join(h.dir, 'node_modules', '@ai4a', 'workbench'))
+  fs.symlinkSync(byId('ai2e').dir, join(h.dir, 'node_modules', '@ai4a', 'workbench'))
   const svc = opts.noService ? undefined : fakePluginManager(h.dir, opts)
   const patchCalls = []
   const m = new WorkbenchManager({
@@ -59,8 +59,8 @@ test('状态：未装、自身、可选、计数', FULL_REPO, (t) => {
   assert.equal(s.mode, 'manager')
   assert.equal(s.hmr, true)
   assert.equal(s.plugins.length, catalog.length)
-  assert.equal(row(m, 'workbench').state, 'installed')
-  assert.deepEqual(row(m, 'workbench').actions, [])
+  assert.equal(row(m, 'ai2e').state, 'installed')
+  assert.deepEqual(row(m, 'ai2e').actions, [])
   assert.equal(row(m, 'config-board').state, 'missing')
   assert.deepEqual(row(m, 'config-board').actions, ['install'])
   assert.equal(row(m, 'config-board').repoVersion, byId('config-board').version)

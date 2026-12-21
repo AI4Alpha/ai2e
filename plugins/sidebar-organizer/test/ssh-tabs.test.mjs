@@ -40,7 +40,7 @@ class Element {
   querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
 }
 const el = (...args) => new Element(...args);
-const defaultOrder = JSON.parse(readFileSync(new URL('../../workbench/default-layout.json', import.meta.url), 'utf8')).layout.scopes.tabs.order;
+const defaultOrder = JSON.parse(readFileSync(new URL('../../ai2e/default-layout.json', import.meta.url), 'utf8')).layout.scopes.tabs.order;
 function harness(order = defaultOrder) {
   const body = el('body'), list = el('div', { 'data-conversation-tabs': '', role: 'tablist' }); body.append(list);
   let current = { order: [...order], hidden: [] }, aliases = { ssh: 'host:ssh', 'ssh-terminal': 'host:ssh-terminal' };

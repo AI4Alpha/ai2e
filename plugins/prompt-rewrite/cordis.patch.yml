@@ -4,7 +4,7 @@
 # 不改 reasoning 块、工具调用参数。keepPaths 默认 false：路径里的命中也改（每轮运行时上下文都带
 # /Applications/<应用名>.app 路径，保留就仍会发出关键词）；改为 true 则前面是 /、或后面紧跟 .app 的命中保留。
 # 会话日志保存的是改写前的原文，只有出站请求被改写。
-# 以下是默认值；在「插件 → Workbench → 提示词改写」设置页修改后存到 ~/.dsh/prompt-rewrite/settings.json 并立即生效，
+# 以下是默认值；在「插件 → ai2e → 提示词改写」设置页修改后存到 ~/.dsh/prompt-rewrite/settings.json 并立即生效，
 # 设置页「恢复默认」删除该文件、回到这里的值。
 - insert:
     - id: prompt-rewrite

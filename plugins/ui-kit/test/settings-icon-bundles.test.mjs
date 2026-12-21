@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { settingsSvg } from '../src/settings-icon.js';
 const require=createRequire(import.meta.url), React=require('react'), {JSDOM}=require('jsdom');
 // 只检查本项目里存在的插件。
-export const plugins=['workbench','linear-agent','config-board','review','experiment-board','architecture-map','workflow','account','image-limits','workbench-patches','sidebar-organizer'].filter(name=>fs.existsSync(new URL('../../'+name+'/package.json',import.meta.url)));
+export const plugins=['ai2e','linear-agent','config-board','review','experiment-board','architecture-map','workflow','account','image-limits','workbench-patches','sidebar-organizer'].filter(name=>fs.existsSync(new URL('../../'+name+'/package.json',import.meta.url)));
 export async function captureIcons() {
  const all=[];
  for(const name of plugins){

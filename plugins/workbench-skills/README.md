@@ -1,6 +1,6 @@
 # @ai4a/workbench-skills
 
-把 Workbench 开发用的 Agent 技能注册进 DSH。技能放在 `skills/<名称>/`，每个是一个技能包：`SKILL.md` 加上可选的 `references/`、`assets/`、`scripts/`、`agents/`。
+把 ai2e 开发用的 Agent 技能注册进 DSH。技能放在 `skills/<名称>/`，每个是一个技能包：`SKILL.md` 加上可选的 `references/`、`assets/`、`scripts/`、`agents/`。
 
 ## 工作方式
 
@@ -30,8 +30,8 @@ Host 行（`index.js`）在 `ctx.skills` 上注册 provider `workbench-skills`�
 ## 加载
 
 ```bash
-node plugins/workbench/bootstrap.mjs --profile web --reload workbench-skills --dry-run
-node plugins/workbench/bootstrap.mjs --profile web --reload workbench-skills
+node plugins/ai2e/bootstrap.mjs --profile web --reload workbench-skills --dry-run
+node plugins/ai2e/bootstrap.mjs --profile web --reload workbench-skills
 ```
 
 需要宿主已挂载 `@deepseek-ai/dsh-skill`（`ctx.skills`）；没有时插件行不激活。

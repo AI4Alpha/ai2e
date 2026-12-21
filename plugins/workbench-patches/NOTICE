@@ -1,4 +1,4 @@
-Workbench-owned glue, scripts and UI are MIT licensed under the repository LICENSE.
+ai2e-owned glue, scripts and UI are MIT licensed under the repository LICENSE.
 
 maintenance/ retains narrow local diffs or exact replacement fragments against installed third-party packages, not copies of upstream packages:
 - @etony668/dsh-task-board 1.1.5 (MIT; licenses/dsh-task-board.txt)
@@ -8,7 +8,7 @@ maintenance/ retains narrow local diffs or exact replacement fragments against i
 - dsh-ssh-ops 0.4.10 (MIT; licenses/dsh-ssh-ops.txt)
 - dsh-toolbox-ui 1.9.0 and 1.12.0 (MIT; licenses/dsh-toolbox-ui-1.9.0.txt and licenses/dsh-toolbox-ui-1.12.0.txt respectively)
 
-The DSH sidebar generator ships only Workbench glue and narrow match anchors. It reconstructs the reviewed desktop candidate from the local DSH 0.2.1-rc.4 artifact; the locally staged candidate preserves the exact original MIT license (Copyright (c) 2026 DeepSeek). No DSH package, assets or generated client are included in the Workbench distribution.
+The DSH sidebar generator ships only ai2e glue and narrow match anchors. It reconstructs the reviewed desktop candidate from the local DSH 0.2.1-rc.4 artifact; the locally staged candidate preserves the exact original MIT license (Copyright (c) 2026 DeepSeek). No DSH package, assets or generated client are included in the Workbench distribution.
 
 Original upstream license texts and copyright notices are retained under licenses/.
 Upstream copyright and license terms remain with their respective authors and installed distributions. This notice does not relicense upstream code. No upstream package, license-bearing full source distribution, assets, secrets or production data are redistributed here. Patch context/fragments are maintained only for the stated compatibility fixes. Before adding new extracted code or redistributing a larger upstream portion, review its original license and attribution requirements separately.

@@ -11,7 +11,7 @@
     "backToComponents": "返回组件列表",
     "closeSettings": "关闭",
     "componentUnavailable": "组件设置暂不可用，请先在下方组件列表启用组件，或重新加载后重试。",
-    "globalTitle": "Workbench",
+    "globalTitle": "ai2e",
     "githubTitle": "GitHub 同步仓库",
     "modelTitle": "全局默认调用模型",
     "modelProvider": "提供商",

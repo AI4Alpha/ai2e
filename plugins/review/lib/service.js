@@ -85,7 +85,7 @@ export function originLines(round) {
 }
 
 /** 驳回后的处理方式：auto（默认）= AI 来源回原对话、扫描来源新开对话；none = 只记录意见、不启动 AI 处理。 */
-const GLOBAL_MODEL_UNAVAILABLE = '全局默认模型未设置或不可用。请在 DSH 插件 → Workbench 配置全局默认模型，或在审核配置里关闭跟随并单独选择。'
+const GLOBAL_MODEL_UNAVAILABLE = '全局默认模型未设置或不可用。请在 DSH 插件 → ai2e 配置全局默认模型，或在审核配置里关闭跟随并单独选择。'
 
 const REWORK_MODES = Object.freeze(['auto', 'none', 'original', 'new'])
 

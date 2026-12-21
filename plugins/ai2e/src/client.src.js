@@ -11,7 +11,7 @@ window.__ModuleLoader__.load({
     const React = require('react');
     const h = React.createElement;
     const { ModelRouteField } = ModelPickerKit.createModelRouteField(React, WbSelectKit.createWbSelect(React));
-    // The shared wb-settings frame (plugins/ui-kit) draws both pages; only tweaks under Workbench's own roots live here.
+    // The shared wb-settings frame (plugins/ui-kit) draws both pages; only tweaks under ai2e's own roots live here.
     // The Host renders this bundle-config slot before its component list. Keep the shell and slot body in normal flow
     // so child settings (including expanded templates) grow the section; only the Host page scrolls. Do not size slot output.
     // The child's own sticky save bar and our head follow that same Host scroll container.
@@ -102,7 +102,7 @@ window.__ModuleLoader__.load({
             h('button', { type: 'button', className: 'wb-btn', disabled: !data || !changed || busy, onClick: () => { setDraft(data.route); setIncomplete(false); setStatus(''); } }, t('modelUndo')),
             h('button', { type: 'submit', className: 'wb-btn wb-btn-primary', disabled: incomplete || !changed || !data || busy }, t('modelSave')))));
     }
-    // Workbench global settings: the default model, then the GitHub sync repository that the deploy panel provides
+    // ai2e global settings: the default model, then the GitHub sync repository that the deploy panel provides
     // through its optional 'workbenchSync' service (absent when that component is disabled).
     function GlobalSettings({ t, ctx }) {
       let Github = null;

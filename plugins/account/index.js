@@ -75,7 +75,7 @@ export default class WorkbenchAccount extends TypertRemoteService {
   logout() { return this.session.logout() }
   refresh() { return this.session.refresh() }
   profile() { return this.session.refresh() }
-  /** Connection settings shown on the Workbench component page. */
+  /** Connection settings shown on the ai2e component page. */
   settingsView() {
     const editable = Boolean(this.pluginCtx.fiber?.entry && this.pluginCtx.get('configEditor'))
     return { baseUrl: this.controller.base, issuer: this.identity.issuer ?? '', clientId: this.identity.clientId ?? '', openBrowser: this.pluginConfig.openBrowser !== false, editable }

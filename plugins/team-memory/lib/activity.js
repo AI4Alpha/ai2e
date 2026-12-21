@@ -1,4 +1,4 @@
-// What each turn read from and wrote to Workbench memory, for the memory bar under each reply.
+// What each turn read from and wrote to ai2e memory, for the memory bar under each reply.
 // Kept in Host memory per session (bounded); after a DSH restart earlier turns show no bar.
 import { describe } from './scopes.js'
 

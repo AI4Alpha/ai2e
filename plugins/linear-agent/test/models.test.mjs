@@ -212,7 +212,7 @@ test('explicit global issue: do not claim with an unavailable model; resolve aga
   assert.equal((await m.coordinator.runRound()).started, 0)
   assert.equal(m.linear.appComments('i1').length, 0)
   assert.equal(m.host.sessions.size, 0)
-  assert.match((await m.coordinator.snapshot()).issues[0].error.message, /全局默认模型当前不可用.*Workbench/)
+  assert.match((await m.coordinator.snapshot()).issues[0].error.message, /全局默认模型当前不可用.*ai2e/)
   route = { provider: 'p1', model: 'm-think', reasoningEffort: 'high' }
   assert.equal((await m.coordinator.runRound()).started, 1)
   assert.deepEqual(m.host.sessions.get('sess-1').route, route)
@@ -280,7 +280,7 @@ test('explicit global weekly never falls back to the issue route or template if 
   assert.equal((await agent.weekly.runDue()).ran, 0)
   const manual = await agent.handle({ op: 'weeklyRun', project: 'p-workbench' })
   assert.equal(manual.error.code, 'global-model-unavailable')
-  assert.match(manual.error.message, /Workbench.*单独选择/)
+  assert.match(manual.error.message, /ai2e.*单独选择/)
   assert.deepEqual((await agent.store.load()).weekly?.projects ?? {}, {})
   global = { provider: 'p2', model: 'removed' }
   assert.equal((await agent.weekly.runDue()).results.workbench, 'failed')

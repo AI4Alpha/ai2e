@@ -387,7 +387,7 @@ function createStore(initial) {
 const INITIAL_ROUTE = { name: 'list', status: 'pending', type: '', workspaceId: '', keyword: '', source: '', risk: '' };
 
 // props: { api, tBound, refreshPending(), routeStore, scoped?, ad? }
-// ad（Linear FDE-8）：{ slot() → Workbench AdSlot 组件或 null, placement, listOnly? }；只有侧栏主页面与会话「审核」标签传入，
+// ad（Linear FDE-8）：{ slot() → ai2e AdSlot 组件或 null, placement, listOnly? }；只有侧栏主页面与会话「审核」标签传入，
 // 右侧栏面板与设置页不传。AdSlot 没有内容时渲染 null，所以放在内容末尾，出现时不推动上方内容。
 // 路由放在 apply() 持有的 store 里：切换到别的面板再回来，位置还在。
 function ReviewPage(props) {
@@ -892,7 +892,7 @@ module.exports = {
       }
     };
 
-    // 插件设置：没选模型时审核页面提示去这里；Workbench 没提供导航时返回 false（页面写出手动路径）
+    // 插件设置：没选模型时审核页面提示去这里；ai2e 没提供导航时返回 false（页面写出手动路径）
     const openSettings = () => {
       try {
         const navigation = ctx.get?.('workbenchSettingsNavigation');
@@ -931,7 +931,7 @@ module.exports = {
 
     const countLabel = (n) => fill(tBound('pendingCount'), { n });
     const PanelIcon = (props) => React.createElement(ReviewIcon, Object.assign({}, props, { pending, countLabel }));
-    // Workbench 广告位（Linear FDE-8）：可选服务，不加进必需 inject；渲染时再取，Workbench 未提供时不显示。
+    // ai2e 广告位（Linear FDE-8）：可选服务，不加进必需 inject；渲染时再取，ai2e 未提供时不显示。
     const adSlot = () => {
       try {
         const service = typeof ctx.get === 'function' ? ctx.get('workbenchAds') : null;
@@ -1255,7 +1255,7 @@ const zh = {
   "code.effort-unsupported": "所选思考等级该模型已不提供，请在审核设置里重新选择",
   "code.model-not-set": "还没有选择模型，请在审核设置里选择",
   "m.followGlobal": "跟随全局默认模型",
-  "m.globalUnavailable": "全局默认模型未设置或不可用。请在 DSH 插件 → Workbench 配置全局默认模型，或在审核配置里关闭跟随并单独选择。",
+  "m.globalUnavailable": "全局默认模型未设置或不可用。请在 DSH 插件 → ai2e 配置全局默认模型，或在审核配置里关闭跟随并单独选择。",
   "m.unset": "未选择",
   "m.incomplete": "模型还没配置完整，审核暂不可用：{list}",
   "m.saved": "已保存",
@@ -1264,7 +1264,7 @@ const zh = {
   "m.noProviders": "还没有可选的模型。请先在 DSH 设置 → 模型里添加提供商并填写密钥。",
   "m.gateTitle": "请先选择审核使用的模型",
   "m.gateOpen": "去设置",
-  "m.gateManual": "无法自动打开设置：请在 DSH 插件 → Workbench → 审核 的「配置」里选择。",
+  "m.gateManual": "无法自动打开设置：请在 DSH 插件 → ai2e → 审核 的「配置」里选择。",
   "settings.roles": "模型用途与配置说明",
   "settings.tab.policy": "策略",
   "settings.tab.models": "模型",
@@ -1563,8 +1563,8 @@ const en = {
   "code.model-unavailable": "The selected model is no longer available; choose another in Review settings",
   "code.effort-unsupported": "The selected level is no longer offered by this model; choose another in Review settings",
   "code.model-not-set": "No model is selected; choose one in Review settings",
-  "m.followGlobal": "Follow Workbench default model",
-  "m.globalUnavailable": "The Workbench default model is unset or unavailable. Set a usable default under DSH Plugins → Workbench, or turn off following and choose a model in Review settings.",
+  "m.followGlobal": "Follow ai2e default model",
+  "m.globalUnavailable": "The ai2e default model is unset or unavailable. Set a usable default under DSH Plugins → ai2e, or turn off following and choose a model in Review settings.",
   "m.unset": "Not selected",
   "m.incomplete": "Models are not fully configured, so review is unavailable: {list}",
   "m.saved": "Saved",
@@ -1573,7 +1573,7 @@ const en = {
   "m.noProviders": "No models to choose from yet. Add a provider and API key in DSH Settings → Models first.",
   "m.gateTitle": "Select the models Review uses first",
   "m.gateOpen": "Open settings",
-  "m.gateManual": "Could not open settings automatically: use Configure on Review under DSH Plugins → Workbench.",
+  "m.gateManual": "Could not open settings automatically: use Configure on Review under DSH Plugins → ai2e.",
   "settings.roles": "Model roles and setup",
   "settings.tab.policy": "Policy",
   "settings.tab.models": "Models",
@@ -1929,7 +1929,7 @@ module.exports = { Markdown, Inline, renderMarkdown, parseMarkdown, parseInline,
 
     },
     "models-view": function (module, exports, require) {
-// 初审、扫描描述和处理对话分别选择自定义模型，或显式跟随 Workbench 全局默认模型。
+// 初审、扫描描述和处理对话分别选择自定义模型，或显式跟随 ai2e 全局默认模型。
 // 每项选提供商、模型、思考等级（共用的 ModelRouteField）；选好模型即保存，并预选该模型自己的默认等级。
 // ModelSettingsForm 是插件设置页（plugins.row.config / workbench.component.settings）里的表单：ui-kit 的 wb-settings 骨架，页签「策略 / 模型」，
 // 所有控件即时保存（没有文本或数字输入，所以没有底部保存条）；说明收进 wb-tip，状态行与重试按钮始终渲染、不挤动布局。
@@ -4776,7 +4776,7 @@ return { LOAD_TIMEOUT_MS, createWbLoad };
 // options.cache：缓存键。页面只读共享本地缓存的快照并订阅变化，后台读取是唯一写入者（ui-kit/local-cache.js，A4A-2252）：
 // 有快照时首屏立即显示（页面刷新后也一样），后台读取成功写回缓存并通知页面，失败时继续显示上次的快照而不是空白。
 const { createLocalCache } = (function () {
-// Shared local cache for Workbench plugin pages (A4A-2252). ES module without imports: a plugin build inlines it
+// Shared local cache for ai2e plugin pages (A4A-2252). ES module without imports: a plugin build inlines it
 // (a require of ui-kit/src/local-cache.js, or the build's MODULE marker for ui-kit/src/local-cache.js).
 // Contract: a page only READS a snapshot and SUBSCRIBES to changes; the background refresh is the only writer.
 // Entries live in memory and in localStorage under wb-cache:<namespace>:v<version>:<key>. Anything that goes wrong
@@ -4955,7 +4955,7 @@ module.exports = { createViewingClaims };
 // from source (tests) require() loads them, and build.mjs replaces each require of ui-kit/src/*.js with that module's code inlined.
 const React = require('react');
 const { WB_CSS } = (function () {
-// Shared control styles for Workbench plugins. ES module without imports: a plugin build inlines it with
+// Shared control styles for ai2e plugins. ES module without imports: a plugin build inlines it with
 // /*@@MODULE ../ui-kit/src/wb-css.js as WbCss@@*/ and puts WbCss.WB_CSS into its <style>.
 // Only host --dsw-alias-* tokens, so light and dark themes follow the host. Radius 6px (controls) / 10px (menus) are literals.
 const WB_CSS = `
@@ -5025,7 +5025,7 @@ const WB_CSS = `
 return { WB_CSS };
 })();
 const { createWbSelect } = (function () {
-// WbSelect: a self-drawn select (combobox trigger + listbox popup) shared by Workbench plugins.
+// WbSelect: a self-drawn select (combobox trigger + listbox popup) shared by ai2e plugins.
 // ES module without imports: a plugin build inlines it with /*@@MODULE ../ui-kit/src/wb-select.js as WbSelectKit@@*/ and calls
 // WbSelectKit.createWbSelect(React) once. It uses nothing but the React handed in (createElement and hooks), no react-dom.
 //
@@ -5199,7 +5199,7 @@ function createWbSelect(React) {
 return { createWbSelect };
 })();
 const { createModelRouteField } = (function () {
-// ModelRouteField: provider / model / level (reasoning effort) pickers for one model slot, shared by Workbench plugins.
+// ModelRouteField: provider / model / level (reasoning effort) pickers for one model slot, shared by ai2e plugins.
 // ES module without imports: inline with /*@@MODULE ../ui-kit/src/model-picker.js as ModelPickerKit@@*/ and call
 // ModelPickerKit.createModelRouteField(React, WbSelect) once. WbSelect comes from ui-kit/src/wb-select.js; the catalog from model-route.js
 // readModelCatalog(). Needs wb-css.js (class wb-model-pick).
@@ -5262,8 +5262,8 @@ function createModelRouteField(React, WbSelect) {
       }));
     if (!followGlobal) return pickers;
     const english = labels.provider === 'Provider';
-    const title = followGlobal.labels?.follow || (english ? 'Follow Workbench default model' : '跟随全局默认模型');
-    const unavailable = followGlobal.labels?.unavailable || (english ? 'Set an available default under Plugins → Workbench, or choose a model here.' : '请在「插件 → Workbench」配置可用的默认模型，或在这里单独选择。');
+    const title = followGlobal.labels?.follow || (english ? 'Follow ai2e default model' : '跟随全局默认模型');
+    const unavailable = followGlobal.labels?.unavailable || (english ? 'Set an available default under Plugins → ai2e, or choose a model here.' : '请在「插件 → ai2e」配置可用的默认模型，或在这里单独选择。');
     return h('div', { 'data-wb-model-source': follows ? 'global' : 'custom', style: { minWidth: 0, display: 'grid', gap: 6 } },
       h('div', { className: 'wb-switch-row' }, h('span', null, title),
         h('button', { className: 'wb-switch', type: 'button', role: 'switch', 'aria-checked': follows,

@@ -23,7 +23,7 @@ const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 check(pkg.name === '@ai4a/workbench-skills', 'package name');
 check(pkg.type === 'module', 'type must be module');
 check(pkg.private === true, 'private must be true');
-check(pkg.dsh?.component?.patch === './cordis.patch.yml' && !pkg.dsh?.bundle, 'dsh.component.patch (Workbench component, not a standalone bundle)');
+check(pkg.dsh?.component?.patch === './cordis.patch.yml' && !pkg.dsh?.bundle, 'dsh.component.patch (ai2e component, not a standalone bundle)');
 check(!pkg.dependencies && !pkg.peerDependencies, 'the plugin must not declare dependencies');
 for (const [key, target] of Object.entries(pkg.exports)) {
   if (key.includes('*')) {

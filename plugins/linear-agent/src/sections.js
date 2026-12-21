@@ -243,7 +243,7 @@
       return !route || (catalog ? !ModelRoute.checkRoute(catalog, route).ok : models?.catalog?.ok === false);
     }
 
-    /** 模型：显式跟随 Workbench 默认模型，或单独选择路线；周报未设置时仍沿用 Issue。选择即保存。 */
+    /** 模型：显式跟随 ai2e 默认模型，或单独选择路线；周报未设置时仍沿用 Issue。选择即保存。 */
     function ModelsSection({ s, t, actions }) {
       const models = s.data.models;
       if (!models) return null;

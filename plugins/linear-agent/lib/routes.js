@@ -13,7 +13,7 @@
  * - setMerge {merge: {autoMerge, method, baseBranches} | null}：保存自动合并设置（null 恢复插件配置）
  * - setProject {key, cwd, previousKey?}：为 Linear 项目设置本机工作目录（cwd 为空即删除；previousKey 为改名前的项目）
  * - setWeekly {settings: {enabled, weekday}}：保存项目周报设置（Host 校验，不合法时返回 {ok: false, error.fields}）
- * - getModels：issue / weekly 的原始选择、当前 Workbench 全局路线（可为 null）、未配置的必选项与宿主模型目录
+ * - getModels：issue / weekly 的原始选择、当前 ai2e 全局路线（可为 null）、未配置的必选项与宿主模型目录
  * - setModels {models: {issue?, weekly?}}：保存各项的自定义路线 {provider, model, reasoningEffort?}、跟随标记 {followGlobal: true} 或 null；
  *   与 setWeekly 同样的鉴权。自定义路线与思考等级必须来自当前模型目录；不合法时返回 {ok: false, error}；不含任何凭据
  * - createMeta {refresh?}：周报页「+」用的团队（含标签）与 Linear 项目

@@ -1,4 +1,4 @@
-// The plugin's own conversations require an explicit model choice: a custom route or the Workbench default.
+// The plugin's own conversations require an explicit model choice: a custom route or the ai2e default.
 // Without a usable route, 「让 AI 生成…」 and 「重新生成」 are unavailable and say what is missing.
 // Slots: diagram = the conversation opened to draw a diagram (lib/session-host.js create). The architecture_diagram_*
 // tools run inside the user's own conversation and use that conversation's model, so they have no setting.
@@ -36,7 +36,7 @@ export function blockedMessage(code, route) {
 }
 
 function globalBlockedMessage() {
-  return 'Workbench 全局默认模型未设置或不可用。请在「插件 → Workbench」设置中选择可用的默认模型，或在架构图配置中关闭跟随并单独选择模型。';
+  return 'ai2e 全局默认模型未设置或不可用。请在「插件 → ai2e」设置中选择可用的默认模型，或在架构图配置中关闭跟随并单独选择模型。';
 }
 
 /** Private file io for createSlotStore: read ignores anything that is not a small regular file; write replaces atomically (file 600, dir 700). */
@@ -74,7 +74,7 @@ export function createFileIo(file) {
   };
 }
 
-/** getLlm() reads the Host catalog service; getGlobalModel() synchronously reads the current Workbench default. */
+/** getLlm() reads the Host catalog service; getGlobalModel() synchronously reads the current ai2e default. */
 export function createModelSettings({ file = modelSettingsFile(), store, getLlm, getGlobalModel } = {}) {
   const readGlobalModel = () => {
     try { return normalizeRoute(getGlobalModel?.()); } catch { return null; }

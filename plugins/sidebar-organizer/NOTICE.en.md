@@ -5,9 +5,9 @@
 This file records code origin, third-party components, AI involvement, and how to
 cite the project. Last updated: 2026-11-02 (v0.4.0).
 
-## Workbench local maintenance
+## ai2e local maintenance
 
-This maintained copy is based on the upstream 0.11.2 distribution. It retains the sidebar-owner guard and Workbench settings presentation, and recognizes only the SSH-marked button inside the conversation tab region with stable layout id `host:ssh`. It preserves the button action and ARIA role and does not treat other plain buttons as tabs. The version identifies the upstream baseline, not an upstream release of these changes. The upstream statements below are retained.
+This maintained copy is based on the upstream 0.11.2 distribution. It retains the sidebar-owner guard and ai2e settings presentation, and recognizes only the SSH-marked button inside the conversation tab region with stable layout id `host:ssh`. It preserves the button action and ARIA role and does not treat other plain buttons as tabs. The version identifies the upstream baseline, not an upstream release of these changes. The upstream statements below are retained.
 
 ## 1. What this project is
 

@@ -664,7 +664,7 @@ test('没选齐模型：保留权限列表与「去设置」提示；点按钮�
   assert.equal(page.$('.rvw-setup [role=status]'), null)
   result = false
   await page.click(page.button('去设置'))
-  assert.match(page.$('.rvw-setup [role=status]').textContent, /Workbench/)
+  assert.match(page.$('.rvw-setup [role=status]').textContent, /ai2e/)
   page.models.write({ reviewer: { provider: 'acme', model: 'small' }, session: { provider: 'acme', model: 'big' } })
   await page.fire('focus', window)
   await page.settle()

@@ -103,7 +103,7 @@ export function transcript(entries, maxChars) {
   return picked.reverse().join('\n')
 }
 
-export const REVIEW_PERSONA = `You are Workbench memory's background reviewer. You are not continuing the user's task: you read a finished conversation excerpt and decide whether anything in it is worth remembering for future conversations.
+export const REVIEW_PERSONA = `You are ai2e memory's background reviewer. You are not continuing the user's task: you read a finished conversation excerpt and decide whether anything in it is worth remembering for future conversations.
 
 Tools: workbench_memory_search, workbench_memory_add and workbench_memory_remove only. Save to exactly one of two scopes:
 - personal: who the user is — identity, role, preferences, habits, communication style, recurring corrections of how the assistant should work. Applies to every project.

@@ -18,5 +18,5 @@ for (const lang of ['zh', 'en']) {
   if (!meta?.title || !meta?.description) fail(`locale/${lang}.json 缺 meta`)
 }
 const client = fs.readFileSync(join(root, 'client.js'), 'utf8')
-if (!client.includes("'@ai4a/ai2e#prompt-rewrite'") || !client.includes("key: 'prompt-rewrite'")) fail('client 应为 Workbench 组件行注册设置页')
+if (!client.includes("'@ai4a/ai2e#prompt-rewrite'") || !client.includes("key: 'prompt-rewrite'")) fail('client 应为 ai2e 组件行注册设置页')
 console.log('prompt-rewrite checks passed')

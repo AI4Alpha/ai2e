@@ -1,6 +1,6 @@
 # 环境迁移（@ai4a/environment-transfer）
 
-把本机 DSH 环境导出为一个 `.tar.gz` 迁移包，在另一台机器（或重装后的 DSH）导入。不做云同步，不依赖账号或云存储。入口：DSH「设置 → 环境迁移」，也可从「插件 → Workbench → 环境迁移」的组件配置打开。Linear：A4A-2226。
+把本机 DSH 环境导出为一个 `.tar.gz` 迁移包，在另一台机器（或重装后的 DSH）导入。不做云同步，不依赖账号或云存储。入口：DSH「设置 → 环境迁移」，也可从「插件 → ai2e → 环境迁移」的组件配置打开。Linear：A4A-2226。
 
 ## 导出
 
@@ -44,7 +44,7 @@ gzip 压缩的 ustar（只含普通文件，长路径与大文件用 PAX 头）�
 
 - 对话写入用 `sessionPersistence.create/append/flush/close`，再刷新 `sessionProjectionCache`；同 ID 的会话已存在时跳过。会话格式版本不受本机支持时逐条报告失败。
 - 附件存储按内容寻址（`attachments/v1/objects|file-objects/<前缀>/<sha256>`），导入时校验摘要后排他写入；`files/` 下的名称以硬链接重建。
-- 工作区登记：两端 `storages/workspace.json` 的 unit 版本一致时按原 ID 合并写入（Workbench 组件按工作区 ID 保存数据）；不一致时改用 `workspaceRegistry.create` 并提示 ID 变化。
+- 工作区登记：两端 `storages/workspace.json` 的 unit 版本一致时按原 ID 合并写入（ai2e 组件按工作区 ID 保存数据）；不一致时改用 `workspaceRegistry.create` 并提示 ID 变化。
 - 依赖安装使用宿主 `profileContext.packageManager` 发布的 pnpm，其次 PATH，再次 DSH 自带运行时；参数数组、不经 shell、20 分钟超时。
 - 接口：`/api/environment-transfer/{state,inventory,export,download,upload,stage,preview,apply,discard}`，精确路由只对本人开放；同一时间只运行一个迁移任务。
 

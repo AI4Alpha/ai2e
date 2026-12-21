@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url)
 const React = require('react')
 const ReactDOM = require('react-dom')
 const JsxRuntime = require('react/jsx-runtime')
-const packages = ['workbench', 'review', 'config-board', 'experiment-board', 'linear-agent', 'architecture-map', 'workflow', 'account', 'image-limits', 'sidebar-organizer', 'workbench-patches']
+const packages = ['ai2e', 'review', 'config-board', 'experiment-board', 'linear-agent', 'architecture-map', 'workflow', 'account', 'image-limits', 'sidebar-organizer', 'workbench-patches']
 
 test('all eleven settings clients reload together with legacy global bindings without leaking module declarations', FULL_REPO, () => {
   const registrations = []

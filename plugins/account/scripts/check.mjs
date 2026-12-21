@@ -22,10 +22,10 @@ const covered = (pkg, rel) => pkg.files.some((p) => p === rel || (p.includes('*'
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 check(pkg.name === NAME, 'package name')
 check(pkg.type === 'module' && pkg.private === true, 'type module / private')
-check(pkg.dsh?.component?.patch === './cordis.patch.yml' && !pkg.dsh?.bundle, 'dsh.component.patch（Workbench 组件，不是独立组合包）')
+check(pkg.dsh?.component?.patch === './cordis.patch.yml' && !pkg.dsh?.bundle, 'dsh.component.patch（ai2e 组件，不是独立组合包）')
 check(pkg.dsh?.client?.platform === 'web', 'dsh.client.platform')
 check(pkg.engines?.dsh === '>=0.2.1-rc.4 <0.4.0-0' && pkg.engines?.node === '>=22', 'engines：dsh 下限为已验证的桌面版 0.2.1-rc.4，上限与其他组件一致（<0.4.0-0）')
-// Workbench 用 link: 链接组件，组件自己的依赖不会被安装；运行时模块从 DSH 解析（lib/runtime.js）。
+// ai2e 用 link: 链接组件，组件自己的依赖不会被安装；运行时模块从 DSH 解析（lib/runtime.js）。
 check(!pkg.dependencies && !pkg.devDependencies, '组件不能自带依赖')
 // link: 链接的组件只有在 package.json 的 peerDependencies 里声明了包名，DSH 才会把 @deepseek-ai/* 的裸导入路由到运行时自带的包
 // （没有声明时在 rc.3 和 rc.4 上都报 Cannot find package）。因此每个被导入的 @deepseek-ai/* 包都必须在 peerDependencies 里。

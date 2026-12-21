@@ -309,14 +309,14 @@ return { fileAddress, safeProjectPath, acceptFrameMessage, pagesOf, nodeIndex, s
 })();
     // ---- shared controls (plugins/ui-kit, inlined by build.mjs) ----
     const TabOrderKit = (function () {
-// The one table of tab order for everything Workbench shows next to the conversation. Own plugins inline it at build time
+// The one table of tab order for everything ai2e shows next to the conversation. Own plugins inline it at build time
 // (/*@@MODULE ../ui-kit/src/tab-order.js as TabOrderKit@@*/); the third-party patches in workbench-patches/maintenance carry the
 // same numbers and workbench-patches/scripts/check.mjs fails when a patch disagrees with this table.
 // ES module without imports; only `export const` so the build can inline it.
 //
 // conversation: the tabs above a conversation (the `conversation.view` slot), left to right.
 // sidebarRight: the start-page cards of the right sidebar (`sidebarRightTabs` guide), top to bottom. It lists only the tabs
-//   Workbench owns and must keep the same relative order as `conversation`.
+//   ai2e owns and must keep the same relative order as `conversation`.
 const TAB_ORDER = {
   conversation: {
     taskboard: 2,
@@ -335,7 +335,7 @@ const TAB_ORDER = {
 return { TAB_ORDER };
 })();
     const WbCss = (function () {
-// Shared control styles for Workbench plugins. ES module without imports: a plugin build inlines it with
+// Shared control styles for ai2e plugins. ES module without imports: a plugin build inlines it with
 // /*@@MODULE ../ui-kit/src/wb-css.js as WbCss@@*/ and puts WbCss.WB_CSS into its <style>.
 // Only host --dsw-alias-* tokens, so light and dark themes follow the host. Radius 6px (controls) / 10px (menus) are literals.
 const WB_CSS = `
@@ -736,7 +736,7 @@ return { WB_SETTINGS_CSS };
     // once, also after a page refresh; the loaders below are the only writers, and a failed load keeps what is shown. Oversize graphs
     // (over 400 KB) are kept in memory only.
     const LocalCache = (function () {
-// Shared local cache for Workbench plugin pages (A4A-2252). ES module without imports: a plugin build inlines it
+// Shared local cache for ai2e plugin pages (A4A-2252). ES module without imports: a plugin build inlines it
 // (a require of ui-kit/src/local-cache.js, or the build's MODULE marker for ui-kit/src/local-cache.js).
 // Contract: a page only READS a snapshot and SUBSCRIBES to changes; the background refresh is the only writer.
 // Entries live in memory and in localStorage under wb-cache:<namespace>:v<version>:<key>. Anything that goes wrong
@@ -846,7 +846,7 @@ return { createLocalCache };
 })();
     const mapCache = LocalCache.createLocalCache({ namespace: 'architecture-map', ttlMs: 30000 });
     const WbSelectKit = (function () {
-// WbSelect: a self-drawn select (combobox trigger + listbox popup) shared by Workbench plugins.
+// WbSelect: a self-drawn select (combobox trigger + listbox popup) shared by ai2e plugins.
 // ES module without imports: a plugin build inlines it with /*@@MODULE ../ui-kit/src/wb-select.js as WbSelectKit@@*/ and calls
 // WbSelectKit.createWbSelect(React) once. It uses nothing but the React handed in (createElement and hooks), no react-dom.
 //
@@ -1020,7 +1020,7 @@ function createWbSelect(React) {
 return { createWbSelect };
 })();
     const ModelPickerKit = (function () {
-// ModelRouteField: provider / model / level (reasoning effort) pickers for one model slot, shared by Workbench plugins.
+// ModelRouteField: provider / model / level (reasoning effort) pickers for one model slot, shared by ai2e plugins.
 // ES module without imports: inline with /*@@MODULE ../ui-kit/src/model-picker.js as ModelPickerKit@@*/ and call
 // ModelPickerKit.createModelRouteField(React, WbSelect) once. WbSelect comes from ui-kit/src/wb-select.js; the catalog from model-route.js
 // readModelCatalog(). Needs wb-css.js (class wb-model-pick).
@@ -1083,8 +1083,8 @@ function createModelRouteField(React, WbSelect) {
       }));
     if (!followGlobal) return pickers;
     const english = labels.provider === 'Provider';
-    const title = followGlobal.labels?.follow || (english ? 'Follow Workbench default model' : '跟随全局默认模型');
-    const unavailable = followGlobal.labels?.unavailable || (english ? 'Set an available default under Plugins → Workbench, or choose a model here.' : '请在「插件 → Workbench」配置可用的默认模型，或在这里单独选择。');
+    const title = followGlobal.labels?.follow || (english ? 'Follow ai2e default model' : '跟随全局默认模型');
+    const unavailable = followGlobal.labels?.unavailable || (english ? 'Set an available default under Plugins → ai2e, or choose a model here.' : '请在「插件 → ai2e」配置可用的默认模型，或在这里单独选择。');
     return h('div', { 'data-wb-model-source': follows ? 'global' : 'custom', style: { minWidth: 0, display: 'grid', gap: 6 } },
       h('div', { className: 'wb-switch-row' }, h('span', null, title),
         h('button', { className: 'wb-switch', type: 'button', role: 'switch', 'aria-checked': follows,
@@ -1144,7 +1144,7 @@ return { createModelRouteField };
       legendInferredClass: '标「推断」的为推断关系',
       openPage: '打开分页',
       modules: '{n} 个模块',
-      settingsUnavailable: '设置暂不可用，请在 DSH 插件中启用或重新加载 Workbench。', lineStyles: '连线说明', total: '当前图总量',
+      settingsUnavailable: '设置暂不可用，请在 DSH 插件中启用或重新加载 ai2e。', lineStyles: '连线说明', total: '当前图总量',
       moreRelations: '更多关系', moreEvidence: '更多依据', backCanvas: '返回画布',
       dependsOn: '依赖',
       usedBy: '被依赖',
@@ -1206,7 +1206,7 @@ return { createModelRouteField };
       modelNoCatalog: '宿主没有可用的模型目录',
       modelFollowGlobal: '跟随全局默认模型',
       modelCustom: '单独选择模型',
-      modelGlobalUnavailable: '全局默认模型未设置或不可用。请在「插件 → Workbench」设置中选择可用的默认模型，或关闭跟随并单独选择。',
+      modelGlobalUnavailable: '全局默认模型未设置或不可用。请在「插件 → ai2e」设置中选择可用的默认模型，或关闭跟随并单独选择。',
       modelLoadFailed: '无法读取模型设置，请重试打开配置页。',
       settingsTabModel: '模型', settingsTabRuntime: '运行环境', settingsSummary: '数据源已配置',
       settingsDataDir: '数据目录', settingsDataDirCurrent: '当前数据目录',
@@ -1250,7 +1250,7 @@ return { createModelRouteField };
       legendInferredClass: 'Relations labelled 推断 are inferred',
       openPage: 'Open page',
       modules: '{n} modules',
-      settingsUnavailable: 'Settings unavailable. Enable or reload Workbench in DSH Plugins.', lineStyles: 'Line styles', total: 'Diagram total',
+      settingsUnavailable: 'Settings unavailable. Enable or reload ai2e in DSH Plugins.', lineStyles: 'Line styles', total: 'Diagram total',
       moreRelations: 'More relations', moreEvidence: 'More evidence', backCanvas: 'Back to canvas',
       dependsOn: 'Depends on',
       usedBy: 'Used by',
@@ -1312,7 +1312,7 @@ return { createModelRouteField };
       modelNoCatalog: 'The host has no model catalog',
       modelFollowGlobal: 'Follow the global default model',
       modelCustom: 'Choose a custom model',
-      modelGlobalUnavailable: 'The global default model is unset or unavailable. Set an available default under Plugins → Workbench, or turn off following and choose a custom model.',
+      modelGlobalUnavailable: 'The global default model is unset or unavailable. Set an available default under Plugins → ai2e, or turn off following and choose a custom model.',
       modelLoadFailed: 'Could not read the model settings; reopen the settings page to retry.',
       settingsTabModel: 'Model', settingsTabRuntime: 'Runtime', settingsSummary: 'Data source configured',
       settingsDataDir: 'Data directory', settingsDataDirCurrent: 'Current data directory',
@@ -1574,7 +1574,7 @@ return { createModelRouteField };
       return { type: 'archify-theme', dark: theme.dark, colors: { bg: theme.bg, panel: theme.layer, text: theme.text, muted: theme.sub, border: theme.grid } };
     }
 
-    /** Workbench 广告位（可选服务 workbenchAds，Linear FDE-8）；没有服务时为 null。 */
+    /** ai2e 广告位（可选服务 workbenchAds，Linear FDE-8）；没有服务时为 null。 */
     function adSlotOf(ctx) {
       try {
         const service = ctx && typeof ctx.get === 'function' ? ctx.get('workbenchAds') : null;

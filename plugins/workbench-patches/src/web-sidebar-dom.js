@@ -1,21 +1,21 @@
 import { createDomJournal } from './navigation.js';
-// Version-locked adapter for a native DSH sidebar plus the Workbench account component's panel (web: 0.2.2-rc.3 and 0.2.2-rc.5,
+// Version-locked adapter for a native DSH sidebar plus the ai2e account component's panel (web: 0.2.2-rc.3 and 0.2.2-rc.5,
 // desktop: 0.2.1-rc.4, where the official account module is disabled by that component).
 // Moves the Plugins row and the Toolbox footer button into the account panel. Host nodes are never
 // reparented and no host control is clicked; hidden rows are restored byte-for-byte on dispose.
 // What is checked, and why:
-//  - account: the Workbench component (@ai4a/account, ours) is recognised by its module id and WORKBENCH_ACCOUNT_MARK,
+//  - account: the ai2e component (@ai4a/account, ours) is recognised by its module id and WORKBENCH_ACCOUNT_MARK,
 //    never by its bytes: it changes with this repository. The panel shape that readPanel checks is asserted next to its source.
 //  - sidebar: the native DSH sidebar is third-party code, so each supported DSH version lists the SHA-256 of its reviewed
-//    published script (registry trailer excluded; rc.4 also accepts the Workbench owner build of it). `sidebar: null` means
+//    published script (registry trailer excluded; rc.4 also accepts the ai2e owner build of it). `sidebar: null` means
 //    "supported on develop, not yet pinned"; `npm run check:release` fails until every version is pinned, which is the
 //    review step of a release: measure the served script on a real host, verify the adapter there, then record the hash.
-// Published script of the rc.3 Workbench owner sidebar (maintenance/sidebar-owner-web.mjs): the served bytes of its client.js.
+// Published script of the rc.3 ai2e owner sidebar (maintenance/sidebar-owner-web.mjs): the served bytes of its client.js.
 export const WEB_OWNER_SIDEBAR_HASH = 'cd1f2820b11ed5bc20b851f0c30365961f45f9f1c8da6c5a11962077210f82d8';
 export const WEB_ACCOUNT_MODULE_ID = '@ai4a/account';
 export const WORKBENCH_ACCOUNT_MARK = 'workbench-component:' + WEB_ACCOUNT_MODULE_ID;
 export const WEB_SOURCE_PROFILES = Object.freeze({
-  // rc.5 host: the sidebar is the rc.3 Workbench owner build (the stock rc.5 sidebar is not reviewed and is refused).
+  // rc.5 host: the sidebar is the rc.3 ai2e owner build (the stock rc.5 sidebar is not reviewed and is refused).
   '0.2.2-rc.5': Object.freeze({ sidebar: Object.freeze([WEB_OWNER_SIDEBAR_HASH]), account: Object.freeze([WORKBENCH_ACCOUNT_MARK]) }),
   '0.2.2-rc.3': Object.freeze({ sidebar: Object.freeze(['301a6f64473236589323616ffa17112e347fe2b18348a936ad011e1b29450152', WEB_OWNER_SIDEBAR_HASH]), account: Object.freeze([WORKBENCH_ACCOUNT_MARK]) }),
   '0.2.1-rc.4': Object.freeze({ sidebar: Object.freeze(['8472b314b0025065659e2b0522f38439bb3a71ac071a76497a5e0d87128640f7', '318f2442d7cceb9a66cb426f09f310b57495304a025313b14c0144d833cea13c']), account: Object.freeze([WORKBENCH_ACCOUNT_MARK]) }),

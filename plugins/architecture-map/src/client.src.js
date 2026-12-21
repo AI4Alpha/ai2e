@@ -79,7 +79,7 @@ window.__ModuleLoader__.load({
       legendInferredClass: '标「推断」的为推断关系',
       openPage: '打开分页',
       modules: '{n} 个模块',
-      settingsUnavailable: '设置暂不可用，请在 DSH 插件中启用或重新加载 Workbench。', lineStyles: '连线说明', total: '当前图总量',
+      settingsUnavailable: '设置暂不可用，请在 DSH 插件中启用或重新加载 ai2e。', lineStyles: '连线说明', total: '当前图总量',
       moreRelations: '更多关系', moreEvidence: '更多依据', backCanvas: '返回画布',
       dependsOn: '依赖',
       usedBy: '被依赖',
@@ -141,7 +141,7 @@ window.__ModuleLoader__.load({
       modelNoCatalog: '宿主没有可用的模型目录',
       modelFollowGlobal: '跟随全局默认模型',
       modelCustom: '单独选择模型',
-      modelGlobalUnavailable: '全局默认模型未设置或不可用。请在「插件 → Workbench」设置中选择可用的默认模型，或关闭跟随并单独选择。',
+      modelGlobalUnavailable: '全局默认模型未设置或不可用。请在「插件 → ai2e」设置中选择可用的默认模型，或关闭跟随并单独选择。',
       modelLoadFailed: '无法读取模型设置，请重试打开配置页。',
       settingsTabModel: '模型', settingsTabRuntime: '运行环境', settingsSummary: '数据源已配置',
       settingsDataDir: '数据目录', settingsDataDirCurrent: '当前数据目录',
@@ -185,7 +185,7 @@ window.__ModuleLoader__.load({
       legendInferredClass: 'Relations labelled 推断 are inferred',
       openPage: 'Open page',
       modules: '{n} modules',
-      settingsUnavailable: 'Settings unavailable. Enable or reload Workbench in DSH Plugins.', lineStyles: 'Line styles', total: 'Diagram total',
+      settingsUnavailable: 'Settings unavailable. Enable or reload ai2e in DSH Plugins.', lineStyles: 'Line styles', total: 'Diagram total',
       moreRelations: 'More relations', moreEvidence: 'More evidence', backCanvas: 'Back to canvas',
       dependsOn: 'Depends on',
       usedBy: 'Used by',
@@ -247,7 +247,7 @@ window.__ModuleLoader__.load({
       modelNoCatalog: 'The host has no model catalog',
       modelFollowGlobal: 'Follow the global default model',
       modelCustom: 'Choose a custom model',
-      modelGlobalUnavailable: 'The global default model is unset or unavailable. Set an available default under Plugins → Workbench, or turn off following and choose a custom model.',
+      modelGlobalUnavailable: 'The global default model is unset or unavailable. Set an available default under Plugins → ai2e, or turn off following and choose a custom model.',
       modelLoadFailed: 'Could not read the model settings; reopen the settings page to retry.',
       settingsTabModel: 'Model', settingsTabRuntime: 'Runtime', settingsSummary: 'Data source configured',
       settingsDataDir: 'Data directory', settingsDataDirCurrent: 'Current data directory',
@@ -509,7 +509,7 @@ window.__ModuleLoader__.load({
       return { type: 'archify-theme', dark: theme.dark, colors: { bg: theme.bg, panel: theme.layer, text: theme.text, muted: theme.sub, border: theme.grid } };
     }
 
-    /** Workbench 广告位（可选服务 workbenchAds，Linear FDE-8）；没有服务时为 null。 */
+    /** ai2e 广告位（可选服务 workbenchAds，Linear FDE-8）；没有服务时为 null。 */
     function adSlotOf(ctx) {
       try {
         const service = ctx && typeof ctx.get === 'function' ? ctx.get('workbenchAds') : null;

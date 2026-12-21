@@ -71,7 +71,7 @@ try {
   await page.waitForSelector('iframe'); frame = await page.locator('iframe').elementHandle().then(el => el.contentFrame()); await frame.waitForSelector('[data-node-id="n1"]');
   await frame.waitForFunction(() => { const c = Archify.view.state(); return c.scale === 1.25 && c.x === -40 && c.y === -20; });
   await page.getByRole('button', { name: '设置', exact: true }).click();
-  await page.getByText('设置暂不可用，请在 DSH 插件中启用或重新加载 Workbench。', { exact: true }).waitFor();
+  await page.getByText('设置暂不可用，请在 DSH 插件中启用或重新加载 ai2e。', { exact: true }).waitFor();
   const counts = await page.locator('.amp-tiles').innerText();
   for (const width of [1440, 1024, 720, 480]) {
     await page.setViewportSize({ width, height: 1000 });

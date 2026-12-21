@@ -1,0 +1,4 @@
+# ai2e @ai4a/ai2e（Linear A4A-2151）：管理本仓库的其他插件。没有配置项。
+- insert:
+    - id: '@ai4a/ai2e:main'
+      name: '@ai4a/ai2e'

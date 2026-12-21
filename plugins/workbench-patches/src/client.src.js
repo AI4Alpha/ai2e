@@ -77,11 +77,11 @@ window.__ModuleLoader__.load({
     }
     function Settings() {
       const [status, setStatus] = React.useState(null), [error, setError] = React.useState('');
-      React.useEffect(() => { let disposed = false; read().then(s => { if (!disposed) setStatus(s); }).catch(() => { if (!disposed) setError('读取失败；请确认Workbench补丁组件已启用。'); }); return () => { disposed = true; }; }, []);
+      React.useEffect(() => { let disposed = false; read().then(s => { if (!disposed) setStatus(s); }).catch(() => { if (!disposed) setError('读取失败；请确认 ai2e 补丁组件已启用。'); }); return () => { disposed = true; }; }, []);
       return h('section', { 'data-workbench-patches-settings': true },
         h('div', { role: 'status', style: { minHeight: 20 } }, error),
         status ? h(React.Fragment, null,
-          h('details', { open: true }, h('summary', null, 'workbench:DSH补丁'), h('p', null, status.supported ? '意见反馈入口隐藏：随Workbench补丁运行时启停。' : '仅desktop支持运行时适配。')),
+          h('details', { open: true }, h('summary', null, 'ai2e:DSH补丁'), h('p', null, status.supported ? '意见反馈入口隐藏：随 ai2e 补丁运行时启停。' : '仅desktop支持运行时适配。')),
           ...status.patches.map(row => h('details', { key: row.pkg }, h('summary', null, row.title + ' · ' + (STATES[row.state] || row.state)), h('p', null, row.pkg + ' · 目标 ' + row.version + (row.installed ? ' · 已装 ' + row.installed : '')), row.files ? h('ul', null, ...row.files.map(file => h('li', { key: file.file }, file.file + ' · ' + file.state))) : null)),
           h('p', null, status.note),
           h('pre', { style: { whiteSpace: 'pre-wrap' } }, status.command + ' --check\n' + status.command + '\n' + status.command + ' --revert')) : null);
@@ -148,7 +148,7 @@ window.__ModuleLoader__.load({
       const SettingsEntry = ({ view }) => view === 'summary' ? null : h(PatchSettings);
       for (const key of ['@ai4a/ai2e#' + ROW, '@ai4a/workbench-patches#' + ROW]) ctx.slots.inject('plugins.row.config', () => ctx.slots.register({ name: 'plugins.row.config', key }, SettingsEntry));
       ctx.slots.inject('workbench.component.settings', () => ctx.slots.register({ name: 'workbench.component.settings', key: ROW }, SettingsEntry));
-      ctx.slots.inject('settings.section', () => ctx.slots.register({ name: 'settings.section', id: '@ai4a/workbench-patches', order: 190, label: () => /^zh/i.test(document.documentElement?.lang || '') ? 'Workbench补丁' : 'Workbench patches' }, SettingsEntry));
+      ctx.slots.inject('settings.section', () => ctx.slots.register({ name: 'settings.section', id: '@ai4a/workbench-patches', order: 190, label: () => /^zh/i.test(document.documentElement?.lang || '') ? 'ai2e 补丁' : 'ai2e patches' }, SettingsEntry));
       SettingsIcons.registerSettingsIcon(ctx, '@ai4a/workbench-patches', SettingsPatchIcon);
     } };
   },

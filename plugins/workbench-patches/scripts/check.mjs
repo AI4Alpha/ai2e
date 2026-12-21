@@ -11,13 +11,13 @@ const pkg = JSON.parse(fs.readFileSync(new URL('package.json', root))); if (!pkg
 // rc.4 fallback registry discovers bare-name clients through this export.
 if (createRequire(import.meta.url).resolve(pkg.name + '/package.json') !== fileURLToPath(new URL('package.json', root))) throw Error('client manifest export');
 for (const lang of ['zh', 'en']) if (!JSON.parse(fs.readFileSync(new URL('locale/' + lang + '.json', root))).meta.title) throw Error('locale');
-// The sidebar adapter recognises the Workbench account component by module id, never by bytes. A renamed id (or a catalog entry
+// The sidebar adapter recognises the ai2e account component by module id, never by bytes. A renamed id (or a catalog entry
 // that no longer matches) would leave the adapter silently inactive, so the three places that name it must agree.
 const { WEB_ACCOUNT_MODULE_ID, WORKBENCH_ACCOUNT_MARK } = await import('../src/web-sidebar-dom.js');
 const host = await import('../index.js');
 const accountPackage = JSON.parse(fs.readFileSync(new URL('../account/package.json', root), 'utf8')).name;
-const catalog = JSON.parse(fs.readFileSync(new URL('../workbench/catalog.json', root), 'utf8'));
-if (!catalog.plugins?.account) throw Error('sidebar adapter: the Workbench catalog has no "account" component');
+const catalog = JSON.parse(fs.readFileSync(new URL('../ai2e/catalog.json', root), 'utf8'));
+if (!catalog.plugins?.account) throw Error('sidebar adapter: the ai2e catalog has no "account" component');
 if (accountPackage !== WEB_ACCOUNT_MODULE_ID) throw Error('sidebar adapter: plugins/account is "' + accountPackage + '" but the client recognises "' + WEB_ACCOUNT_MODULE_ID + '" (src/web-sidebar-dom.js)');
 if (host.WEB_COMPONENT_SOURCES.account !== WEB_ACCOUNT_MODULE_ID || host.WORKBENCH_ACCOUNT_MARK !== WORKBENCH_ACCOUNT_MARK) throw Error('sidebar adapter: index.js and src/web-sidebar-dom.js disagree on the account module id');
 console.log('workbench-patches check ok');

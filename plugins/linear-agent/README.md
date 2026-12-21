@@ -12,7 +12,7 @@ Host 插件通过 `ctx.get('linearSessionOrigin')` 获取只读服务；`await s
 
 ## 前提
 
-1. **应用 dsh**：工作区管理员在 Linear 设置 → API → Applications 新建应用 dsh，并打开 **client credentials**。在 DSH「插件 → Workbench」详情的「Linear 委托」组件点「配置」，填写 Client ID 与 Client Secret，点「保存并验证」。插件用 `grant_type=client_credentials` 向 `https://api.linear.app/oauth/token` 换取应用身份的令牌（30 天，无刷新令牌），申请的权限默认 `read,write,app:assignable`（配置 `scopes`）。
+1. **应用 dsh**：工作区管理员在 Linear 设置 → API → Applications 新建应用 dsh，并打开 **client credentials**。在 DSH「插件 → ai2e」详情的「Linear 委托」组件点「配置」，填写 Client ID 与 Client Secret，点「保存并验证」。插件用 `grant_type=client_credentials` 向 `https://api.linear.app/oauth/token` 换取应用身份的令牌（30 天，无刷新令牌），申请的权限默认 `read,write,app:assignable`（配置 `scopes`）。
 2. **本人账号**：在同一处填写个人 Linear API key（Linear 设置 → Security & access → Personal API keys）。插件只用它查一次 `viewer { id name displayName email }` 确认本机负责人，之后每 6 小时复查一次；不用于获取 issue 或写回。没有确认本人账号、或 key 被撤销时，不处理任何 issue（页面显示原因）。
 
 凭据都存在 DSH 凭据里：应用凭据与令牌在记录 `linear-agent/app`，个人 key 在记录 `linear-agent/owner`；不写进插件配置或插件自己的文件，也不会发到浏览器或日志。令牌在到期前 3 天自动重新换取，不需要手动处理；收到 401 先重换一次，仍失败（应用被删除、Secret 轮换等）就显示「授权失效」并暂停获取，直到重新填写或点「重试授权」。
@@ -50,7 +50,7 @@ Host 插件通过 `ctx.get('linearSessionOrigin')` 获取只读服务；`await s
 - **PR 状态**：优先用 Linear 附件 metadata（GitHub 集成写入，键随集成而定，缺失视为不可用）；给不出结论时用 `gh pr view <url> --json state,isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,baseRefName,headRefOid,mergeCommit` 只读查询（参数数组、无 shell、15 秒超时、输出上限 1 MB、同一 PR 2 分钟内不重复）。gh 使用其已配置的认证，插件不读取令牌；`githubCli: false` 可关闭（同时关闭自动合并）。
 - **续跑**：对话一轮结束（空闲 2 分钟以上）而 issue 仍在处理中、也没有交接时，向原对话送一条续跑提示，最多 `maxContinuations` 次（默认 2）；用完后走 needsHuman 并 @负责人。退回处理中或负责人有新评论时计数清零。只在对话空闲时投递，不打断正在跑的回合。
 - **没有 PR 的提交确认（可选路径）**：默认 completedNoPr 直接转 Done。把 completedNoPr 配成 Auto Review 这类状态时，交接时传 `commits`，插件在 Auto Review 下用本地 git 与 `gh api` 只读确认提交已在远端分支、检查没有失败后转 prMerged；检查失败转 prNeedsChanges；提交无法确认时交接改走 needsHuman。
-- **模型**：原生插件配置页「模型」里的「处理 Issue 的对话」和「项目周报对话」分别支持单独选模型或显式「跟随全局默认模型」。工作台默认模型在「插件 → Workbench」配置；只影响选择跟随的用途和之后新开的对话。Issue 未设置就不开新对话，周报未设置仍沿用 Issue（页面标「同处理 Issue」）。显式跟随时全局模型未配置、已移除或思考等级不可用，不改用其他模型；尤其是周报不会退回 Issue 模型。
+- **模型**：原生插件配置页「模型」里的「处理 Issue 的对话」和「项目周报对话」分别支持单独选模型或显式「跟随全局默认模型」。工作台默认模型在「插件 → ai2e」配置；只影响选择跟随的用途和之后新开的对话。Issue 未设置就不开新对话，周报未设置仍沿用 Issue（页面标「同处理 Issue」）。显式跟随时全局模型未配置、已移除或思考等级不可用，不改用其他模型；尤其是周报不会退回 Issue 模型。
   - 单独选择的提供商、模型、思考等级来自宿主模型目录；没有指定等级的旧配置仍使用模型默认等级。模型设置保存在 `<root>/_models.json`（`format: linear-agent-models@1`，权限 600，原子替换），只记录路线、`{followGlobal: true}` 或 `null`，不含凭据。`getModels` / `setModels` 继续使用相同的鉴权 API；自定义路线在保存时校验，所有路线在开新对话时校验。模型选择只应用到新建的会话，不改变 DSH 默认或已有对话。
   - 模型未设置时不会认领新 Issue，也不会占用周报周期。路线不在模型目录时，新 Issue 会记录模型错误，周报按失败规则重试；两种情况下都不会创建使用其他模型的对话。
 - **一个 issue 一个对话**：新 issue 开一个对话，标题为 `【Linear委托】<编号> · <标题>`（项目周报对话同样以【Linear委托】开头；已带该前缀的不重复添加），第一条消息带链接、描述与评论。issue 与对话的对应关系存在 `$DSH_HOME/linear-agent/state.json`（默认 `~/.dsh/linear-agent/`），重启后不会重复开；送达失败的消息排队下一轮补送。dsh 自己写的评论（认领、Workpad、确认等）不当作人的反馈，也不回送。
@@ -80,9 +80,9 @@ Host 插件通过 `ctx.get('linearSessionOrigin')` 获取只读服务；`await s
   - 添加 Issue：选团队、Linear 项目（必选，没有项目的 issue 不会被处理）、标题、正文与标签；assignee 固定为插件确认的本人账号，delegate 固定为应用 dsh，没有确认本人账号或应用未授权时拒绝。
   - 添加工作区：选已有 Linear 项目（已绑定的置灰）或新建项目，选 DSH 已打开的工作区或新建目录。项目没有本地工作区（新建项目或未绑定）时，默认新建 `~/workbench/<项目名>` 同名目录（主目录内缺失的上级目录一并创建；主目录之外只创建最后一级）；添加 Issue 选到未绑定项目时，也会先创建并绑定该目录，失败则不创建 issue。添加 Issue 可同时新建标签（同名不区分大小写则复用）。Linear 没有该项目（按名称不区分大小写匹配）时创建；本机目录不存在时只创建最后一级（上级必须存在）并加入 DSH 工作区列表；提交前列出将发生的动作。已绑定其他目录的项目拒绝，不静默覆盖；Linear 创建不可逆，之后的本机步骤失败时项目保留，重试按名称复用，不重复创建。
   - 周报行开关：「Project 周报」每行可单独开关该项目的自动周报（默认开；`setWeeklyProject`，存 `weekly.projectSwitch`），图标在操作列。关闭后不自动生成，「立即生成」仍可手动；重新开启时，开启前已过的发布时刻不补发。
-- **广告位**：左侧栏「Linear 委托」页内容末尾（两个业务标签下都在列表之后，placement `linear-page`）放 Workbench 广告位（可选服务 `workbenchAds.AdSlot`，Linear FDE-8）；数据首次读到前不显示，DSH 设置与插件配置里的设置页不显示。Workbench 没有提供服务或没有可显示的内容时什么都不显示。
-- **原生设置**：DSH「插件 → Workbench」详情，点「Linear 委托」组件的「配置」。应用授权、本人账号、项目工作区映射、模型、状态流转和自动合并策略使用原有共享状态与 authenticated endpoint 保存，不通过通用 Config 或草稿存储秘密。标题与面包屑由 DSH 负责。原生配置摘要只说明配置范围，不显示账号或路径。兼容旧独立安装的 `@ai4a/linear-agent#linear-agent` 与聚合安装的 `@ai4a/ai2e#linear-agent` 行键，原始行 id 与存储键不变。
-- **设置导航**：使用可选的公开 `pluginNavigation.openBundle('@ai4a/ai2e')`，打开 Workbench 详情后由用户点击 Linear 组件「配置」；不假定公开接口支持直接打开行页。旧独立安装仍在其原生包详情提供配置控件；未装 Workbench 时可从 DSH 插件列表手动打开独立包详情。无导航权限时保留任务功能并显示如何打开设置的提示，不增加硬注入依赖。
+- **广告位**：左侧栏「Linear 委托」页内容末尾（两个业务标签下都在列表之后，placement `linear-page`）放 ai2e 广告位（可选服务 `workbenchAds.AdSlot`，Linear FDE-8）；数据首次读到前不显示，DSH 设置与插件配置里的设置页不显示。ai2e 没有提供服务或没有可显示的内容时什么都不显示。
+- **原生设置**：DSH「插件 → ai2e」详情，点「Linear 委托」组件的「配置」。应用授权、本人账号、项目工作区映射、模型、状态流转和自动合并策略使用原有共享状态与 authenticated endpoint 保存，不通过通用 Config 或草稿存储秘密。标题与面包屑由 DSH 负责。原生配置摘要只说明配置范围，不显示账号或路径。兼容旧独立安装的 `@ai4a/linear-agent#linear-agent` 与聚合安装的 `@ai4a/ai2e#linear-agent` 行键，原始行 id 与存储键不变。
+- **设置导航**：使用可选的公开 `pluginNavigation.openBundle('@ai4a/ai2e')`，打开 ai2e 详情后由用户点击 Linear 组件「配置」；不假定公开接口支持直接打开行页。旧独立安装仍在其原生包详情提供配置控件；未装 ai2e 时可从 DSH 插件列表手动打开独立包详情。无导航权限时保留任务功能并显示如何打开设置的提示，不增加硬注入依赖。
 - **禁用与恢复**：关闭 Linear 组件后，DSH 会卸载它的 Host 及 Client，因此此组件自己的自定义设置控件与接口也会消失；并不保证禁用时可直接编辑。先用 DSH 原生组件开关重新启用，设置控件恢复，原存储与凭据保持不变。
 - **控件与列表**：沿用原有暗色 token、键盘选择器、tag 输入、未保存/放弃修改及二次确认；布尔设置项（自动合并）用共享 ui-kit 的 `wb-switch` 开关；设置表单正文最大 760。任务每页最多 20 个，切页不请求、刷新保持页码；需关注的优先，其余按最近变动倒序，他人负责的置灰在最后。完成后 7 天内没有变动的任务不显示，Host 记录保留。
 
@@ -149,10 +149,10 @@ await feed.listHumanReview({ signal, fresh: true }) // fresh 绕过缓存，供�
 
 ## 加载
 
-通过 Workbench 聚合包加载，在 DSH「插件 → Workbench」详情管理组件开关（见仓库根目录 `INSTALL.md`）。改动 Host 代码或清单后运行：
+通过 ai2e 聚合包加载，在 DSH「插件 → ai2e」详情管理组件开关（见仓库根目录 `INSTALL.md`）。改动 Host 代码或清单后运行：
 
 ```bash
-node plugins/workbench/bootstrap.mjs --reload linear-agent
+node plugins/ai2e/bootstrap.mjs --reload linear-agent
 ```
 
 （或重启 DSH）。

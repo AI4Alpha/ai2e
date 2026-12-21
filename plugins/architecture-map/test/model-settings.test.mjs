@@ -270,7 +270,7 @@ test('ai-request follows the current Workbench default and never falls back when
     assert.equal(response.status, 409);
     const { error } = await response.json();
     assert.equal(error.code, 'model/' + code);
-    assert.match(error.message, /Workbench.*全局默认模型.*关闭跟随/);
+    assert.match(error.message, /ai2e.*全局默认模型.*关闭跟随/);
     assert.deepEqual(events, [], 'no fallback conversation, record, or message');
   }
 });

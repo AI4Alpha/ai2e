@@ -1,4 +1,4 @@
-// Model route helpers shared by Workbench plugins: provider / model / level (reasoning effort).
+// Model route helpers shared by ai2e plugins: provider / model / level (reasoning effort).
 // ES module without imports, so it can be inlined into a client bundle (/*@@MODULE ../ui-kit/src/model-route.js as ModelRoute@@*/)
 // and copied byte-for-byte to a plugin's lib/model-route.js for host code (ui-kit/test/model-route.test.mjs requires the copies to match).
 // A route is { provider, model, reasoningEffort? }; reasoningEffort is one of the model's own effort ids (llm.listModels(...).reasoning.efforts).

@@ -33,7 +33,7 @@ export const personalProjectName = (project) => `wb:mine:${project.key}:${cleanL
 export const projectName = (project) => `wb:project:${project.key}:${cleanLabel(project.label) || 'project'}`
 export const teamName = (id, label) => `wb:team:${id}:${cleanLabel(label) || 'team'}`
 
-/** Parse a dataset name. Returns null for datasets that are not Workbench memory scopes. */
+/** Parse a dataset name. Returns null for datasets that are not ai2e memory scopes. */
 export function parseDatasetName(name) {
   if (typeof name !== 'string') return null
   if (name === 'wb:me') return { scope: 'personal', label: SCOPE_LABELS.personal }

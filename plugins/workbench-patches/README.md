@@ -1,6 +1,6 @@
 # ai2e 补丁
 
-DSH 原生「插件 → Workbench → Workbench补丁 → 配置」内分组查看 workbench:DSH补丁（隐藏意见反馈入口）及任务看板、Reviewer、上下文、Git、SSH状态。宿主目前只有 bundle→平面组件行；这里是行配置页的分组，不是递归组件树。新包仅声明 dsh.component，不新增独立bundle或sidebar。
+DSH 原生「插件 → ai2e → ai2e 补丁 → 配置」内分组查看 ai2e:DSH补丁（隐藏意见反馈入口）及任务看板、Reviewer、上下文、Git、SSH状态。宿主目前只有 bundle→平面组件行；这里是行配置页的分组，不是递归组件树。新包仅声明 dsh.component，不新增独立bundle或sidebar。
 
 默认保持原隐藏入口组件的可选关闭状态。复用原 rowId @ai4a/hide-contact-feedback:main；bootstrap将旧独立bundle选择迁移，保留旧包依赖和disabled覆盖，仅已知旧行的moduleName改为新包。旧包 `@ai4a/hide-contact-feedback` 已删除，profile 里指向它的 `link:` 依赖由 bootstrap 作为「目录已不存在的旧链接」自动移除；反馈observer共享引用计数，最后一个使用者卸载时恢复DOM。
 
@@ -14,19 +14,19 @@ DSH 原生「插件 → Workbench → Workbench补丁 → 配置」内分组查�
 
 `buildSidebarOwnerSource(readMember)` 从本机原版侧栏包的同步读取函数取得文件，逐项校验清单、宿主入口、许可证与 8 份本地化资源。返回供暂存的文件映射，只有客户端脚本经过转换，其余文件保持原版字节；函数不落盘、不安装，也不执行输入源码。
 
-`planSidebarOwnerOverlay({ profile, version, entries })` 接收启用前已合成的配置行，只接受 `desktop`、`0.2.1-rc.4`、未自定义且启用的原版侧栏，以及已启用的 Workbench 补丁兼容行。返回同一覆盖层的 `enable`、`rollback` 两种替代内容，不写配置、不重载。启用覆盖同时选择本地侧栏候选并开启 `sidebarPreview`；候选路径相对于覆盖文件。配置不替换账号模块，也不切换 Workbench 组件。
+`planSidebarOwnerOverlay({ profile, version, entries })` 接收启用前已合成的配置行，只接受 `desktop`、`0.2.1-rc.4`、未自定义且启用的原版侧栏，以及已启用的 ai2e 补丁兼容行。返回同一覆盖层的 `enable`、`rollback` 两种替代内容，不写配置、不重载。启用覆盖同时选择本地侧栏候选并开启 `sidebarPreview`；候选路径相对于覆盖文件。配置不替换账号模块，也不切换 ai2e 组件。
 
-热撤销时，在同一次配置更新中移除候选行、显式恢复原版 `ui-sidebar` 的 `disabled: false`，并恢复 Workbench 补丁原有配置。仅删除启用覆盖不会重置运行中原版侧栏行的禁用状态。检查宿主重新发布的模块记录，确认原版侧栏已恢复，再移除候选文件。
+热撤销时，在同一次配置更新中移除候选行、显式恢复原版 `ui-sidebar` 的 `disabled: false`，并恢复 ai2e 补丁原有配置。仅删除启用覆盖不会重置运行中原版侧栏行的禁用状态。检查宿主重新发布的模块记录，确认原版侧栏已恢复，再移除候选文件。
 
 ## 账号菜单的侧栏适配（web rc.3 / rc.5、desktop rc.4）
 
-web 配置同样用 `sidebarPreview: true` 开启（改对应 profile 的 cordis.patch.yml；默认关闭）。账号是 Workbench 组件 `@ai4a/account`，只按模块 id 识别，不锁字节、不比指纹；它的账号面板结构——标题、原生行、唯一分隔线、最后一行「设置」——由测试守住，模块 id 与 `plugins/account`、Workbench catalog 的一致由 `npm run check` 强制。独立的第三方包 `ai4a-dsh-account` 不再识别。Host 对 profile `web` 与 `desktop` 返回 `runtime.webSidebar`：当前 DSH 版本只能是 0.2.2-rc.5、0.2.2-rc.3 或 0.2.1-rc.4（rc.5 宿主上侧栏仍是 rc.3 的 Workbench 侧栏打开器，只接受它的已发布脚本指纹，原版 rc.5 侧栏未审核、会被拒绝），并带上侧栏已发布脚本的 SHA256 + 页面模块修订。每个版本记一组已审的侧栏指纹（rc.4 同时接受原版侧栏和 Workbench 侧栏打开器两种发布脚本，见上节），客户端再次核对。版本、侧栏指纹、模块缺失、模块修订变化任一不符即不挂载、不读写 DOM，并在页面控制台留一行带原因的警告（`module-missing` / `version` / `fingerprint` / `module-revision`），不再完全静默。
+web 配置同样用 `sidebarPreview: true` 开启（改对应 profile 的 cordis.patch.yml；默认关闭）。账号是 ai2e 组件 `@ai4a/account`，只按模块 id 识别，不锁字节、不比指纹；它的账号面板结构——标题、原生行、唯一分隔线、最后一行「设置」——由测试守住，模块 id 与 `plugins/account`、ai2e catalog 的一致由 `npm run check` 强制。独立的第三方包 `ai4a-dsh-account` 不再识别。Host 对 profile `web` 与 `desktop` 返回 `runtime.webSidebar`：当前 DSH 版本只能是 0.2.2-rc.5、0.2.2-rc.3 或 0.2.1-rc.4（rc.5 宿主上侧栏仍是 rc.3 的 ai2e 侧栏打开器，只接受它的已发布脚本指纹，原版 rc.5 侧栏未审核、会被拒绝），并带上侧栏已发布脚本的 SHA256 + 页面模块修订。每个版本记一组已审的侧栏指纹（rc.4 同时接受原版侧栏和 ai2e 侧栏打开器两种发布脚本，见上节），客户端再次核对。版本、侧栏指纹、模块缺失、模块修订变化任一不符即不挂载、不读写 DOM，并在页面控制台留一行带原因的警告（`module-missing` / `version` / `fingerprint` / `module-revision`），不再完全静默。
 
 **侧栏指纹只在 release 前锁定。** 受支持版本的 `sidebar` 可以是 `null`：develop 上先支持、暂不锁定（账号仍校验，侧栏脚本不比对）。release 前运行 `npm run check:release`，任一版本仍是 `null` 就失败；锁定即审核——在真实宿主上读 `/api/workbench-patches` 的 `runtime.webSidebar.sourceHashes.sidebar`，实机验证适配后，把它写进 `src/web-sidebar-dom.js` 的 `WEB_SOURCE_PROFILES`。
 
-desktop 只在官方账号模块已不存在（即 Workbench 账号组件把它停用）、上节的官方账号适配读不到来源时才使用这一套；官方账号模块在时仍走上节的适配，二者不会同时挂载。rc.3 的侧栏行外面包着一层条目元素，rc.4 的行按钮直接在导航里，适配器两种都识别，隐藏的始终是同一个被核对过的节点。
+desktop 只在官方账号模块已不存在（即 ai2e 账号组件把它停用）、上节的官方账号适配读不到来源时才使用这一套；官方账号模块在时仍走上节的适配，二者不会同时挂载。rc.3 的侧栏行外面包着一层条目元素，rc.4 的行按钮直接在导航里，适配器两种都识别，隐藏的始终是同一个被核对过的节点。
 
-保持原生 rc.3 侧栏与 Workbench 账号组件，只把「插件」「工具箱」两项收进账号面板（插入在「设置」之前）。公开插槽没有让第三方账号面板增加条目、也不能隐藏固定的「插件」行或工具箱侧栏按钮的入口，所以用可撤销的 DOM 适配：隐藏原行/原按钮（不重挂载、不改 React 节点），面板打开且结构为已审形态时才插入条目；结构不符则还原侧栏条目。「插件」经 `pluginNavigation.openList`，「工具箱」经下文补丁提供的 `toolboxNavigation.open`；服务缺失时该项既不收起也不出现。「收藏」不在 web 适配范围（web 未安装 dsh-bookmarks）。右下角工具箱悬浮按钮不属于侧栏，不变。维护代价：DSH 升级到新版本后，在 `WEB_SOURCE_PROFILES` 增加该版本（develop 上可先 `sidebar: null`），release 前锁定；账号组件自身的改动不需要重测指纹。
+保持原生 rc.3 侧栏与 ai2e 账号组件，只把「插件」「工具箱」两项收进账号面板（插入在「设置」之前）。公开插槽没有让第三方账号面板增加条目、也不能隐藏固定的「插件」行或工具箱侧栏按钮的入口，所以用可撤销的 DOM 适配：隐藏原行/原按钮（不重挂载、不改 React 节点），面板打开且结构为已审形态时才插入条目；结构不符则还原侧栏条目。「插件」经 `pluginNavigation.openList`，「工具箱」经下文补丁提供的 `toolboxNavigation.open`；服务缺失时该项既不收起也不出现。「收藏」不在 web 适配范围（web 未安装 dsh-bookmarks）。右下角工具箱悬浮按钮不属于侧栏，不变。维护代价：DSH 升级到新版本后，在 `WEB_SOURCE_PROFILES` 增加该版本（develop 上可先 `sidebar: null`），release 前锁定；账号组件自身的改动不需要重测指纹。
 
 ## 「面板」分组的提示点
 
@@ -34,9 +34,9 @@ desktop 只在官方账号模块已不存在（即 Workbench 账号组件把它�
 
 ## Worktree 英文命名
 
-Workbench 补丁启用时，在已核实的 DSH 0.2.2-rc.3 / 0.2.1-rc.4 中为原生 Forge 的工作树创建补充英文命名，不替换 Forge 或修改安装包。根据首条用户文本，通过配置的 provider / model / level 生成英文短名，并加 6 位随机后缀；目录和分支使用同一名称，总长不超过 20 字符。未配置时使用当前对话模型与最低可用推理强度。4.5 秒超时、路由失效或输出不合法时保留原生命名，不重试原生创建。
+ai2e 补丁启用时，在已核实的 DSH 0.2.2-rc.3 / 0.2.1-rc.4 中为原生 Forge 的工作树创建补充英文命名，不替换 Forge 或修改安装包。根据首条用户文本，通过配置的 provider / model / level 生成英文短名，并加 6 位随机后缀；目录和分支使用同一名称，总长不超过 20 字符。未配置时使用当前对话模型与最低可用推理强度。4.5 秒超时、路由失效或输出不合法时保留原生命名，不重试原生创建。
 
-模型选择在本组件配置页的「Worktree 命名模型」中设置，可勾选「跟随全局默认模型」（每次命名时读取 Workbench 当前全局默认；未设置全局默认时不替换，使用原生名称），也可单独选择提供方/模型/强度，默认仍跟随当前对话，通过 Host owner-only 精确 Fetch 接口保存非秘密模型 ID；不保存凭据，不修改全局模型。停用组件或显式设置 `worktreeNaming: false` 撤销接入。Forge 创建过程中的临时名称可能仍为原生随机名，完成记录和实际目录/分支以创建返回值为准。已有工作树不会改名。
+模型选择在本组件配置页的「Worktree 命名模型」中设置，可勾选「跟随全局默认模型」（每次命名时读取 ai2e 当前全局默认；未设置全局默认时不替换，使用原生名称），也可单独选择提供方/模型/强度，默认仍跟随当前对话，通过 Host owner-only 精确 Fetch 接口保存非秘密模型 ID；不保存凭据，不修改全局模型。停用组件或显式设置 `worktreeNaming: false` 撤销接入。Forge 创建过程中的临时名称可能仍为原生随机名，完成记录和实际目录/分支以创建返回值为准。已有工作树不会改名。
 
 ## 用户显式维护
 
@@ -48,7 +48,7 @@ node plugins/patches/apply.mjs
 node plugins/patches/apply.mjs --revert
 ~~~
 
-旧路径仅转发到本包 maintenance/apply.mjs（processPatches原API保留）。默认仅desktop；--profile、--root、--dsh-home仍接受显式目标。停用Workbench补丁只停止运行时适配，不自动撤销任何已落盘修复；即使组件关闭，Workbench只读status仍识别历史补丁。
+旧路径仅转发到本包 maintenance/apply.mjs（processPatches原API保留）。默认仅desktop；--profile、--root、--dsh-home仍接受显式目标。停用ai2e 补丁只停止运行时适配，不自动撤销任何已落盘修复；即使组件关闭，ai2e只读status仍识别历史补丁。
 
 同一个包可登记多个版本：PATCHES每项是 pkg+version+file，hashes.json 以“包名@版本”为键（如 `dsh-ide-git@0.27.4`、`dsh-ide-git@0.34.3`），每个版本有自己的补丁文件与原始/打补丁后 SHA256，互不共用。处理时按 profile 里已装版本选择对应条目，每个包每个目标只输出一行；没有对应条目的版本报告version-mismatch（version列出已登记版本）且不写。备份、还原、--check都按所选条目进行。新增版本需重新对该版本的原始文件生成补丁并登记哈希，不在未登记版本上套用。当前 `dsh-ide-git` 登记 0.27.4（desktop）与 0.34.3（web）。
 
@@ -70,7 +70,7 @@ node plugins/patches/apply.mjs --patch dsh-toolbox-ui --profile desktop
 node plugins/patches/apply.mjs --patch dsh-toolbox-ui --profile desktop --revert
 ~~~
 
-三种操作都要求显式选择补丁和 `desktop` 或 `web`（web 用 `--profile web`）；不接受 `--root`、其他 profile 或共享链接目标。不加入默认批量维护或 Host 状态扫描；停用 Workbench 补丁不会回滚此文件。安装包版本或原始/补丁后哈希不符时拒绝写入；升级后先重新复核，不能强制套用本补丁。落盘检查不代表运行中的桌面已加载新客户端。
+三种操作都要求显式选择补丁和 `desktop` 或 `web`（web 用 `--profile web`）；不接受 `--root`、其他 profile 或共享链接目标。不加入默认批量维护或 Host 状态扫描；停用 ai2e 补丁不会回滚此文件。安装包版本或原始/补丁后哈希不符时拒绝写入；升级后先重新复核，不能强制套用本补丁。落盘检查不代表运行中的桌面已加载新客户端。
 
 ## 离线宿主来源暂存
 
@@ -90,4 +90,4 @@ node plugins/patches/apply.mjs --patch dsh-toolbox-ui --profile desktop --revert
 
 ## 维护边界
 
-仅包含非自研DSH/第三方适配；自研业务组件与image-limits不归入这里。五个常规补丁和可选工具箱补丁的目标版本、维护定义和hash均在maintenance；升级后不沿用旧版本守卫。修改后运行本包check/test及Workbench check/test，客户端源与生成文件一并提交。许可和归属见NOTICE。
+仅包含非自研DSH/第三方适配；自研业务组件与image-limits不归入这里。五个常规补丁和可选工具箱补丁的目标版本、维护定义和hash均在maintenance；升级后不沿用旧版本守卫。修改后运行本包check/test及 ai2e check/test，客户端源与生成文件一并提交。许可和归属见NOTICE。

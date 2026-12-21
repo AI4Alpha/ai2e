@@ -1,5 +1,5 @@
 /**
- * Linear 委托用到的模型设置：由用户在插件设置的「模型」里单独选择路线（提供商、模型、思考等级），或显式跟随 Workbench 默认模型。
+ * Linear 委托用到的模型设置：由用户在插件设置的「模型」里单独选择路线（提供商、模型、思考等级），或显式跟随 ai2e 默认模型。
  * 两项：issue（处理 Issue 的对话，必选）、weekly（项目周报对话，可选；没选时用 issue 那一项）。
  * issue 没选时不开始新的 issue 对话（已有的继续运行），也不生成周报；选了但模型或等级已不可用时同样不开对话，也不改用别的模型。
  * 存放：<插件数据目录>/_models.json（文件 600、目录 700，原子替换）；每次读取都读文件，多个进程（web、desktop）之间立即一致。
@@ -73,8 +73,8 @@ export function conversationModel(store, slot) {
 /** 检查不通过时给用户的说明（指向模型来源对应的设置）。 */
 export function routeProblem(check, route, { followGlobal = false } = {}) {
   if (followGlobal) {
-    const issue = check?.code === 'no-route' ? 'Workbench 全局默认模型未配置或无效' : 'Workbench 全局默认模型当前不可用'
-    return issue + '，请在「插件 → Workbench」配置可用的默认模型，或在 Linear 委托的「模型」设置里改为单独选择'
+    const issue = check?.code === 'no-route' ? 'ai2e 全局默认模型未配置或无效' : 'ai2e 全局默认模型当前不可用'
+    return issue + '，请在「插件 → ai2e」配置可用的默认模型，或在 Linear 委托的「模型」设置里改为单独选择'
   }
   const key = routeKey(route) ?? ''
   const where = '请在插件设置的「模型」里重新选择'

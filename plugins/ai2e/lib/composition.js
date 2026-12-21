@@ -5,11 +5,11 @@ import { join, resolve } from 'node:path'
 import { componentRows, SELF } from './components.js'
 import { ProfileError, readProfile } from './profile.js'
 /**
- * Where the Workbench bundle goes in `bundles` (which must not contain it): at `preferred` (its
+ * Where the ai2e bundle goes in `bundles` (which must not contain it): at `preferred` (its
  * previous index), but never before dsh-base, and always after every bundle whose rows a component
  * overrides (catalog `after`). Bundle layers apply in list order and an override whose target row
  * does not exist yet is skipped, so updating such a bundle (which re-adds it at the end) silently
- * drops the override until Workbench is moved behind it again.
+ * drops the override until ai2e is moved behind it again.
  */
 export function selfIndex(bundles, plugins, preferred = bundles.length) {
   const base = bundles.indexOf('@deepseek-ai/dsh-base')
@@ -17,7 +17,7 @@ export function selfIndex(bundles, plugins, preferred = bundles.length) {
   const last = Math.max(-1, ...bundles.map((name, i) => (targets.has(name) ? i : -1)))
   return Math.max(base + 1, last + 1, Math.min(preferred < 0 ? bundles.length : preferred, bundles.length))
 }
-/** Bundles whose rows a component overrides but that come after Workbench, so the override is skipped. */
+/** Bundles whose rows a component overrides but that come after ai2e, so the override is skipped. */
 export function misplacedTargets(bundles, plugins) {
   const self = bundles.indexOf(SELF)
   if (self < 0) return []
@@ -36,11 +36,11 @@ export function compositionPlan(profile, plugins) {
     const selected = names.some(name => profile.bundles.includes(name))
     if (migrated && !names.slice(1).some(name => profile.bundles.includes(name))) continue
     const disabled = !migrated && names.some(name => Boolean(profile.deps[name])) && !selected
-    if (disabled && !componentRows(p).length) throw new ProfileError('覆盖型配置包 ' + p.id + ' 原先未选中；未改动。请先决定是否将该配置纳入 Workbench 聚合。')
+    if (disabled && !componentRows(p).length) throw new ProfileError('覆盖型配置包 ' + p.id + ' 原先未选中；未改动。请先决定是否将该配置纳入 ai2e 聚合。')
     if (disabled || (p.optional && selected)) for (const row of componentRows(p)) (disabled ? after : before).push({ ...row, disabled })
   }
   // A renamed component (package or row id): user overrides of its old row id and old module name follow the current row.
-  // Every row of the package is covered, including subpath modules (`<package>/remote`) and Workbench's own row.
+  // Every row of the package is covered, including subpath modules (`<package>/remote`) and ai2e's own row.
   const renames = plugins.filter((p) => p.legacyRowIds?.length || p.legacyNames?.length).flatMap((p) => componentRows(p).map((row, i) => ({
     ids: [row.rowId, ...(i === 0 ? p.legacyRowIds || [] : [])],
     names: (p.legacyNames || []).map((name) => (row.moduleName.startsWith(p.name) ? name + row.moduleName.slice(p.name.length) : name)),

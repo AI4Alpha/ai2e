@@ -1,4 +1,4 @@
-// Shared control styles for Workbench plugins. ES module without imports: a plugin build inlines it with
+// Shared control styles for ai2e plugins. ES module without imports: a plugin build inlines it with
 // /*@@MODULE ../ui-kit/src/wb-css.js as WbCss@@*/ and puts WbCss.WB_CSS into its <style>.
 // Only host --dsw-alias-* tokens, so light and dark themes follow the host. Radius 6px (controls) / 10px (menus) are literals.
 export const WB_CSS = `

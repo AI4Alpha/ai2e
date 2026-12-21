@@ -870,7 +870,7 @@ return { itemCount, STOP_KEYS, AUTH_KEYS, OWNER_KEYS, RENEW_BEFORE_MS, authView,
     const NEW_VALUE = VM.NEW_VALUE;
     // ---- shared controls (plugins/ui-kit, inlined by build.mjs) ----
     const WbCss = (function () {
-// Shared control styles for Workbench plugins. ES module without imports: a plugin build inlines it with
+// Shared control styles for ai2e plugins. ES module without imports: a plugin build inlines it with
 // /*@@MODULE ../ui-kit/src/wb-css.js as WbCss@@*/ and puts WbCss.WB_CSS into its <style>.
 // Only host --dsw-alias-* tokens, so light and dark themes follow the host. Radius 6px (controls) / 10px (menus) are literals.
 const WB_CSS = `
@@ -1116,7 +1116,7 @@ return { WB_TABLE_CSS };
     // Plugin-local page cache (ui-kit/local-cache.js, A4A-2252): the issue/state view opens with the last state at once, also after a
     // page refresh; applyState is the only writer, and a failed load keeps showing the last state.
     const LocalCache = (function () {
-// Shared local cache for Workbench plugin pages (A4A-2252). ES module without imports: a plugin build inlines it
+// Shared local cache for ai2e plugin pages (A4A-2252). ES module without imports: a plugin build inlines it
 // (a require of ui-kit/src/local-cache.js, or the build's MODULE marker for ui-kit/src/local-cache.js).
 // Contract: a page only READS a snapshot and SUBSCRIBES to changes; the background refresh is the only writer.
 // Entries live in memory and in localStorage under wb-cache:<namespace>:v<version>:<key>. Anything that goes wrong
@@ -1227,7 +1227,7 @@ return { createLocalCache };
     const stateCache = LocalCache.createLocalCache({ namespace: 'linear-agent', ttlMs: 30000 });
     const cachedState = () => { const hit = stateCache.read('state'); return hit ? hit.value : null; };
     const WbSelectKit = (function () {
-// WbSelect: a self-drawn select (combobox trigger + listbox popup) shared by Workbench plugins.
+// WbSelect: a self-drawn select (combobox trigger + listbox popup) shared by ai2e plugins.
 // ES module without imports: a plugin build inlines it with /*@@MODULE ../ui-kit/src/wb-select.js as WbSelectKit@@*/ and calls
 // WbSelectKit.createWbSelect(React) once. It uses nothing but the React handed in (createElement and hooks), no react-dom.
 //
@@ -1703,7 +1703,7 @@ function validateAll(values, rules) {
 return { validateField, validateMessage, validateAll };
 })();
     const ModelRoute = (function () {
-// Model route helpers shared by Workbench plugins: provider / model / level (reasoning effort).
+// Model route helpers shared by ai2e plugins: provider / model / level (reasoning effort).
 // ES module without imports, so it can be inlined into a client bundle (/*@@MODULE ../ui-kit/src/model-route.js as ModelRoute@@*/)
 // and copied byte-for-byte to a plugin's lib/model-route.js for host code (ui-kit/test/model-route.test.mjs requires the copies to match).
 // A route is { provider, model, reasoningEffort? }; reasoningEffort is one of the model's own effort ids (llm.listModels(...).reasoning.efforts).
@@ -1910,7 +1910,7 @@ function createSlotStore({ format, slots, optional = [], io, memory, getGlobalMo
 return { normalizeRoute, isGlobalModelChoice, routeKey, parseRouteKey, selectionOf, readModelCatalog, findModel, checkRoute, defaultEffortOf, applyRoute, createSlotStore };
 })();
     const ModelPickerKit = (function () {
-// ModelRouteField: provider / model / level (reasoning effort) pickers for one model slot, shared by Workbench plugins.
+// ModelRouteField: provider / model / level (reasoning effort) pickers for one model slot, shared by ai2e plugins.
 // ES module without imports: inline with /*@@MODULE ../ui-kit/src/model-picker.js as ModelPickerKit@@*/ and call
 // ModelPickerKit.createModelRouteField(React, WbSelect) once. WbSelect comes from ui-kit/src/wb-select.js; the catalog from model-route.js
 // readModelCatalog(). Needs wb-css.js (class wb-model-pick).
@@ -1973,8 +1973,8 @@ function createModelRouteField(React, WbSelect) {
       }));
     if (!followGlobal) return pickers;
     const english = labels.provider === 'Provider';
-    const title = followGlobal.labels?.follow || (english ? 'Follow Workbench default model' : '跟随全局默认模型');
-    const unavailable = followGlobal.labels?.unavailable || (english ? 'Set an available default under Plugins → Workbench, or choose a model here.' : '请在「插件 → Workbench」配置可用的默认模型，或在这里单独选择。');
+    const title = followGlobal.labels?.follow || (english ? 'Follow ai2e default model' : '跟随全局默认模型');
+    const unavailable = followGlobal.labels?.unavailable || (english ? 'Set an available default under Plugins → ai2e, or choose a model here.' : '请在「插件 → ai2e」配置可用的默认模型，或在这里单独选择。');
     return h('div', { 'data-wb-model-source': follows ? 'global' : 'custom', style: { minWidth: 0, display: 'grid', gap: 6 } },
       h('div', { className: 'wb-switch-row' }, h('span', null, title),
         h('button', { className: 'wb-switch', type: 'button', role: 'switch', 'aria-checked': follows,
@@ -2081,7 +2081,7 @@ return { createModelRouteField };
       'models.issue': '处理 Issue 的对话',
       'models.weekly': '项目周报对话',
       'models.followGlobal': '跟随全局默认模型',
-      'models.globalUnavailable': '全局默认模型未配置或不可用。请在「插件 → Workbench」配置可用模型，或关闭跟随并单独选择。',
+      'models.globalUnavailable': '全局默认模型未配置或不可用。请在「插件 → ai2e」配置可用模型，或关闭跟随并单独选择。',
       'models.provider': '提供商',
       'models.model': '模型',
       'models.level': '思考等级',
@@ -2092,7 +2092,7 @@ return { createModelRouteField };
       'models.sameAsIssue': '同处理 Issue',
       'models.clear': '清除',
       'models.noCatalog': '宿主没有可用的模型目录',
-      'settings.bundleHint': '在 Workbench 详情中点 Linear 委托组件的「配置」。',
+      'settings.bundleHint': '在 ai2e 详情中点 Linear 委托组件的「配置」。',
       'settings.unavailable': '当前无法打开插件设置，请在 DSH 插件列表打开 Linear 委托组件配置。',
       'section.weekly': '项目周报',
       'weekly.enabled': '更新项目周报',
@@ -2194,7 +2194,7 @@ return { createModelRouteField };
       'block.ownerInvalid': '本人账号的个人 API key 已失效，暂停处理。',
       'block.projects': '还没有项目目录，不会开始处理任何 issue。',
       'block.models': '还没有选择处理 Issue 的模型，不会开始新的 issue 对话。',
-      'block.globalModel': '处理 Issue 的全局默认模型未配置或不可用。请在「插件 → Workbench」配置，或在 Linear 委托里选择模型。',
+      'block.globalModel': '处理 Issue 的全局默认模型未配置或不可用。请在「插件 → ai2e」配置，或在 Linear 委托里选择模型。',
       'block.go': '去配置',
       'section.merge': '自动合并',
       'merge.auto': 'PR 可合并后由插件自动合并',
@@ -2428,8 +2428,8 @@ return { createModelRouteField };
       'section.models': 'Models',
       'models.issue': 'Issue conversations',
       'models.weekly': 'Weekly report conversations',
-      'models.followGlobal': 'Follow Workbench default model',
-      'models.globalUnavailable': 'The Workbench default model is unset or unavailable. Configure it under Plugins → Workbench, or turn off following and choose a model here.',
+      'models.followGlobal': 'Follow ai2e default model',
+      'models.globalUnavailable': 'The ai2e default model is unset or unavailable. Configure it under Plugins → ai2e, or turn off following and choose a model here.',
       'models.provider': 'Provider',
       'models.model': 'Model',
       'models.level': 'Thinking level',
@@ -2440,7 +2440,7 @@ return { createModelRouteField };
       'models.sameAsIssue': 'Same as issues',
       'models.clear': 'Clear',
       'models.noCatalog': 'The host has no model catalog',
-      'settings.bundleHint': 'In Workbench details, open Configure on the Linear Delegation component.',
+      'settings.bundleHint': 'In ai2e details, open Configure on the Linear Delegation component.',
       'settings.unavailable': 'Plugin settings are unavailable here. Open the Linear Delegation component configuration from the DSH plugin list.',
       'section.weekly': 'Project weekly updates',
       'weekly.enabled': 'Post weekly project updates',
@@ -2542,7 +2542,7 @@ return { createModelRouteField };
       'block.ownerInvalid': 'Your personal API key was revoked; handling is paused.',
       'block.projects': 'No project directory yet; no issue starts.',
       'block.models': 'No model is selected for issue conversations; no new issue conversation starts.',
-      'block.globalModel': 'The Workbench default model for issue conversations is unset or unavailable. Configure it under Plugins → Workbench, or choose a model in Linear Delegation settings.',
+      'block.globalModel': 'The ai2e default model for issue conversations is unset or unavailable. Configure it under Plugins → ai2e, or choose a model in Linear Delegation settings.',
       'block.go': 'Open settings',
       'section.merge': 'Auto merge',
       'merge.auto': 'Merge the PR after "PR ready to merge"',
@@ -3710,7 +3710,7 @@ return { createModelRouteField };
       return !route || (catalog ? !ModelRoute.checkRoute(catalog, route).ok : models?.catalog?.ok === false);
     }
 
-    /** 模型：显式跟随 Workbench 默认模型，或单独选择路线；周报未设置时仍沿用 Issue。选择即保存。 */
+    /** 模型：显式跟随 ai2e 默认模型，或单独选择路线；周报未设置时仍沿用 Issue。选择即保存。 */
     function ModelsSection({ s, t, actions }) {
       const models = s.data.models;
       if (!models) return null;
@@ -4198,7 +4198,7 @@ return { createModelRouteField };
     const NO_EDIT = { key: '', value: null };
 
     /**
-     * 原生配置页（DSH 设置、插件详情、Workbench 组件设置共用）：头部页签固定，内容区唯一滚动，底部保存条常驻。
+     * 原生配置页（DSH 设置、插件详情、ai2e 组件设置共用）：头部页签固定，内容区唯一滚动，底部保存条常驻。
      * 四个页签的面板都保持挂载（只切换 hidden），切换页签不丢草稿和正在填写的表单。
      * 凭据、项目目录、模型是各自的即时操作；状态流转与自动合并是草稿，统一由底部保存条保存或撤销。
      */
@@ -4291,7 +4291,7 @@ return { createModelRouteField };
         if (project) actions.focusProject(project);
         setNavigation(openSettings() ? null : 'settings.unavailable');
       };
-      // FDE-8: optional Workbench ad slot at the very end of the delegation page; only the 'main' page injects `ads`, settings never do.
+      // FDE-8: optional ai2e ad slot at the very end of the delegation page; only the 'main' page injects `ads`, settings never do.
       let AdSlot = null;
       if (s.data && typeof ads === 'function') { try { const service = ads(); AdSlot = service && typeof service.AdSlot === 'function' ? service.AdSlot : null; } catch (_error) { AdSlot = null; } }
       return h('div', { className: 'lna-page' },
@@ -4618,7 +4618,7 @@ return { createModelRouteField };
             return false;
           }
         };
-        // Optional Workbench ads service (not a required inject): absent or failing means no ad.
+        // Optional ai2e ads service (not a required inject): absent or failing means no ad.
         const ads = () => {
           try {
             return ctx.get ? ctx.get('workbenchAds') : null;

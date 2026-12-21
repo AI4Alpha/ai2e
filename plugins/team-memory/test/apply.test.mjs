@@ -78,7 +78,7 @@ test('apply wires memory context, guidance, subagent inheritance and the turn me
   host.agents.set('s-parent', parent)
   for (const listener of host.listeners.get('agent/created')) listener({ agent: parent })
   assert.ok(parent.own.has('agent/pre-step'))
-  assert.match(parent.sections[0].text(), /# Workbench memory/)
+  assert.match(parent.sections[0].text(), /# ai2e memory/)
 
   const message = userMessage('hello')
   const decision = await parent.own.get('agent/pre-step')({ step: 1, turn: 4, messages: [message] }, async () => ({ kind: 'enter', messages: [message] }))

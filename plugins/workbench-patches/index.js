@@ -10,7 +10,7 @@ const SIDEBAR_SOURCES = Object.freeze({
   account: '@deepseek-ai/dsh-client-ui-settings-account',
 });
 
-// web (rc.3, rc.5) and desktop (rc.4): the native sidebar plus the Workbench account component (@ai4a/account, ours), which
+// web (rc.3, rc.5) and desktop (rc.4): the native sidebar plus the ai2e account component (@ai4a/account, ours), which
 // replaces the account entry. The component changes with this repository, so it is recognised by its module id and the
 // adapter's exact panel-shape check (asserted by a test next to the component's source), never by its bytes. Keep the id
 // equal to plugins/account/package.json (scripts/check.mjs enforces it). The native sidebar is third-party: its script
@@ -71,7 +71,7 @@ export function readStatus(profile, inspect = processPatches) {
   const desktop = profile?.name === 'desktop' && typeof profile?.dir === 'string';
   return {
     ok: true, readOnly: true, supported: desktop,
-    runtime: { title: 'workbench:DSH补丁', enabled: desktop, sidebar: null },
+    runtime: { title: 'ai2e:DSH补丁', enabled: desktop, sidebar: null },
     patches: desktop ? inspect({ roots: [resolve(profile.dir)], mode: 'check' }).map(({ pkg, title, version, installed, state, files, reason }) => ({ pkg, title, version, installed, state, files, reason })) : [],
     command: 'node plugins/patches/apply.mjs --profile desktop',
     note: '停用组件不撤销已落盘补丁；修改请由用户在终端显式执行本地脚本。',
@@ -95,8 +95,8 @@ async function serve(state) {
   const registry = owner?.ctx.get?.('clientModules');
   const profileName = owner?.ctx.get?.('profileContext')?.name;
   if (status.supported && owner?.config.sidebarPreview === true) status.runtime.sidebar = await readSidebarSources(registry);
-  // The Workbench-account variant has its own field and never claims desktop's `supported` (that also drives the feedback observer).
-  // Desktop reaches it only when the official account module is absent, i.e. the Workbench account component replaced it.
+  // The ai2e-account variant has its own field and never claims desktop's `supported` (that also drives the feedback observer).
+  // Desktop reaches it only when the official account module is absent, i.e. the ai2e account component replaced it.
   if (!status.runtime.sidebar && (profileName === 'web' || profileName === 'desktop') && owner?.config.sidebarPreview === true) status.runtime.webSidebar = await readWebSidebarSources(registry);
   return new Response(JSON.stringify(status), {
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },

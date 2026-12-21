@@ -290,7 +290,7 @@ web 实际可用性：只用假端口验证过；真实可用取决于所选模�
 
 ## 模型设置
 
-审核插件用到模型的三处都**没有隐式默认值**。在 DSH 插件 → Workbench → 审核 的「配置」页，每项可从宿主模型目录中单独选择提供商、模型和思考等级，或开启「跟随全局默认模型」使用 Workbench 当前的默认路由：
+审核插件用到模型的三处都**没有隐式默认值**。在 DSH 插件 → ai2e → 审核 的「配置」页，每项可从宿主模型目录中单独选择提供商、模型和思考等级，或开启「跟随全局默认模型」使用 ai2e 当前的默认路由：
 
 | 项 | 用在哪里 |
 |---|---|
@@ -302,7 +302,7 @@ web 实际可用性：只用假端口验证过；真实可用取决于所选模�
 
 **自定义模型的思考等级**：路由保存为 `{ provider, model, reasoningEffort? }`。选好模型即保存，并预选该模型自己的默认等级（保存为显式的 `reasoningEffort`）；等级选择只列该模型自己提供的等级（来自宿主 `llm.listModels` 的 `reasoning.efforts`），模型没有等级时该选择框禁用且不保存等级。没有 `reasoningEffort` 的旧设置仍然有效，表示「模型默认」，文件格式名 `workbench-review-models@1` 不变。
 
-**跟随全局**：每项只保存 `{ followGlobal: true }`，模型与等级在使用时读取；修改全局模型不必重设审核。全局模型未设置或不再可用时，跟随项不会改用其他模型。请在 Workbench 配置可用的全局默认模型，或在审核设置里关闭跟随并单独选择。
+**跟随全局**：每项只保存 `{ followGlobal: true }`，模型与等级在使用时读取；修改全局模型不必重设审核。全局模型未设置或不再可用时，跟随项不会改用其他模型。请在 ai2e 配置可用的全局默认模型，或在审核设置里关闭跟随并单独选择。
 
 **使用前检查**：初审与扫描描述每次调用 `llm.stream` 前、新开处理对话前，都用 `checkRoute(readModelCatalog(llm), route)` 对照宿主当前的模型目录，不满足就不调用模型、不开对话，也不换别的模型：模型被删除为 `model-unavailable`，等级不再被该模型提供为 `effort-unsupported`，没有模型目录时初审记为不可用、处理对话记为 `model-unavailable`。初审记为「失败」，面板里的失败原因、返工与通知失败记录显示「所选模型已不可用 / 所选思考等级该模型已不提供，请在审核设置里重新选择」，可在改设置后重试。处理对话只对新会话选择该路由（`agent.model.select({ provider, model, reasoningEffort? })`，不用 `sessionController.selectModel`，不改全局默认模型）。
 
@@ -319,7 +319,7 @@ web 实际可用性：只用假端口验证过；真实可用取决于所选模�
 
 ## 广告位
 
-Linear FDE-8：可选使用 Workbench 的 `workbenchAds` 服务（不在必需 inject 里，没有该服务时不显示），侧栏审核主页面在列表页内容末尾放 placement `review-list`（详情页不放），会话「审核」标签在内容末尾放 `review-conversation`；右侧栏面板、确认浮层、会话头部状态点和设置页都不放。
+Linear FDE-8：可选使用 ai2e 的 `workbenchAds` 服务（不在必需 inject 里，没有该服务时不显示），侧栏审核主页面在列表页内容末尾放 placement `review-list`（详情页不放），会话「审核」标签在内容末尾放 `review-conversation`；右侧栏面板、确认浮层、会话头部状态点和设置页都不放。
 
 ## 右下角审核确认浮层
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// 生成 Workbench 离线包：当前提交（HEAD）里已跟踪的插件源码与安装说明，打成一个 tgz；不含未提交改动、node_modules 与凭据。
-//   node plugins/workbench/scripts/pack.mjs [--out <目录>]     默认输出到仓库根的 dist/（已被 .gitignore 忽略）
+// 生成 ai2e 离线包：当前提交（HEAD）里已跟踪的插件源码与安装说明，打成一个 tgz；不含未提交改动、node_modules 与凭据。
+//   node plugins/ai2e/scripts/pack.mjs [--out <目录>]     默认输出到仓库根的 dist/（已被 .gitignore 忽略）
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'

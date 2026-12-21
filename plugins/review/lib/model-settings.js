@@ -1,5 +1,5 @@
 /**
- * 审核插件用到的模型设置：没有隐式默认值。每项可在插件设置里选择模型和思考等级，或明确跟随 Workbench 全局默认模型。
+ * 审核插件用到的模型设置：没有隐式默认值。每项可在插件设置里选择模型和思考等级，或明确跟随 ai2e 全局默认模型。
  * reviewer（初审意见）、describer（扫描描述）、session（处理对话）；gate（审核门阀）可选，仅自动批复需要。
  * 每项为 null、{ followGlobal: true } 或 { provider, model, reasoningEffort? }。没有 reasoningEffort 的旧设置仍表示用模型自己的默认等级。
  * 必选项没设置，审核插件就不可用（ready() 为假）：不扫描、AI 不能提交、提示段落不出现，面板提示去设置。

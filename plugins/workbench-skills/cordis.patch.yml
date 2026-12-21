@@ -1,4 +1,4 @@
-# Workbench 技能：Host 行在 ctx.skills 上注册 provider「workbench-skills」，提供 skills/<name>/SKILL.md。
+# ai2e 技能：Host 行在 ctx.skills 上注册 provider「workbench-skills」，提供 skills/<name>/SKILL.md。
 # 需要宿主已挂载 @deepseek-ai/dsh-skill（ctx.skills）；没有时本行不激活。
 - insert:
     - id: workbench-skills

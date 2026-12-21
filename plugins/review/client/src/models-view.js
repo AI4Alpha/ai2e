@@ -1,4 +1,4 @@
-// 初审、扫描描述和处理对话分别选择自定义模型，或显式跟随 Workbench 全局默认模型。
+// 初审、扫描描述和处理对话分别选择自定义模型，或显式跟随 ai2e 全局默认模型。
 // 每项选提供商、模型、思考等级（共用的 ModelRouteField）；选好模型即保存，并预选该模型自己的默认等级。
 // ModelSettingsForm 是插件设置页（plugins.row.config / workbench.component.settings）里的表单：ui-kit 的 wb-settings 骨架，页签「策略 / 模型」，
 // 所有控件即时保存（没有文本或数字输入，所以没有底部保存条）；说明收进 wb-tip，状态行与重试按钮始终渲染、不挤动布局。

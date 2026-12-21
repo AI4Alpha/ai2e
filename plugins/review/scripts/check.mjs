@@ -21,7 +21,7 @@ const isFile = (rel) => {
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 check(pkg.name === NAME, 'package name')
 check(pkg.type === 'module' && pkg.private === true, 'type module / private')
-check(pkg.dsh?.component?.patch === './cordis.patch.yml' && !pkg.dsh?.bundle, 'dsh.component.patch (Workbench component, not a standalone bundle)')
+check(pkg.dsh?.component?.patch === './cordis.patch.yml' && !pkg.dsh?.bundle, 'dsh.component.patch (ai2e component, not a standalone bundle)')
 check(pkg.dsh?.client?.platform === 'web', 'dsh.client.platform')
 check(!pkg.dependencies && !pkg.devDependencies, '没有运行时依赖')
 check(pkg.exports?.['.'] === './index.js' && pkg.exports?.['./remote'] === './remote.js' && pkg.exports?.['./client'] === './client.js', 'exports . / ./remote / ./client')

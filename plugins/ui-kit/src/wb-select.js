@@ -1,4 +1,4 @@
-// WbSelect: a self-drawn select (combobox trigger + listbox popup) shared by Workbench plugins.
+// WbSelect: a self-drawn select (combobox trigger + listbox popup) shared by ai2e plugins.
 // ES module without imports: a plugin build inlines it with /*@@MODULE ../ui-kit/src/wb-select.js as WbSelectKit@@*/ and calls
 // WbSelectKit.createWbSelect(React) once. It uses nothing but the React handed in (createElement and hooks), no react-dom.
 //

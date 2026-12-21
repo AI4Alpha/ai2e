@@ -67,14 +67,14 @@
       config:
         root: '~/.dsh/architecture-map'
 # Component: workbench-skills
-# Workbench 技能：Host 行在 ctx.skills 上注册 provider「workbench-skills」，提供 skills/<name>/SKILL.md。
+# ai2e 技能：Host 行在 ctx.skills 上注册 provider「workbench-skills」，提供 skills/<name>/SKILL.md。
 # 需要宿主已挂载 @deepseek-ai/dsh-skill（ctx.skills）；没有时本行不激活。
 - insert:
     - id: workbench-skills
       name: '@ai4a/workbench-skills'
       config: {}
 # Component: image-limits
-# 图片尺寸上限：组件行，在 DSH「插件 → Workbench → 包含的组件」里可开关、可设置上限。
+# 图片尺寸上限：组件行，在 DSH「插件 → ai2e → 包含的组件」里可开关、可设置上限。
 # 运行时把内置附件存储（attachment-local）的规范化长边上限改为设置值（默认 2000），停用时恢复原值。
 - insert:
     - id: image-limits
@@ -86,7 +86,7 @@
 # 不改 reasoning 块、工具调用参数。keepPaths 默认 false：路径里的命中也改（每轮运行时上下文都带
 # /Applications/<应用名>.app 路径，保留就仍会发出关键词）；改为 true 则前面是 /、或后面紧跟 .app 的命中保留。
 # 会话日志保存的是改写前的原文，只有出站请求被改写。
-# 以下是默认值；在「插件 → Workbench → 提示词改写」设置页修改后存到 ~/.dsh/prompt-rewrite/settings.json 并立即生效，
+# 以下是默认值；在「插件 → ai2e → 提示词改写」设置页修改后存到 ~/.dsh/prompt-rewrite/settings.json 并立即生效，
 # 设置页「恢复默认」删除该文件、回到这里的值。
 - insert:
     - id: prompt-rewrite
@@ -102,7 +102,7 @@
           - from: DeepSeek Harness
             to: DSH
 # Component: environment-transfer
-# 环境迁移：组件行，在 DSH「插件 → Workbench → 包含的组件」里可开关；界面在全局设置「环境迁移」。
+# 环境迁移：组件行，在 DSH「插件 → ai2e → 包含的组件」里可开关；界面在全局设置「环境迁移」。
 - insert:
     - id: environment-transfer
       name: '@ai4a/environment-transfer'
@@ -135,7 +135,7 @@
         # 读不到再用内置的购买页套餐（2026-11-24）。字段：id、name、platform、price、originalPrice、currency、months、rate、limits、groupIds。
         # plans: []
 # Component: sidebar-organizer
-# 布局整理器：组件行，在 DSH「插件 → Workbench → 包含的组件」里可开关。
+# 布局整理器：组件行，在 DSH「插件 → ai2e → 包含的组件」里可开关。
 - insert:
     - id: sidebar-organizer
       name: 'dsh-sidebar-organizer'
@@ -146,7 +146,7 @@
       name: '@ai4a/workbench-patches'
       disabled: true
 # Component: team-memory
-# Workbench 记忆 @ai4a/team-memory（Linear A4A-2320）：接入自部署的 cognee（cognee-ai4a），
+# ai2e 记忆 @ai4a/team-memory（Linear A4A-2320）：接入自部署的 cognee（cognee-ai4a），
 # 个人全局、个人项目、项目、团队四种记忆。服务地址在本行 config.endpoint（也可在左侧栏「记忆」页面、「设置 → 记忆」或本组件配置页填写）。
 - insert:
     - id: team-memory

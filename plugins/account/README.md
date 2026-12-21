@@ -1,6 +1,6 @@
 # ai2e-auth（@ai4a/account）
 
-Workbench 组件：用 AI4A 账号（Casdoor OIDC）登录，并由此授权 ai2e MCP；侧栏账号菜单显示昵称、邮箱和 ai2e 余额，并可一键创建 ai2e API Key、写入 DSH 模型线路。对应 Linear [A4A-2116](https://linear.app/ai4e/issue/A4A-2116)。要求 DSH 0.2.1-rc.4 至 0.4 之前（`engines.dsh: ">=0.2.1-rc.4 <0.4.0-0"`，上限与其他组件一致；下限放宽到桌面版 rc.4；已在 rc.3、rc.5 验证，rc.4 隔离实例已验证加载、账号入口与登录授权链接，真实登录未验证）。`package.json` 的 `peerDependencies` 必须声明本组件导入的 `@deepseek-ai/*` 包（`link:` 组件只有这样才能解析到 DSH 自带的包，`npm run check` 会检查）。
+ai2e 组件：用 AI4A 账号（Casdoor OIDC）登录，并由此授权 ai2e MCP；侧栏账号菜单显示昵称、邮箱和 ai2e 余额，并可一键创建 ai2e API Key、写入 DSH 模型线路。对应 Linear [A4A-2116](https://linear.app/ai4e/issue/A4A-2116)。要求 DSH 0.2.1-rc.4 至 0.4 之前（`engines.dsh: ">=0.2.1-rc.4 <0.4.0-0"`，上限与其他组件一致；下限放宽到桌面版 rc.4；已在 rc.3、rc.5 验证，rc.4 隔离实例已验证加载、账号入口与登录授权链接，真实登录未验证）。`package.json` 的 `peerDependencies` 必须声明本组件导入的 `@deepseek-ai/*` 包（`link:` 组件只有这样才能解析到 DSH 自带的包，`npm run check` 会检查）。
 
 密钥创建与模型线路独立：`key.create` 校验当前用户的计费 / 有效订阅分组及 `user_create_api_key` 权限，以用户填写的名称写入既有 MCP `body.name` 契约。没有模型线路协议的类别（如 typesafe 或 ai2e 未登记的平台）、同分组已有线路均不阻止再创建密钥。`agent.open` / `routes.add` 保留原有添加线路行为。
 
@@ -10,11 +10,11 @@ Workbench 组件：用 AI4A 账号（Casdoor OIDC）登录，并由此授权 ai2
 
 ## 安装与使用
 
-随 Workbench 组合包一起安装：`node plugins/workbench/bootstrap.mjs`（见 [plugins/README](../README.md)），在 DSH「插件 → Workbench → 包含的组件」里开关。若之前单独安装过 `ai4a-dsh-account` 插件包，请先卸载该插件包再启用本组件（不必先退出登录），避免两个账号菜单同时存在。组件首次启动时把旧包保存的登录与 Key 记录迁到自己的键名下（见「数据与命名」），已登录的账号与已添加的线路继续有效。
+随 ai2e 组合包一起安装：`node plugins/ai2e/bootstrap.mjs`（见 [plugins/README](../README.md)），在 DSH「插件 → ai2e → 包含的组件」里开关。若之前单独安装过 `ai4a-dsh-account` 插件包，请先卸载该插件包再启用本组件（不必先退出登录），避免两个账号菜单同时存在。组件首次启动时把旧包保存的登录与 Key 记录迁到自己的键名下（见「数据与命名」），已登录的账号与已添加的线路继续有效。
 
 侧栏账号菜单注册在 DSH 的 `settings.launcher` 单值插槽上，优先级 `-100`，比官方账号菜单（未设优先级）小，因此显示本组件的菜单；组件不修改 DSH 内置组件。在组件列表里停用本组件后，官方账号菜单自动回来。原有手动配置的 ai2e 模型不由本组件修改；组件只新增 `account-s2a-<分组ID>` 与 `account-s2a-<分组ID>-k<KeyID>` 线路。
 
-**Host 代码更新须重载**：运行 `node plugins/workbench/bootstrap.mjs --reload account` 或重启 DSH；首次安装后若服务端尚未就绪，菜单会自动重试读取状态。
+**Host 代码更新须重载**：运行 `node plugins/ai2e/bootstrap.mjs --reload account` 或重启 DSH；首次安装后若服务端尚未就绪，菜单会自动重试读取状态。
 
 打开侧栏底部「账号与设置」，点击「登录」：
 
@@ -91,7 +91,7 @@ Key 只存于凭据库，不进入 `cordis.patch.yml`、插件配置或 Client�
 
 ## 配置
 
-在 DSH「插件 → Workbench → 包含的组件 → AI4A账号 → 配置」修改（保存经 DSH 配置编辑器写入 profile 并重新加载本组件，地址变化后需重新登录），也可直接写在 `cordis.patch.yml`。默认值即正式环境，`index.js` 与 `cordis.patch.yml` 保持一致：
+在 DSH「插件 → ai2e → 包含的组件 → ai2e-auth → 配置」修改（保存经 DSH 配置编辑器写入 profile 并重新加载本组件，地址变化后需重新登录），也可直接写在 `cordis.patch.yml`。默认值即正式环境，`index.js` 与 `cordis.patch.yml` 保持一致：
 - `identity.issuer`：Casdoor 签发方地址（与其 OIDC discovery 中 `issuer` 完全一致），默认 `https://account.ai4a.dev`。
 - `identity.clientId`：Casdoor 中为 DSH 创建的**公开客户端** ID（Token 认证方式 `none`，回调地址 `http://127.0.0.1/callback`；Casdoor 按 RFC 8252 接受本机任意端口），默认 `9add067a62984a0f06c67c9fc438ab46`（应用 `admin/app-dsh`）。不需要、也不应配置 client secret。
 - `baseUrl`：ai2e 源站，默认 `https://ai2e.ai4a.dev`。
@@ -117,7 +117,7 @@ OAuth 使用 PKCE S256、随机 state 和仅绑定 127.0.0.1 的临时 HTTP 回�
 
 ## 广告位
 
-Workbench 广告位（`workbenchAds.AdSlot`，Carbon 与云服务器推广同框轮播，Linear FDE-8）只放在「AI2E 账户」页末尾（placement `ai2e-account`）；账号菜单弹窗和输入框下方不放。Workbench 没有提供服务或没有可显示的内容时都不显示。
+ai2e 广告位（`workbenchAds.AdSlot`，Carbon 与云服务器推广同框轮播，Linear FDE-8）只放在「AI2E 账户」页末尾（placement `ai2e-account`）；账号菜单弹窗和输入框下方不放。ai2e 没有提供服务或没有可显示的内容时都不显示。
 
 ## 停用与恢复
 
@@ -126,7 +126,7 @@ Workbench 广告位（`workbenchAds.AdSlot`，Carbon 与云服务器推广同框
 ## 兼容性说明
 
 - **官方账号组件**：DSH Desktop 的原生欢迎/启动流程会调用官方账号 Host 的 account/getState，本组件不停用任何官方账号组件，只用插槽优先级替换侧栏菜单；官方 DeepSeek 账号的模型路由与其他入口保持原样。卸载清理使用 Cordis effect disposer，并取消和等待进行中的资料请求。桌面行为需要实际启动验收，不能以单元测试代替。
-- **模型插件的认证注入**：已安装的 dsh-model-think-level 会包装全局 fetch，按同 origin 注入模型凭据，路径不匹配时也可能回退命中。若 OAuth 与模型接口共用站点，public token 请求会被加上模型 Authorization，服务端报 INVALID_CLIENT_AUTH。本组件全部账号请求改用 undici 的模块 fetch，不经过全局包装，共享 dispatcher（含 DSH 代理）仍生效。组件不自带依赖（Workbench 用 `link:` 链接组件，不安装组件自己的依赖），undici 从运行中的 DSH 安装解析（`lib/runtime.js`），仓库内测试时落到仓库根的 `node_modules`；MCP 资料请求只携带本组件自己的 OAuth access token。不停用或修改模型插件，不使用其私有 bypass API。
+- **模型插件的认证注入**：已安装的 dsh-model-think-level 会包装全局 fetch，按同 origin 注入模型凭据，路径不匹配时也可能回退命中。若 OAuth 与模型接口共用站点，public token 请求会被加上模型 Authorization，服务端报 INVALID_CLIENT_AUTH。本组件全部账号请求改用 undici 的模块 fetch，不经过全局包装，共享 dispatcher（含 DSH 代理）仍生效。组件不自带依赖（ai2e 用 `link:` 链接组件，不安装组件自己的依赖），undici 从运行中的 DSH 安装解析（`lib/runtime.js`），仓库内测试时落到仓库根的 `node_modules`；MCP 资料请求只携带本组件自己的 OAuth access token。不停用或修改模型插件，不使用其私有 bypass API。
 - **ai2e 资料结构**：主线 ai2e management MCP 的工具结果为 content[].text JSON → http_status/result → code/data → 用户资料。插件按此逐层解析，兼容直接 structuredContent/data；只保留邮箱、用户名、余额等字段（含零余额）；未知结构和失败包装报脱敏错误，不静默显示空资料。
 - **余额刷新**：打开账号菜单即刷新余额（15 秒内不重复请求）。Host 为资料附带获取时间，界面始终保留最新一份，乱序到达的旧回复不会覆盖新余额；登录、退出、取消、授权变化前发出的回复一律丢弃。
 - **MCP 会话**：ai2e 的 MCP 是无状态的 Streamable HTTP，握手（`initialize` + `notifications/initialized`）不改变任何回复。对同一服务器，本进程第一次连接先不握手、直接发只读的 `tools/list` 探测：有回复即记为无状态，之后的会话直接调用工具，每个会话少两次往返；被拒（非 401/503）则记为有状态，照常握手。工具列表按 access token 缓存 5 分钟，写权限检查不再单独请求。无状态服务器以后拒绝无会话请求（HTTP 400/404）时，下次重新探测。

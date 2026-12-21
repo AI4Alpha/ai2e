@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Workbench补丁：DSH与第三方插件适配、只读状态及显式本地维护脚本。",
+  "description": "ai2e 补丁：DSH与第三方插件适配、只读状态及显式本地维护脚本。",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",

@@ -121,7 +121,7 @@ function registerSettingsIcon(ctx, id, Icon) {
 return { settingsSvg, mountLegacySettingsIcon, registerSettingsIcon };
 })();
     const WbCss = (function () {
-// Shared control styles for Workbench plugins. ES module without imports: a plugin build inlines it with
+// Shared control styles for ai2e plugins. ES module without imports: a plugin build inlines it with
 // /*@@MODULE ../ui-kit/src/wb-css.js as WbCss@@*/ and puts WbCss.WB_CSS into its <style>.
 // Only host --dsw-alias-* tokens, so light and dark themes follow the host. Radius 6px (controls) / 10px (menus) are literals.
 const WB_CSS = `
@@ -281,7 +281,7 @@ const WB_SETTINGS_CSS = `
 return { WB_SETTINGS_CSS };
 })();
     const WbSelectKit = (function () {
-// WbSelect: a self-drawn select (combobox trigger + listbox popup) shared by Workbench plugins.
+// WbSelect: a self-drawn select (combobox trigger + listbox popup) shared by ai2e plugins.
 // ES module without imports: a plugin build inlines it with /*@@MODULE ../ui-kit/src/wb-select.js as WbSelectKit@@*/ and calls
 // WbSelectKit.createWbSelect(React) once. It uses nothing but the React handed in (createElement and hooks), no react-dom.
 //
@@ -455,7 +455,7 @@ function createWbSelect(React) {
 return { createWbSelect };
 })();
     const ModelPickerKit = (function () {
-// ModelRouteField: provider / model / level (reasoning effort) pickers for one model slot, shared by Workbench plugins.
+// ModelRouteField: provider / model / level (reasoning effort) pickers for one model slot, shared by ai2e plugins.
 // ES module without imports: inline with /*@@MODULE ../ui-kit/src/model-picker.js as ModelPickerKit@@*/ and call
 // ModelPickerKit.createModelRouteField(React, WbSelect) once. WbSelect comes from ui-kit/src/wb-select.js; the catalog from model-route.js
 // readModelCatalog(). Needs wb-css.js (class wb-model-pick).
@@ -518,8 +518,8 @@ function createModelRouteField(React, WbSelect) {
       }));
     if (!followGlobal) return pickers;
     const english = labels.provider === 'Provider';
-    const title = followGlobal.labels?.follow || (english ? 'Follow Workbench default model' : '跟随全局默认模型');
-    const unavailable = followGlobal.labels?.unavailable || (english ? 'Set an available default under Plugins → Workbench, or choose a model here.' : '请在「插件 → Workbench」配置可用的默认模型，或在这里单独选择。');
+    const title = followGlobal.labels?.follow || (english ? 'Follow ai2e default model' : '跟随全局默认模型');
+    const unavailable = followGlobal.labels?.unavailable || (english ? 'Set an available default under Plugins → ai2e, or choose a model here.' : '请在「插件 → ai2e」配置可用的默认模型，或在这里单独选择。');
     return h('div', { 'data-wb-model-source': follows ? 'global' : 'custom', style: { minWidth: 0, display: 'grid', gap: 6 } },
       h('div', { className: 'wb-switch-row' }, h('span', null, title),
         h('button', { className: 'wb-switch', type: 'button', role: 'switch', 'aria-checked': follows,
@@ -534,7 +534,7 @@ function createModelRouteField(React, WbSelect) {
 return { createModelRouteField };
 })();
     const AdSlotKit = (function () {
-// 广告位（FDE-8）。由 Workbench client 内联，经 ctx.reflect.provide('workbenchAds') 提供给自研插件：
+// 广告位（FDE-8）。由 ai2e client 内联，经 ctx.reflect.provide('workbenchAds') 提供给自研插件：
 //   const Ad = ctx.get('workbenchAds')?.AdSlot; Ad ? h(Ad, { placement: 'review-list' }) : null
 // 同一个框里轮流显示 Carbon 广告和 ads.json 里的返佣推广（云服务器等），框在视野内且页面在前台时每 30 秒换一条。
 // Carbon 部分按其 API integration 文档：每次显示一条 Carbon 广告就请求一次（不复用旧响应）；没有投放时显示自己的推广；
@@ -758,7 +758,7 @@ return { AD_SLOT_CSS, ROTATE_SECONDS, watchView, watchVisible, createAdSlot };
     const React = require('react');
     const h = React.createElement;
     const { ModelRouteField } = ModelPickerKit.createModelRouteField(React, WbSelectKit.createWbSelect(React));
-    // The shared wb-settings frame (plugins/ui-kit) draws both pages; only tweaks under Workbench's own roots live here.
+    // The shared wb-settings frame (plugins/ui-kit) draws both pages; only tweaks under ai2e's own roots live here.
     // The Host renders this bundle-config slot before its component list. Keep the shell and slot body in normal flow
     // so child settings (including expanded templates) grow the section; only the Host page scrolls. Do not size slot output.
     // The child's own sticky save bar and our head follow that same Host scroll container.
@@ -849,7 +849,7 @@ return { AD_SLOT_CSS, ROTATE_SECONDS, watchView, watchVisible, createAdSlot };
             h('button', { type: 'button', className: 'wb-btn', disabled: !data || !changed || busy, onClick: () => { setDraft(data.route); setIncomplete(false); setStatus(''); } }, t('modelUndo')),
             h('button', { type: 'submit', className: 'wb-btn wb-btn-primary', disabled: incomplete || !changed || !data || busy }, t('modelSave')))));
     }
-    // Workbench global settings: the default model, then the GitHub sync repository that the deploy panel provides
+    // ai2e global settings: the default model, then the GitHub sync repository that the deploy panel provides
     // through its optional 'workbenchSync' service (absent when that component is disabled).
     function GlobalSettings({ t, ctx }) {
       let Github = null;
@@ -867,8 +867,8 @@ return { AD_SLOT_CSS, ROTATE_SECONDS, watchView, watchVisible, createAdSlot };
     const NS = 'dshLocal.workbench';
     const SLOT = 'workbench.component.settings';
     const ROWS = {"review-remote":{"zh":"审核","en":"Review"},"review":{"zh":"审核","en":"Review"},"linear-agent":{"zh":"Linear 委托","en":"Linear Delegation"},"@ai4a/architecture-map:main":{"zh":"架构图","en":"Architecture map"},"workbench-skills":{"zh":"ai2e 技能","en":"ai2e skills"},"image-limits":{"zh":"图片尺寸上限","en":"Image size limit"},"prompt-rewrite":{"zh":"提示词改写","en":"Prompt rewrite"},"environment-transfer":{"zh":"环境迁移","en":"Environment transfer"},"account":{"zh":"ai2e-auth","en":"ai2e-auth"},"sidebar-organizer":{"zh":"布局整理器","en":"Layout organizer"},"@ai4a/hide-contact-feedback:main":{"zh":"ai2e 补丁","en":"ai2e patches"},"team-memory":{"zh":"记忆","en":"Memory"}};
-    const zh = {"language":"zh","settingsSummary":"组件设置","componentSettings":"指定组件设置","componentSettingsTitle":"{name}设置","backToComponents":"返回组件列表","closeSettings":"关闭","componentUnavailable":"组件设置暂不可用，请先在下方组件列表启用组件，或重新加载后重试。","globalTitle":"Workbench","githubTitle":"GitHub 同步仓库","modelTitle":"全局默认调用模型","modelProvider":"提供商","modelName":"模型","modelLevel":"思考等级","modelLevelDefault":"模型默认","modelLevelNone":"不支持思考等级","modelGone":"（不可用）","modelSave":"保存","modelClear":"清除","modelUndo":"撤销","modelRetry":"重试","modelLoadFailed":"无法读取默认模型设置。","modelSaved":"已保存","modelSaveFailed":"保存失败，请检查模型是否可用后重试。","modelUnavailable":"默认模型或思考等级已不可用，请重新选择。","modelNoCatalog":"没有可用的模型目录，请先配置模型提供商。","adLabel":"广告"};
-    const en = {"language":"en","settingsSummary":"Component settings","componentSettings":"Selected component settings","componentSettingsTitle":"{name} settings","backToComponents":"Back to components","closeSettings":"Close","componentUnavailable":"Component settings are unavailable. Enable the component in the list below, or reload and try again.","globalTitle":"Workbench","githubTitle":"GitHub sync repository","modelTitle":"Default model for Workbench calls","modelProvider":"Provider","modelName":"Model","modelLevel":"Thinking level","modelLevelDefault":"Model default","modelLevelNone":"No thinking levels","modelGone":" (unavailable)","modelSave":"Save","modelClear":"Clear","modelUndo":"Undo","modelRetry":"Retry","modelLoadFailed":"Could not load the default model settings.","modelSaved":"Saved","modelSaveFailed":"Could not save. Check that the model is available and try again.","modelUnavailable":"The default model or level is unavailable. Choose another.","modelNoCatalog":"No model catalog is available. Configure a model provider first.","adLabel":"Ad"};
+    const zh = {"language":"zh","settingsSummary":"组件设置","componentSettings":"指定组件设置","componentSettingsTitle":"{name}设置","backToComponents":"返回组件列表","closeSettings":"关闭","componentUnavailable":"组件设置暂不可用，请先在下方组件列表启用组件，或重新加载后重试。","globalTitle":"ai2e","githubTitle":"GitHub 同步仓库","modelTitle":"全局默认调用模型","modelProvider":"提供商","modelName":"模型","modelLevel":"思考等级","modelLevelDefault":"模型默认","modelLevelNone":"不支持思考等级","modelGone":"（不可用）","modelSave":"保存","modelClear":"清除","modelUndo":"撤销","modelRetry":"重试","modelLoadFailed":"无法读取默认模型设置。","modelSaved":"已保存","modelSaveFailed":"保存失败，请检查模型是否可用后重试。","modelUnavailable":"默认模型或思考等级已不可用，请重新选择。","modelNoCatalog":"没有可用的模型目录，请先配置模型提供商。","adLabel":"广告"};
+    const en = {"language":"en","settingsSummary":"Component settings","componentSettings":"Selected component settings","componentSettingsTitle":"{name} settings","backToComponents":"Back to components","closeSettings":"Close","componentUnavailable":"Component settings are unavailable. Enable the component in the list below, or reload and try again.","globalTitle":"ai2e","githubTitle":"GitHub sync repository","modelTitle":"Default model for ai2e calls","modelProvider":"Provider","modelName":"Model","modelLevel":"Thinking level","modelLevelDefault":"Model default","modelLevelNone":"No thinking levels","modelGone":" (unavailable)","modelSave":"Save","modelClear":"Clear","modelUndo":"Undo","modelRetry":"Retry","modelLoadFailed":"Could not load the default model settings.","modelSaved":"Saved","modelSaveFailed":"Could not save. Check that the model is available and try again.","modelUnavailable":"The default model or level is unavailable. Choose another.","modelNoCatalog":"No model catalog is available. Configure a model provider first.","adLabel":"Ad"};
 
     function createBridge(ctx) {
       const listeners = new Set();

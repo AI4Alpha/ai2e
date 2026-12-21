@@ -1,4 +1,4 @@
-# 布局整理器：组件行，在 DSH「插件 → Workbench → 包含的组件」里可开关。
+# 布局整理器：组件行，在 DSH「插件 → ai2e → 包含的组件」里可开关。
 - insert:
     - id: sidebar-organizer
       name: 'dsh-sidebar-organizer'

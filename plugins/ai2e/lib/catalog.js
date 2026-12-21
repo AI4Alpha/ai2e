@@ -1,4 +1,4 @@
-// 仓库插件清单：plugins/ 下每个声明了 dsh.component（组件，只经 Workbench 组合包加载）或 dsh.bundle（Workbench 自身）的目录 + catalog.json。
+// 仓库插件清单：plugins/ 下每个声明了 dsh.component（组件，只经 ai2e 组合包加载）或 dsh.bundle（ai2e 自身）的目录 + catalog.json。
 // 组件不声明 dsh.bundle：DSH 插件页把声明了 dsh.bundle 的 profile 依赖都列为独立插件包，组件会在两处重复出现。
 export const manifestOf = (pkg) => (pkg && pkg.dsh ? pkg.dsh.component || pkg.dsh.bundle || null : null)
 import fs from 'node:fs'
@@ -49,7 +49,7 @@ export function discoverPlugins({ root = PLUGINS_ROOT, catalog = loadCatalog() }
       legacyNames: item?.legacyNames || [],
       // Row ids this component's single patch row used before a rename; profile overrides move to the current row.
       legacyRowIds: item?.legacyRowIds || [],
-      // Bundles whose rows this component's patch overrides; Workbench must come after them.
+      // Bundles whose rows this component's patch overrides; ai2e must come after them.
       after: Array.isArray(item?.after) ? item.after.filter((name) => typeof name === 'string' && name) : [],
       pkg,
     })

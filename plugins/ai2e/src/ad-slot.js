@@ -1,4 +1,4 @@
-// 广告位（FDE-8）。由 Workbench client 内联，经 ctx.reflect.provide('workbenchAds') 提供给自研插件：
+// 广告位（FDE-8）。由 ai2e client 内联，经 ctx.reflect.provide('workbenchAds') 提供给自研插件：
 //   const Ad = ctx.get('workbenchAds')?.AdSlot; Ad ? h(Ad, { placement: 'review-list' }) : null
 // 同一个框里轮流显示 Carbon 广告和 ads.json 里的返佣推广（云服务器等），框在视野内且页面在前台时每 30 秒换一条。
 // Carbon 部分按其 API integration 文档：每次显示一条 Carbon 广告就请求一次（不复用旧响应）；没有投放时显示自己的推广；

@@ -1,4 +1,4 @@
-// Host-only identity port for other Workbench components (Cordis service `workbenchIdentity`).
+// Host-only identity port for other ai2e components (Cordis service `workbenchIdentity`).
 // It hands out the AI4A (Casdoor) access token of the signed-in user so a component can call a
 // service that accepts that token (for example the PolyBot coordinator). The port is registered
 // with `ctx.provide` and has no @Remote methods, so it never reaches the Client; callers must keep

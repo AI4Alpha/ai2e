@@ -1,6 +1,6 @@
 {
   "plugins": {
-    "workbench": {
+    "ai2e": {
       "default": true,
       "self": true,
       "legacyNames": [
@@ -16,7 +16,7 @@
       "default": true,
       "setup": {
         "panel": "@ai4a/review:board",
-        "hint": "先在 DSH 插件 → Workbench → 审核 →「配置」里为初审、扫描描述、处理对话各选提供商、模型和思考等级（没有默认值，没选齐审核不可用）；之后 AI 通过 review_submit 提交审核单，在审核面板通过或驳回"
+        "hint": "先在 DSH 插件 → ai2e → 审核 →「配置」里为初审、扫描描述、处理对话各选提供商、模型和思考等级（没有默认值，没选齐审核不可用）；之后 AI 通过 review_submit 提交审核单，在审核面板通过或驳回"
       },
       "legacyNames": [
         "@dsh-local/review"
@@ -26,7 +26,7 @@
       "default": true,
       "setup": {
         "panel": "@ai4a/linear-agent:page",
-        "hint": "在 DSH 插件 → Workbench → Linear 委托组件「配置」中填写应用凭据、确认本人账号、绑定项目工作区，并为处理 Issue 的对话选择提供商、模型和思考等级（没有默认值，选定前不开始新的 issue 对话）"
+        "hint": "在 DSH 插件 → ai2e → Linear 委托组件「配置」中填写应用凭据、确认本人账号、绑定项目工作区，并为处理 Issue 的对话选择提供商、模型和思考等级（没有默认值，选定前不开始新的 issue 对话）"
       },
       "legacyNames": [
         "@dsh-local/linear-agent"
@@ -35,7 +35,7 @@
     "architecture-map": {
       "default": true,
       "setup": {
-        "hint": "先在 DSH 插件 → Workbench → 架构图「配置」里为生成架构图的对话选择提供商、模型和思考等级（没有默认值），再在会话头部打开「架构图」视图，选择项目后生成"
+        "hint": "先在 DSH 插件 → ai2e → 架构图「配置」里为生成架构图的对话选择提供商、模型和思考等级（没有默认值），再在会话头部打开「架构图」视图，选择项目后生成"
       },
       "legacyNames": [
         "@dsh-local/architecture-map"
@@ -98,7 +98,7 @@
     "sidebar-organizer": {
       "default": true,
       "setup": {
-        "hint": "长按拖动排序、收纳各位置按钮；默认布局由安装器预置（已有布局不覆盖）；左侧栏由 Workbench 侧栏接管，设置在「设置 → 布局整理」"
+        "hint": "长按拖动排序、收纳各位置按钮；默认布局由安装器预置（已有布局不覆盖）；左侧栏由 ai2e 侧栏接管，设置在「设置 → 布局整理」"
       }
     },
     "workbench-patches": {
@@ -108,7 +108,7 @@
         "@dsh-local/hide-contact-feedback"
       ],
       "setup": {
-        "hint": "在组件配置查看workbench:DSH补丁及第三方补丁只读状态；用户显式执行本地脚本，停用组件不撤销落盘补丁"
+        "hint": "在组件配置查看 ai2e:DSH补丁及第三方补丁只读状态；用户显式执行本地脚本，停用组件不撤销落盘补丁"
       },
       "legacyRowIds": [
         "@ai4a/hide-contact-feedback:main",

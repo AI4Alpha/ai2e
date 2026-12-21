@@ -1,6 +1,6 @@
 {
   "format": "workbench-organizer-layout@1",
-  "note": "dsh-sidebar-organizer 0.11.2 的默认布局（宿主文档 layout 部分）。左侧栏由 Workbench 侧栏接管，不在此预置。",
+  "note": "dsh-sidebar-organizer 0.11.2 的默认布局（宿主文档 layout 部分）。左侧栏由 ai2e 侧栏接管，不在此预置。",
   "layout": {
     "version": 4,
     "scopes": {

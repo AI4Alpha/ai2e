@@ -13,7 +13,7 @@
 - 单击节点在右侧看详情（模块含依赖/被依赖、每条依赖的 `文件:行`，类含成员与行号）；关系初始显示 24 条、引用初始显示 4 条，通过「更多关系」「更多依据」访问全部已扫描条目，不扩大或掩盖扫描上限。宽度不超过 720px 时详情替换画布，返回按钮恢复原画布及镜头，隐藏画布不可获得键盘焦点。双击节点或点 `文件:行` 在 DSH 右侧栏定位。
 - 首次打开图页按实际渲染节点/连线边界保守适配（32px 留白、缩放不超过 100%，受 Archify 25% 最小缩放及平移约束影响）；不更改图数据或另建镜头引擎。手动镜头按项目/图页缓存；主题、详情开合及状态轮询不重建 iframe。
 - 生成失败时保留上一张图，并在工具栏下方显示失败时间和原因。
-- **广告位**：视图是全高画布，Workbench 广告位（`workbenchAds.AdSlot`，Linear FDE-8）放在画布下方的固定区域（视图最末，不覆盖画布，画布高度相应减少）；会话头部视图用 placement `architecture-map`，右侧栏用 `architecture-map-side`。设置页（DSH 设置、Workbench 组件设置、插件详情配置）不放。Workbench 没有提供服务或没有可显示的内容时不占位。
+- **广告位**：视图是全高画布，ai2e 广告位（`workbenchAds.AdSlot`，Linear FDE-8）放在画布下方的固定区域（视图最末，不覆盖画布，画布高度相应减少）；会话头部视图用 placement `architecture-map`，右侧栏用 `architecture-map-side`。设置页（DSH 设置、ai2e 组件设置、插件详情配置）不放。ai2e 没有提供服务或没有可显示的内容时不占位。
 
 ## AI 生成的图
 
@@ -56,7 +56,7 @@ Archify 对布局有严格检查（连线穿过节点、标签重叠等会拒绝
 ## 安装设置（DSH 插件详情）
 
 - DSH 全局设置中的「架构图」（英文「Architecture map」，`settings.section` id `@ai4a/architecture-map`，排序 140）复用下述配置页的同一组件和注入；API、权限与存储保持一致。通过可选 slot 注册，旧宿主缺少该扩展点时不影响插件详情配置；插件卸载时撤销入口。
-- DSH「插件 → Workbench → 架构图 → 配置」提供安装设置；独立 bundle 同样提供原生行配置。宿主绘制标题，功能页齿轮通过可选 `workbenchSettingsNavigation.openComponent` 精确打开架构图配置；服务不可用或组件禁用时提示启用/重新加载，不回退到泛 Workbench 详情，也不静默启用组件。
+- DSH「插件 → ai2e → 架构图 → 配置」提供安装设置；独立 bundle 同样提供原生行配置。宿主绘制标题，功能页齿轮通过可选 `workbenchSettingsNavigation.openComponent` 精确打开架构图配置；服务不可用或组件禁用时提示启用/重新加载，不回退到泛 ai2e 详情，也不静默启用组件。
 - `python`：现有可执行解释器；留空自动检测。`root`：当前数据根，只读。
 - 路径保存为可随设置同步的形式：主目录内写 `~/.venv/bin/python`，各台机器按自己的主目录展开；可填 `~/…`、相对主目录的 `x/y` 或绝对路径，主目录内的绝对路径保存时换成 `~/…`，主目录外的保持绝对，不含 `..`。存在性、类型与可执行检查对展开后的本机路径进行。旧文件里主目录内的绝对路径照常读取，页面显示 `~/…`，下次保存改写为该形式；旧路径已失效时仍可启动，页面可修复。设置文件和接口响应不含绝对主目录路径。
 - 数据根不在表单里切换，避免保存后静默进入空目录。确需变更仍通过 Cordis Config 修改并重新加载组件；不自动迁移或删除数据。项目定时、图生成、搜索筛选与视图选择仍是日常功能。
@@ -69,9 +69,9 @@ Archify 对布局有严格检查（连线穿过节点、标签重叠等会拒绝
 
 插件自己开的对话只有一个：「生成架构图的对话」（「让 AI 生成…」与「重新生成」）。可在配置页单独选择模型，或显式开启「跟随全局默认模型」。旧设置与未配置位置不会自动跟随。没有可用模型时，该功能不可用。`architecture_diagram_*` 工具在用户自己的对话里运行，用那个对话的模型，没有设置。
 
-- 配置页的「生成架构图的对话」支持跟随 Workbench 全局默认模型，或单独选择提供商、模型和思考等级。跟随时显示当前全局选择，关闭跟随后需重新选模型。单独选择时预选该模型自己的默认等级并立即保存；等级下拉只列该模型提供的等级，没有等级的模型显示为禁用。没有等级的旧设置仍有效，表示该模型默认。已选的模型不再出现在宿主目录里时仍显示并标「已不可用」。保存即生效，不需要重新加载组件。
+- 配置页的「生成架构图的对话」支持跟随 ai2e 全局默认模型，或单独选择提供商、模型和思考等级。跟随时显示当前全局选择，关闭跟随后需重新选模型。单独选择时预选该模型自己的默认等级并立即保存；等级下拉只列该模型提供的等级，没有等级的模型显示为禁用。没有等级的旧设置仍有效，表示该模型默认。已选的模型不再出现在宿主目录里时仍显示并标「已不可用」。保存即生效，不需要重新加载组件。
 - 选项来自宿主 llm 服务（提供商 → 模型 → 推理等级）。保存单独选择的模型前按目录核对：模型不存在、等级该模型不提供、宿主没有目录都会被拒绝并给出原因，不保存。
-- 开对话前读取当前选择；开启跟随时读取 Workbench 全局默认模型，再按当前目录核对（模型被移除、等级不再提供、没有目录都算不可用）：不可用时返回 409（`model/no-route`、`model/model-unavailable`、`model/effort-unsupported`、`model/no-catalog`），不创建对话、不记录请求、不发消息，提示修复 Workbench 默认模型或在架构图配置中单独选择，不会自动换别的模型。可用时创建对话，取其 agent，只对这个对话 `agent.model.select({ provider, model, reasoningEffort })`；不调用 `sessionController.selectModel`（它会改全局默认模型）。选不上时不发送生成请求。
+- 开对话前读取当前选择；开启跟随时读取 ai2e 全局默认模型，再按当前目录核对（模型被移除、等级不再提供、没有目录都算不可用）：不可用时返回 409（`model/no-route`、`model/model-unavailable`、`model/effort-unsupported`、`model/no-catalog`），不创建对话、不记录请求、不发消息，提示修复 ai2e 默认模型或在架构图配置中单独选择，不会自动换别的模型。可用时创建对话，取其 agent，只对这个对话 `agent.model.select({ provider, model, reasoningEffort })`；不调用 `sessionController.selectModel`（它会改全局默认模型）。选不上时不发送生成请求。
 - 存储：`$DSH_HOME/architecture-map/model-settings.json`（`DSH_HOME` 缺省 `~/.dsh`），与 `installation-settings.json` 同目录，只存提供商、模型、等级或跟随标记（格式 `architecture-map-models@1`），目录 0700、文件 0600、临时文件原子替换，不在 Git 内；每次读取都读文件。浏览器拿不到任何凭据。
 - 写入走与安装设置同一条 owner 鉴权路由 `POST /api/architecture-map/settings`，新增 `{op:"model-read"}`（返回已存选择、未设置的位置、宿主模型目录、全局路由 `globalRoute` 及其可用状态）和 `{op:"model-save",slots:{diagram:{provider,model,reasoningEffort?}|{followGlobal:true}|null}}`。视图用 `{op:"ai-model"}`（`POST /api/architecture-map`）读取当前是否可用，打开面板时刷新。
 - 共用代码：`lib/model-route.js` 是 `plugins/ui-kit/src/model-route.js` 的逐字节副本（不要单独修改），模型选择控件来自 `ui-kit/src/model-picker.js`，构建时内联。

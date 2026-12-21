@@ -1,4 +1,4 @@
-// Compose original component patches into the native Workbench bundle.
+// Compose original component patches into the native ai2e bundle.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { discoverPlugins } from './lib/catalog.js'
 import { componentRows } from './lib/components.js'

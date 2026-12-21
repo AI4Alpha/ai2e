@@ -72,7 +72,7 @@ window.__ModuleLoader__.load({
         if (project) actions.focusProject(project);
         setNavigation(openSettings() ? null : 'settings.unavailable');
       };
-      // FDE-8: optional Workbench ad slot at the very end of the delegation page; only the 'main' page injects `ads`, settings never do.
+      // FDE-8: optional ai2e ad slot at the very end of the delegation page; only the 'main' page injects `ads`, settings never do.
       let AdSlot = null;
       if (s.data && typeof ads === 'function') { try { const service = ads(); AdSlot = service && typeof service.AdSlot === 'function' ? service.AdSlot : null; } catch (_error) { AdSlot = null; } }
       return h('div', { className: 'lna-page' },
@@ -147,7 +147,7 @@ window.__ModuleLoader__.load({
             return false;
           }
         };
-        // Optional Workbench ads service (not a required inject): absent or failing means no ad.
+        // Optional ai2e ads service (not a required inject): absent or failing means no ad.
         const ads = () => {
           try {
             return ctx.get ? ctx.get('workbenchAds') : null;

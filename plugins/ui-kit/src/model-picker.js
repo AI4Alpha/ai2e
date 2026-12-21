@@ -1,4 +1,4 @@
-// ModelRouteField: provider / model / level (reasoning effort) pickers for one model slot, shared by Workbench plugins.
+// ModelRouteField: provider / model / level (reasoning effort) pickers for one model slot, shared by ai2e plugins.
 // ES module without imports: inline with /*@@MODULE ../ui-kit/src/model-picker.js as ModelPickerKit@@*/ and call
 // ModelPickerKit.createModelRouteField(React, WbSelect) once. WbSelect comes from ui-kit/src/wb-select.js; the catalog from model-route.js
 // readModelCatalog(). Needs wb-css.js (class wb-model-pick).
@@ -61,8 +61,8 @@ export function createModelRouteField(React, WbSelect) {
       }));
     if (!followGlobal) return pickers;
     const english = labels.provider === 'Provider';
-    const title = followGlobal.labels?.follow || (english ? 'Follow Workbench default model' : '跟随全局默认模型');
-    const unavailable = followGlobal.labels?.unavailable || (english ? 'Set an available default under Plugins → Workbench, or choose a model here.' : '请在「插件 → Workbench」配置可用的默认模型，或在这里单独选择。');
+    const title = followGlobal.labels?.follow || (english ? 'Follow ai2e default model' : '跟随全局默认模型');
+    const unavailable = followGlobal.labels?.unavailable || (english ? 'Set an available default under Plugins → ai2e, or choose a model here.' : '请在「插件 → ai2e」配置可用的默认模型，或在这里单独选择。');
     return h('div', { 'data-wb-model-source': follows ? 'global' : 'custom', style: { minWidth: 0, display: 'grid', gap: 6 } },
       h('div', { className: 'wb-switch-row' }, h('span', null, title),
         h('button', { className: 'wb-switch', type: 'button', role: 'switch', 'aria-checked': follows,

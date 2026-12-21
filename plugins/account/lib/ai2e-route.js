@@ -2,7 +2,7 @@
  * Host handler of `/api/ai2e.account`: the signed-in user's own ai2e plan,
  * usage and Agents (API keys).
  *
- * All ai2e access goes through the Workbench account component's Host-only
+ * All ai2e access goes through the ai2e account component's Host-only
  * port `workbenchAi2e`, which holds the MCP grant and restricts tools to the
  * user's own data; no token or key reaches this module or the browser. Payment
  * happens on the ai2e purchase page; this route never creates orders, reads

@@ -118,7 +118,7 @@ test('previous standalone organizer is replaced by the repository component with
 
 test('migration preserves optional enabled, disabled bundles ALL rows, overrides and literal JS unchanged', FULL_REPO, async (t) => {
   const h = setup(t)
-  selected(h, ['workbench', 'workbench-patches'], ['config-board'])
+  selected(h, ['ai2e', 'workbench-patches'], ['config-board'])
   const patch = "# user override\n- id: config-board\n  config:\n    root: !!js 'doNotExecute()'\n- id: \\\"@local/ai2e-balance:main\\\"\n  disabled: true\n".replaceAll('\\\"', '"')
   fs.writeFileSync(join(h.dir, 'cordis.patch.yml'), patch)
   const plan = compositionPlan(readProfile(h.dir), plugins)
@@ -235,7 +235,7 @@ test('failure between patch and manifest commit restores bytes and original syml
 })
 test('backup rollback recovers exact original selection and patch, pnpm can reconstruct links', FULL_REPO, async (t) => {
   const h = setup(t)
-  selected(h, ['workbench', 'config-board'], ['workbench-patches'])
+  selected(h, ['ai2e', 'config-board'], ['workbench-patches'])
   fs.writeFileSync(join(h.dir, 'cordis.patch.yml'), '# original\r\n- id: config-board\r\n  config: { root: /test }\r\n')
   const before = readPkg(h.dir), patch = fs.readFileSync(join(h.dir, 'cordis.patch.yml'), 'utf8')
   assert.equal((await cli(h)).code, 0)

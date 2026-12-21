@@ -1,4 +1,4 @@
-// Host-only ai2e port for other Workbench components (Cordis service `workbenchAi2e`).
+// Host-only ai2e port for other ai2e components (Cordis service `workbenchAi2e`).
 // It lets a component read the signed-in user's own ai2e data through this component's
 // MCP grant, without ever handing out the token: callers get a restricted tool client whose
 // calls are limited to the personal read tools below and to changing the status, budget and

@@ -1,5 +1,5 @@
 import { createDomJournal, PANEL_GROUP } from './navigation.js';
-// The "面板 / Panels" group of the Workbench owner sidebar (web rc.3, desktop rc.4) is a menu button: the panels inside it only
+// The "面板 / Panels" group of the ai2e owner sidebar (web rc.3, desktop rc.4) is a menu button: the panels inside it only
 // render their icons, and so their dots, while the menu is open. A panel with something new publishes the tone of its dot through the
 // 'workbenchPanelDots' service (set(panelId, tone | null)); this adapter shows the highest tone of the group's panels as one dot on the
 // group's own glyph. It reads nothing from the panels' DOM and only adds one element it owns next to the glyph, removed on dispose.

@@ -142,7 +142,7 @@ module.exports = {
       }
     };
 
-    // 插件设置：没选模型时审核页面提示去这里；Workbench 没提供导航时返回 false（页面写出手动路径）
+    // 插件设置：没选模型时审核页面提示去这里；ai2e 没提供导航时返回 false（页面写出手动路径）
     const openSettings = () => {
       try {
         const navigation = ctx.get?.('workbenchSettingsNavigation');
@@ -181,7 +181,7 @@ module.exports = {
 
     const countLabel = (n) => fill(tBound('pendingCount'), { n });
     const PanelIcon = (props) => React.createElement(ReviewIcon, Object.assign({}, props, { pending, countLabel }));
-    // Workbench 广告位（Linear FDE-8）：可选服务，不加进必需 inject；渲染时再取，Workbench 未提供时不显示。
+    // ai2e 广告位（Linear FDE-8）：可选服务，不加进必需 inject；渲染时再取，ai2e 未提供时不显示。
     const adSlot = () => {
       try {
         const service = typeof ctx.get === 'function' ? ctx.get('workbenchAds') : null;

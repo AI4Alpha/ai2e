@@ -1,6 +1,6 @@
 {
   "name": "ai2e",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "private": true,
   "description": "AI2E plugins for DeepSeek Harness (DSH): AI4A account and AI2E balance, review gate, Linear delegation, architecture maps, agent skills, team memory and more, installed as one bundle.",
   "license": "MIT",
@@ -13,8 +13,8 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "check": "npm --prefix plugins/workbench run check && npm --prefix plugins/review run check && npm --prefix plugins/linear-agent run check && npm --prefix plugins/architecture-map run check && npm --prefix plugins/workbench-skills run check && npm --prefix plugins/image-limits run check && npm --prefix plugins/prompt-rewrite run check && npm --prefix plugins/environment-transfer run check && npm --prefix plugins/account run check && npm --prefix plugins/sidebar-organizer run check && npm --prefix plugins/workbench-patches run check && npm --prefix plugins/team-memory run check && npm --prefix plugins/ui-kit run check",
-    "test": "npm --prefix plugins/workbench test && npm --prefix plugins/review test && npm --prefix plugins/linear-agent test && npm --prefix plugins/architecture-map test && npm --prefix plugins/workbench-skills test && npm --prefix plugins/image-limits test && npm --prefix plugins/prompt-rewrite test && npm --prefix plugins/environment-transfer test && npm --prefix plugins/account test && npm --prefix plugins/sidebar-organizer test && npm --prefix plugins/workbench-patches test && npm --prefix plugins/team-memory test && npm --prefix plugins/ui-kit test",
+    "check": "npm --prefix plugins/ai2e run check && npm --prefix plugins/review run check && npm --prefix plugins/linear-agent run check && npm --prefix plugins/architecture-map run check && npm --prefix plugins/workbench-skills run check && npm --prefix plugins/image-limits run check && npm --prefix plugins/prompt-rewrite run check && npm --prefix plugins/environment-transfer run check && npm --prefix plugins/account run check && npm --prefix plugins/sidebar-organizer run check && npm --prefix plugins/workbench-patches run check && npm --prefix plugins/team-memory run check && npm --prefix plugins/ui-kit run check",
+    "test": "npm --prefix plugins/ai2e test && npm --prefix plugins/review test && npm --prefix plugins/linear-agent test && npm --prefix plugins/architecture-map test && npm --prefix plugins/workbench-skills test && npm --prefix plugins/image-limits test && npm --prefix plugins/prompt-rewrite test && npm --prefix plugins/environment-transfer test && npm --prefix plugins/account test && npm --prefix plugins/sidebar-organizer test && npm --prefix plugins/workbench-patches test && npm --prefix plugins/team-memory test && npm --prefix plugins/ui-kit test",
     "release": "node scripts/release.mjs"
   },
   "devDependencies": {
@@ -26,7 +26,7 @@
   },
   "ai2e": {
     "repo": "AI4Alpha/ai2e",
-    "bundle": "workbench",
+    "bundle": "ai2e",
     "mode": "aggregate",
     "asset": "ai2e"
   }

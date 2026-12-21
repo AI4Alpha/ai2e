@@ -16,6 +16,6 @@ if (!/^    - id: environment-transfer\n      name: '@ai4a\/environment-transfer'
 const client = fs.readFileSync(join(root, 'client.js'), 'utf8')
 const src = fs.readFileSync(join(root, 'src', 'client.src.js'), 'utf8')
 if (client.includes('/*@@') || !client.includes(src.slice(src.indexOf('const NS'), src.indexOf('const NS') + 200))) fail('client.js 与 src/client.src.js 不一致，请运行 npm run build')
-if (!client.includes("'@ai4a/ai2e#environment-transfer'")) fail('client 应为 Workbench 组件行注册设置')
+if (!client.includes("'@ai4a/ai2e#environment-transfer'")) fail('client 应为 ai2e 组件行注册设置')
 for (const lang of ['zh', 'en']) JSON.parse(fs.readFileSync(join(root, 'locale', lang + '.json'), 'utf8'))
 console.log('environment-transfer checks passed')

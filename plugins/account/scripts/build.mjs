@@ -29,5 +29,5 @@ export async function buildClient() {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   await writeFile(new URL('../client.js', import.meta.url), await buildClient())
-  console.log('built client.js with shared Workbench controls')
+  console.log('built client.js with shared ai2e controls')
 }

@@ -1,5 +1,5 @@
 /**
- * Workbench 插件 Host 入口（@ai4a/ai2e，Linear A4A-2151）：管理本仓库 plugins/ 下的其他插件。
+ * ai2e 插件 Host 入口（@ai4a/ai2e，Linear A4A-2151）：管理本仓库 plugins/ 下的其他插件。
  * - 状态与操作见 lib/manager.js；包操作优先经宿主 pluginManager 服务，不可用时直接运行 pnpm；
  * - 页面接口 POST /api/workbench：仅 {op: 'state'} 读状态；无owner写鉴权时拒绝其他操作；
  * - AI 工具只有只读的 workbench_plugins_status；安装、卸载等写操作不提供给 AI。
@@ -49,7 +49,7 @@ export function statusForTool(status) {
     })),
     patches: status.patches,
     last: status.last ? { op: status.last.op, ok: status.last.ok, finishedAt: status.last.finishedAt, items: status.last.items } : null,
-    note: '组件在 DSH 插件 Workbench 详情管理；本工具只读。安装、迁移与重新加载使用 bootstrap，凭据由用户在各组件设置填写。',
+    note: '组件在 DSH 插件 ai2e 详情管理；本工具只读。安装、迁移与重新加载使用 bootstrap，凭据由用户在各组件设置填写。',
   }
 }
 
@@ -106,7 +106,7 @@ export function apply(ctx) {
   ctx.inject(['tools'], (tctx) => {
     tctx.effect(() => tctx.tools.register({
       name: 'workbench_plugins_status',
-      description: 'Read-only: list the Workbench repository plugins and their state in the current DSH profile (installed, missing, disabled, outdated and why), repository vs installed version, third-party patch state, the last operation result, and each plugin\'s first-time setup hint. Components are managed in the native DSH plugin details for Workbench; this tool is read-only and reports actual native bundle rows and runtime enablement. Install, migrate and reload using bootstrap; credentials remain user-managed.',
+      description: 'Read-only: list the ai2e repository plugins and their state in the current DSH profile (installed, missing, disabled, outdated and why), repository vs installed version, third-party patch state, the last operation result, and each plugin\'s first-time setup hint. Components are managed in the native DSH plugin details for ai2e; this tool is read-only and reports actual native bundle rows and runtime enablement. Install, migrate and reload using bootstrap; credentials remain user-managed.',
       parameters: { type: 'object', properties: {}, additionalProperties: false },
       output: { schema: { type: 'object', additionalProperties: true }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
       async execute() {

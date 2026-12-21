@@ -102,7 +102,7 @@ export function apply(ctx, config) {
     }
   };
   const conversations = createSessionHost(hostGet, { log });
-  // The slot's choice and, when following, the Workbench default are read again on every use.
+  // The slot's choice and, when following, the ai2e default are read again on every use.
   const model = createModelSettings({
     getLlm: () => hostGet('llm'),
     getGlobalModel: () => ctx.get?.('workbenchModelDefaults')?.read(),

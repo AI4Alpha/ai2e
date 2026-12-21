@@ -4,11 +4,11 @@ import { createRequire } from 'node:module'
 import vm from 'node:vm'
 import { test } from 'node:test'
 import { buildClient } from '../build.mjs'
-import { buildClient as buildWorkbench } from '../../workbench/build.mjs'
+import { buildClient as buildWorkbench } from '../../ai2e/build.mjs'
 
 const id = '@ai4a/linear-agent'
 const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
-const workbench = readFileSync(new URL('../../workbench/client.js', import.meta.url), 'utf8')
+const workbench = readFileSync(new URL('../../ai2e/client.js', import.meta.url), 'utf8')
 const React = { createElement() {} }
 
 test('published Linear and Workbench clients equal their maintained build inputs', () => {

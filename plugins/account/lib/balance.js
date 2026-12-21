@@ -1,5 +1,5 @@
 /**
- * Host half of the ai2e balance and account page, part of the Workbench account component (`applyBalance`).
+ * Host half of the ai2e balance and account page, part of the ai2e account component (`applyBalance`).
  *
  * Registers the authenticated exact route `/api/ai2e.balance`:
  *
@@ -241,7 +241,7 @@ export function applyBalance(ctx, config = {}, { port } = {}) {
   }
 
   /**
-   * The signed-in account's wallet balance through the Workbench account component, when it serves `base`.
+   * The signed-in account's wallet balance through the ai2e account component, when it serves `base`.
    * Without a balance it says why (fixed public reasons only): `account-unavailable` (no usable account component),
    * `site-mismatch` (the account component serves a different or invalid site),
    * `login` (ai2e is not authorized or the grant was rejected), `error` (the read failed).
@@ -391,7 +391,7 @@ export function applyBalance(ctx, config = {}, { port } = {}) {
     'ai2e-balance: route',
   )
 
-  // Personal plan, usage and Agents through the Workbench account component (A4A-2137).
+  // Personal plan, usage and Agents through the ai2e account component (A4A-2137).
   /**
    * Gateway `/v1/usage` reports (per-day and per-model aggregates) of every distinct API key DSH holds for
    * `base`, i.e. the model routes' keys. These are API-key calls, not panel calls, so they do

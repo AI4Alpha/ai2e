@@ -39,15 +39,15 @@ DeepSeek Harness (DSH) plugins from AI2E, installed as one bundle: AI4A account 
   dsh plugin --profile <profile 名称> add @ai4a/ai2e
   ```
 
-- **Release 安装包**：在「插件 → 添加插件」填入 `https://github.com/AI4Alpha/ai2e/releases/download/v0.1.6/ai2e-0.1.6.tgz`（或把它放在上面命令里的 `@ai4a/ai2e` 位置）。
+- **Release 安装包**：在「插件 → 添加插件」填入 `https://github.com/AI4Alpha/ai2e/releases/download/v0.1.7/ai2e-0.1.7.tgz`（或把它放在上面命令里的 `@ai4a/ai2e` 位置）。
 - **从源码链接**（开发用）：clone 本仓库后在根目录运行，先预览再执行：
 
   ```bash
-  node plugins/workbench/bootstrap.mjs --dry-run
-  node plugins/workbench/bootstrap.mjs
+  node plugins/ai2e/bootstrap.mjs --dry-run
+  node plugins/ai2e/bootstrap.mjs
   ```
 
-  组件以链接方式指向本目录，安装后不要移动它；Host 代码更新后用 `node plugins/workbench/bootstrap.mjs --reload <目录名>` 重新加载或重启 DSH。
+  组件以链接方式指向本目录，安装后不要移动它；Host 代码更新后用 `node plugins/ai2e/bootstrap.mjs --reload <目录名>` 重新加载或重启 DSH。
 
 已经单独装了上游 `dsh-sidebar-organizer` 时，请先移除它，否则两个同名包会冲突。
 

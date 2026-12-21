@@ -1,4 +1,4 @@
-// Shared local cache for Workbench plugin pages (A4A-2252). ES module without imports: a plugin build inlines it
+// Shared local cache for ai2e plugin pages (A4A-2252). ES module without imports: a plugin build inlines it
 // (a require of ui-kit/src/local-cache.js, or the build's MODULE marker for ui-kit/src/local-cache.js).
 // Contract: a page only READS a snapshot and SUBSCRIBES to changes; the background refresh is the only writer.
 // Entries live in memory and in localStorage under wb-cache:<namespace>:v<version>:<key>. Anything that goes wrong

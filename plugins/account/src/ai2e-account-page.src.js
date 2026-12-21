@@ -1,8 +1,8 @@
-    // ---------- account page (A4A-2137): plan, usage and Agents as a Workbench main page ----------
+    // ---------- account page (A4A-2137): plan, usage and Agents as an ai2e main page ----------
     // Inlined into client.js by scripts/build.mjs; shares React, h, WB_CSS and the formatters above.
     /*@@MODULE ../ui-kit/src/wb-icons.js as WbIcons@@*/
     const ACCOUNT_ROUTE = 'api/ai2e.account';
-    /** Panel id of the main page and its sidebar entry; Workbench navigation lists this id. */
+    /** Panel id of the main page and its sidebar entry; ai2e navigation lists this id. */
     const ACCOUNT_PANEL_ID = '@ai4a/account:ai2e';
     const LOADING_REVEAL_MS = 300;
     const AWAIT_MS = 10 * 60_000;
@@ -1014,7 +1014,7 @@
       } else if (view.reason) body = h(Reason, { t, reason: view.reason, retry: refresh });
       else body = h(Loading, { t, reveal: view.reveal });
       const linkValue = React.useMemo(() => ({ open: openInApp, noFrame: view.data?.links?.noFrame }), [openInApp, view.data?.links?.noFrame]);
-      // 广告位（FDE-8）放在页面内容末尾；Workbench 没提供服务时不显示。
+      // 广告位（FDE-8）放在页面内容末尾；ai2e 没提供服务时不显示。
       let AdSlot = null;
       try { const service = typeof ads === 'function' ? ads() : null; AdSlot = service && typeof service.AdSlot === 'function' ? service.AdSlot : null; } catch { AdSlot = null; }
       return h(LinkContext().Provider, { value: linkValue }, h('div', { className: 's2aa-page' }, h('div', { className: 's2aa' },
