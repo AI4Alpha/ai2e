@@ -123,6 +123,8 @@ export function createCogneeClient({ endpoint, identity, fetcher = globalThis.fe
     deleteDataset: (datasetId) => request('DELETE', `/api/v1/datasets/${id(datasetId, 'dataset id')}`),
     /** [{ id, email, permissions: [...] }] (requires read permission) */
     members: (datasetId) => request('GET', `/api/v1/ai4a/datasets/${id(datasetId, 'dataset id')}/members`),
+    /** The caller gives up every permission of theirs on a dataset (AI4A endpoint; no share permission needed). */
+    leave: (datasetId) => request('DELETE', `/api/v1/ai4a/datasets/${id(datasetId, 'dataset id')}/members/me`),
     async userIdByEmail(email) {
       try {
         const result = await request('POST', '/api/v1/users/get-user-id', { json: { email } })

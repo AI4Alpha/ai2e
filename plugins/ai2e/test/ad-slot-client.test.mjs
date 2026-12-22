@@ -12,7 +12,7 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64')
 const classic = (n) => ({ token: String(n).repeat(24).slice(0, 24), format: 'classic', link: 'https://srv.buysellads.com/ads/click/x/' + n, viaLink: 'https://discover.buysellads.com/carbon', company: 'Acme', description: 'No vendor lock-in ' + n, image: { mime: 'image/png', data: PNG, width: 130, height: 100 } })
 const COVER = { token: 'c'.repeat(24), format: 'cover', link: 'https://srv.buysellads.com/ads/click/x/B', viaLink: 'https://discover.buysellads.com/carbon', company: 'Google Cloud', description: 'Build agents.', tagline: 'Agent Platform', callToAction: 'Start Free', backgroundColor: '#9295A0', image: { mime: 'image/png', data: PNG, width: 180, height: 180 }, logo: { mime: 'image/png', data: PNG, width: 125, height: 50 } }
 const PROMOS = [
-  { id: 'aliyun-ecs', title: '阿里云服务器', text: 'ECS 新用户特惠', url: 'https://www.aliyun.com/minisite/goods?userCode=a', titleEn: 'Alibaba Cloud servers', textEn: 'New-user offers' },
+  { id: 'aliyun-ecs', title: '阿里云服务器', text: 'ECS · 轻量应用服务器', offer: '新用户特惠', url: 'https://www.aliyun.com/minisite/goods?userCode=a', titleEn: 'Alibaba Cloud servers', textEn: 'ECS', offerEn: 'New-user offers' },
   { id: 'tencent-lighthouse', title: '腾讯云服务器', text: '轻量应用服务器特惠', url: 'https://curl.qcloud.com/b' },
 ]
 
@@ -42,7 +42,7 @@ async function mount({ slot, serve = () => ({ ok: true, enabled: true, ad: null 
   const provided = new Map()
   plugin.apply({
     get: (name) => provided.get(name), effect(fn) { fn() },
-    locale: { register() {}, bind: () => (k) => k === 'adLabel' ? (language === 'en' ? 'Ad' : '广告') : k === 'language' ? language : k },
+    locale: { register() {}, bind: () => (k) => k === 'adLabel' ? (language === 'en' ? 'Recommended' : '推荐') : k === 'language' ? language : k },
     reflect: { provide(name, value) { provided.set(name, value); return () => provided.delete(name) } },
     layout: { panelInfo: { subscribe() { return () => {} } } },
     slots: { inject() {}, register() { return () => {} }, entriesOfSlot() { return [] }, subscribe() { return () => {} } },
@@ -55,7 +55,7 @@ async function mount({ slot, serve = () => ({ ok: true, enabled: true, ad: null 
   const entry = (ratio) => [{ intersectionRatio: ratio, boundingClientRect: { width: 300, height: 120 } }]
   const env = {
     dom, calls, observers, created, revoked,
-    shown: () => { const a = document.querySelector('.wb-ad-item a'); return a ? (a.dataset.promo || a.getAttribute('href')) : null },
+    shown: () => { const a = document.querySelector('.wb-ad-link'); return a ? (a.dataset.promo || a.getAttribute('href')) : null },
     async setVisible(ratio) { await React.act(async () => { for (const io of observers.filter(o => !o.off)) io.cb(entry(ratio)) }) },
     async tick(n) { for (let i = 0; i < n; i++) await React.act(async () => { for (const id of [...intervals]) id.fn() }); await settle() },
     async cleanup() {
@@ -72,12 +72,13 @@ test('promotions share one box and rotate every 30 visible seconds', async () =>
     assert.deepEqual(env.calls.map(c => c.op), ['slot'], 'no Carbon request when Carbon is off')
     const first = env.shown()
     assert.ok(PROMOS.some(p => p.id === first))
-    const link = document.querySelector('.wb-ad-item a')
+    const link = document.querySelector('.wb-ad-link')
     assert.equal(link.getAttribute('rel'), 'sponsored noopener')
     assert.equal(link.getAttribute('target'), '_blank')
-    assert.equal(document.querySelector('aside.wb-ad-slot').getAttribute('aria-label'), '广告')
-    assert.equal(document.querySelector('.wb-ad-meta').textContent, '广告', 'no Carbon attribution on our own promotion')
-    assert.equal(document.querySelectorAll('.wb-ad-box').length, 1)
+    assert.equal(document.querySelector('aside.wb-ad-slot').getAttribute('aria-label'), '推荐')
+    assert.equal(document.querySelector('.wb-ad-tag').textContent, '推荐', 'labelled 推荐, no Carbon attribution on our own promotion')
+    assert.equal(document.body.textContent.includes('广告'), false)
+    assert.equal(document.querySelectorAll('.wb-ad-card').length, 1)
     await env.tick(40)
     assert.equal(env.shown(), first, 'hidden or out of view: no rotation')
     await env.setVisible(0.6)
@@ -96,16 +97,18 @@ test('Carbon comes first, is requested fresh each time it comes around, and shar
   const env = await mount({ slot: { ok: true, carbon: true, promotions: [PROMOS[0]] }, serve: (n) => ({ ok: true, enabled: true, ad: classic(n + 1) }) })
   try {
     assert.equal(env.shown(), classic(1).link)
-    assert.match(document.querySelector('.wb-ad-meta').textContent, /^广告·ads via Carbon$/)
-    const via = [...document.querySelectorAll('.wb-ad-meta a')].find(a => a.textContent === 'ads via Carbon')
-    assert.ok(via && !document.querySelector('.wb-ad-item').contains(via))
-    const img = document.querySelector('.wb-ad-item img')
+    assert.match(document.querySelector('.wb-ad-tag').textContent, /^推荐·ads via Carbon$/)
+    const via = [...document.querySelectorAll('.wb-ad-tag a')].find(a => a.textContent === 'ads via Carbon')
+    assert.ok(via && !document.querySelector('.wb-ad-link').contains(via), 'attribution is a separate link')
+    assert.equal(document.querySelector('.wb-ad-title').textContent, 'Acme')
+    assert.equal(document.querySelector('.wb-ad-desc').textContent, 'No vendor lock-in 1')
+    const img = document.querySelector('.wb-ad-logo img')
     await React.act(async () => { img.dispatchEvent(new env.dom.window.Event('load')); img.dispatchEvent(new env.dom.window.Event('load')) })
     assert.equal(env.calls.filter(c => c.op === 'rendered').length, 1)
     await env.setVisible(0.6)
     await env.tick(30)
     assert.equal(env.shown(), 'aliyun-ecs')
-    assert.equal(document.querySelectorAll('.wb-ad-box').length, 1)
+    assert.equal(document.querySelectorAll('.wb-ad-card').length, 1)
     assert.ok(env.revoked.includes(env.created[0]), 'image URL released when the Carbon ad leaves')
     await env.setVisible(0.6)
     await env.tick(30)
@@ -140,19 +143,32 @@ test('viewed is reported once after a full second in view for a Carbon ad', asyn
   } finally { await env.cleanup() }
 })
 
-test('Cover ads use the taller box; English promotion text follows the locale', async () => {
+test('Cover ads use the same card with their logo and call to action; English promotion text follows the locale', async () => {
   let env = await mount({ slot: { ok: true, carbon: true, promotions: [] }, serve: () => ({ ok: true, enabled: true, ad: COVER }) })
   try {
-    assert.equal(document.querySelector('.wb-ad-box').dataset.format, 'cover')
-    const unit = document.querySelector('a.wb-ad-cover')
-    assert.equal(unit.style.getPropertyValue('--bg'), '#9295A0')
-    assert.equal(unit.querySelector('.wb-ad-cta').textContent, 'Start Free')
+    assert.equal(document.querySelector('.wb-ad-card').dataset.kind, 'carbon')
+    assert.equal(document.querySelector('.wb-ad-title').textContent, 'Google Cloud')
+    assert.equal(document.querySelector('.wb-ad-offer').textContent, '✦Start Free')
+    assert.ok(document.querySelector('.wb-ad-logo img').getAttribute('src').startsWith('blob:'))
   } finally { await env.cleanup() }
   env = await mount({ slot: { ok: true, carbon: false, promotions: [PROMOS[0]] }, language: 'en' })
   try {
-    assert.equal(document.querySelector('.wb-ad-promo-title').textContent, 'Alibaba Cloud servers')
-    assert.equal(document.querySelector('.wb-ad-meta').textContent, 'Ad')
+    assert.equal(document.querySelector('.wb-ad-title').textContent, 'Alibaba Cloud servers')
+    assert.equal(document.querySelector('.wb-ad-offer').textContent, '✦New-user offers')
+    assert.equal(document.querySelector('.wb-ad-tag').textContent, 'Recommended')
   } finally { await env.cleanup() }
+})
+
+test('a promotion card shows title, description and the highlighted offer; no offer means no offer line', async () => {
+  let env = await mount({ slot: { ok: true, carbon: false, promotions: [PROMOS[0]] } })
+  try {
+    assert.equal(document.querySelector('.wb-ad-title').textContent, '阿里云服务器')
+    assert.equal(document.querySelector('.wb-ad-desc').textContent, 'ECS · 轻量应用服务器')
+    assert.equal(document.querySelector('.wb-ad-offer').textContent, '✦新用户特惠')
+    assert.equal(document.querySelector('.wb-ad-link').getAttribute('aria-label'), '阿里云服务器 · ECS · 轻量应用服务器 · 新用户特惠')
+  } finally { await env.cleanup() }
+  env = await mount({ slot: { ok: true, carbon: false, promotions: [PROMOS[1]] } })
+  try { assert.equal(document.querySelector('.wb-ad-offer'), null) } finally { await env.cleanup() }
 })
 
 test('nothing configured, a bad answer or a bad placement render nothing', async () => {
@@ -169,11 +185,11 @@ test('a promotion shows its site icon in the image area, and the cloud icon with
   const ICON = { mime: 'image/x-icon', data: Buffer.from('0000010001', 'hex').toString('base64') }
   let env = await mount({ slot: { ok: true, carbon: false, promotions: [{ ...PROMOS[0], icon: ICON }] } })
   try {
-    const img = document.querySelector('.wb-ad-promo-icon img')
+    const img = document.querySelector('.wb-ad-logo img')
     assert.ok(img && img.getAttribute('src').startsWith('blob:'))
-    assert.equal(document.querySelector('.wb-ad-promo-icon svg'), null)
+    assert.equal(document.querySelector('.wb-ad-logo svg'), null)
   } finally { await env.cleanup() }
   assert.ok(env.revoked.length >= 1, 'icon object URL released')
   env = await mount({ slot: { ok: true, carbon: false, promotions: [PROMOS[1]] } })
-  try { assert.ok(document.querySelector('.wb-ad-promo-icon svg')) } finally { await env.cleanup() }
+  try { assert.ok(document.querySelector('.wb-ad-logo svg')) } finally { await env.cleanup() }
 })

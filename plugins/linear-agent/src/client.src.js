@@ -78,6 +78,7 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'lna-page' },
         h('style', null, STYLE),
         h('div', { className: 'lna-content' },
+          h('div', { className: 'lna-main' },
           h('div', { className: 'wb-page-head lna-head' },
             h('div', { className: 'lna-head-left' }, h('h1', { className: 'lna-h1' }, t('title'))),
             h(HeaderActions, { s, t, actions, onSettings: () => goSettings(), onAdd: setDialog })),
@@ -91,7 +92,7 @@ window.__ModuleLoader__.load({
               h(IssuesSection, { s, t, openSession, now, store }))
               : h(WeeklyRuns, { s, t, actions, openSession })) : null,
           s.data && dialog === 'issue' ? h(AddIssueDialog, { s, t, actions, onClose: () => setDialog(null) }) : null,
-          s.data && dialog === 'workspace' ? h(AddWorkspaceDialog, { s, t, actions, onClose: () => setDialog(null) }) : null,
+          s.data && dialog === 'workspace' ? h(AddWorkspaceDialog, { s, t, actions, onClose: () => setDialog(null) }) : null),
           AdSlot ? h('div', { className: 'lna-ad' }, h(AdSlot, { placement: 'linear-page' })) : null));
     }
 

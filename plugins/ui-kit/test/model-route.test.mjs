@@ -138,6 +138,6 @@ test('slot store: partial updates, clearing, required slots, persisted through i
 
 test('plugin copies of model-route.js are byte-identical to the shared source', () => {
   const source = readFileSync(join(here, '..', 'src', 'model-route.js'), 'utf8');
-  const copies = ['review', 'linear-agent', 'architecture-map', 'workflow', 'config-board', 'ai2e', 'ledger'].map((name) => join(here, '..', '..', name, 'lib', 'model-route.js'));
+  const copies = ['review', 'linear-agent', 'architecture-map', 'workflow', 'config-board', 'ai2e', 'ledger', 'team-memory'].map((name) => join(here, '..', '..', name, 'lib', 'model-route.js'));
   for (const file of copies) if (existsSync(file)) assert.equal(readFileSync(file, 'utf8'), source, file + ' differs from ui-kit/src/model-route.js');
 });

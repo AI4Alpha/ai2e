@@ -47,7 +47,7 @@ test('the same page embedded in settings has no ad, nor does a missing service',
   assert.doesNotMatch(await render({ embedded: false, service: undefined }), /data-ad=/)
 })
 
-test('the per-turn memory bar shows the ad only when expanded', async () => {
+test('the per-turn memory bar shows no recommendation, collapsed or expanded', async () => {
   const dom = new JSDOM('<div id="root"></div>', { url: 'http://workbench.test' })
   const keys = ['window', 'document', 'navigator', 'IS_REACT_ACT_ENVIRONMENT']
   const previous = Object.fromEntries(keys.map(k => [k, Object.getOwnPropertyDescriptor(globalThis, k)]))
@@ -72,7 +72,8 @@ test('the per-turn memory bar shows the ad only when expanded', async () => {
     assert.ok(document.querySelector('.tmm-bar'))
     assert.equal(document.querySelector('[data-ad]'), null, 'collapsed: no ad')
     await React.act(async () => { document.querySelector('.tmm-bar-head').click() })
-    assert.equal(document.querySelector('[data-ad]').getAttribute('data-ad'), 'memory-turn')
+    assert.ok(document.querySelector('.tmm-bar-list'), 'expanded')
+    assert.equal(document.querySelector('[data-ad]'), null, 'expanded: no recommendation either')
   } finally {
     await React.act(async () => root.unmount())
     for (const [k, d] of Object.entries(previous)) d ? Object.defineProperty(globalThis, k, d) : delete globalThis[k]

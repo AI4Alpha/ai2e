@@ -29,6 +29,6 @@
     "modelSaveFailed": "保存失败，请检查模型是否可用后重试。",
     "modelUnavailable": "默认模型或思考等级已不可用，请重新选择。",
     "modelNoCatalog": "没有可用的模型目录，请先配置模型提供商。",
-    "adLabel": "广告"
+    "adLabel": "推荐"
   }
 }

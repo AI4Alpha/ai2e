@@ -1,9 +1,10 @@
 /**
  * ai2e 记忆 Host 入口（@ai4a/team-memory，Linear A4A-2320）。
  * 接入自部署的 cognee 定制版（cognee-ai4a），提供四种记忆：个人全局、个人项目、项目、团队。
- * - 每轮第一步带上个人全局记忆（常驻）并按会话所在项目自动召回（agent/pre-step），超时或服务不可达时跳过召回，
+ * - 每轮第一步带上个人全局记忆（常驻）和会话所在项目其余适用记忆的目录（标题、简介；相关的在前，agent/pre-step），超时或服务不可达时跳过目录，
  *   常驻记忆改用最近一次完整读取的本地副本（$DSH_HOME/team-memory），对话照常进行；插件加载和每个新对话开始时预读常驻记忆；
- * - AI 工具 workbench_memory_search / _add / _remove；存入项目、团队记忆和删除前请用户确认（tools/pre-execute）；
+ * - AI 工具 workbench_memory_search / _read / _add / _remove；存入项目、团队记忆和删除前请用户确认（tools/pre-execute）；
+ * - 页面「添加记忆」用 ai2e 全局默认模型把用户的话整理成标题、简介、正文（lib/compose.js）；记忆格式见 lib/record.js；
  * - 「记忆」页面：POST /api/team-memory（DSH 浏览器鉴权与 owner 限制之后），见 lib/route.js。
  * 每次请求从 workbenchIdentity 取 AI4A 访问令牌，只放进发往 cognee 的 Authorization 头。
  */
@@ -12,22 +13,22 @@ import { createMemoryService } from './lib/memory.js'
 import { createResidentStore } from './lib/resident-store.js'
 import { projectOf } from './lib/project.js'
 import { createRecallStep } from './lib/recall.js'
-import { createTools, confirmDecision, TOOL_SEARCH, TOOL_SAVE, TOOL_FORGET, GUIDANCE } from './lib/tools.js'
+import { createTools, confirmDecision, TOOL_SEARCH, TOOL_READ, TOOL_SAVE, TOOL_FORGET, GUIDANCE } from './lib/tools.js'
 import { createActivityLog } from './lib/activity.js'
-import { describe } from './lib/scopes.js'
 import { handleMemoryRequest } from './lib/route.js'
-import { createReviewTracker, isReviewAgent, recordReviewSave, runReview, exchangeFor, transcript } from './lib/review.js'
+import { createReviewTracker, isReviewAgent, recordReviewSave, reviewSourceOf, runReview, exchangeFor, transcript } from './lib/review.js'
+import { createComposer } from './lib/compose.js'
 
 export const name = 'team-memory'
 export const ROUTE_PATH = '/api/team-memory'
 
 const DEFAULTS = Object.freeze({
-  endpoint: '', autoRecall: true, topK: 6, recallTimeoutMs: 4000, residentMemory: true, residentChars: 4000,
+  endpoint: '', autoRecall: true, topK: 6, recallTimeoutMs: 4000, residentMemory: true, residentChars: 4000, indexChars: 4000,
   autoReview: true, reviewDelayMs: 30000, reviewMinIntervalMs: 300000, reviewMaxPerSession: 20,
   reviewMaxContextChars: 24000, reviewMaxTokens: 16384,
 })
 const INTEGER_BOUNDS = {
-  topK: [1, 20], recallTimeoutMs: [500, 30000], residentChars: [200, 8000],
+  topK: [1, 20], recallTimeoutMs: [500, 30000], residentChars: [200, 8000], indexChars: [500, 20000],
   reviewDelayMs: [5000, 86400000], reviewMinIntervalMs: [0, 86400000], reviewMaxPerSession: [1, 200],
   reviewMaxContextChars: [2000, 200000], reviewMaxTokens: [1024, 65536],
 }
@@ -128,7 +129,7 @@ export function apply(ctx, config, deps = {}) {
       return parent ? lastRecallLines.get(parent) ?? [] : []
     },
     onContext: (agent, turn, shown) => {
-      lastRecallLines.set(agent, shown.recalled.map((h) => `- [${describe(h.scope)}] ${h.text.replace(/\s+/g, ' ').trim()}`))
+      lastRecallLines.set(agent, shown.relevantLines ?? [])
       activity.context(sessionIdOf(agent), turn, shown)
     },
   })
@@ -184,12 +185,12 @@ export function apply(ctx, config, deps = {}) {
   // Memory tool activity: per-turn record for the memory bar; review writes are collected per review.
   ctx.on('tools/result', (execution, result) => {
     const name = execution?.name
-    if (name !== TOOL_SEARCH && name !== TOOL_SAVE && name !== TOOL_FORGET) return
+    if (name !== TOOL_SEARCH && name !== TOOL_READ && name !== TOOL_SAVE && name !== TOOL_FORGET) return
     if (result?.isError === true) return
     const agent = execution.agent
     const value = result?.value !== null && typeof result?.value === 'object' ? result.value : {}
     const scope = typeof value.dataset_id === 'string' ? { datasetId: value.dataset_id, scope: value.scope, name: value.name } : null
-    const write = name === TOOL_SAVE ? { kind: 'save', scope, text: execution.arguments?.content } : name === TOOL_FORGET ? { kind: 'forget', scope, text: '' } : null
+    const write = name === TOOL_SAVE ? { kind: 'save', scope, text: execution.arguments?.title || execution.arguments?.content } : name === TOOL_FORGET ? { kind: 'forget', scope, text: '' } : null
     if (isReviewAgent(agent)) { if (write) recordReviewSave(agent.id, write); return }
     const turn = currentTurn.get(agent)
     if (turn === undefined) return
@@ -232,7 +233,16 @@ export function apply(ctx, config, deps = {}) {
   }, { prepend: true })
 
   ctx.inject(['tools'], (scope) => {
-    for (const tool of createTools({ memory, projectFor })) scope.effect(() => scope.tools.register(tool), 'team-memory: ' + tool.name)
+    // A save records the conversation it came from; a background review records the conversation it reviews.
+    const sessionOf = (agent) => (isReviewAgent(agent) ? reviewSourceOf(agent.id) : sessionIdOf(agent)) ?? null
+    for (const tool of createTools({ memory, projectFor, sessionOf })) scope.effect(() => scope.tools.register(tool), 'team-memory: ' + tool.name)
+  })
+
+  // 「添加记忆」 on the page: the ai2e global default model turns the user's words into a memory draft.
+  const composer = createComposer({
+    memory,
+    getLlm: () => { try { return ctx.get('llm') } catch { return undefined } },
+    readDefaultModel: () => { try { return ctx.get('workbenchModelDefaults')?.read?.() } catch { return undefined } },
   })
 
   async function saveSettings(patch) {
@@ -259,7 +269,7 @@ export function apply(ctx, config, deps = {}) {
       fetch: (request) => handleMemoryRequest({
         memory, endpoint: () => settings.endpoint, saveEndpoint, log,
         review: () => ({ enabled: settings.autoReview, last: review.last }), setAutoReview,
-        turnActivity, saveMessage,
+        turnActivity, saveMessage, compose: composer.compose,
       }, request),
     }), 'team-memory: route')
   })

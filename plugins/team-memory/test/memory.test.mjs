@@ -3,12 +3,13 @@ import fs from 'node:fs'
 import os from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { createHash } from 'node:crypto'
 import { createCogneeClient, serviceBase, MemoryError } from '../lib/cognee-client.js'
 import { createMemoryService } from '../lib/memory.js'
 import { normalizeRemote, parseRemotes, projectOf } from '../lib/project.js'
 import { classify, cleanLabel, parseDatasetName, personalProjectName, projectName } from '../lib/scopes.js'
 import { createRecallStep, renderContext, userQuery, SOURCE_KIND } from '../lib/recall.js'
-import { confirmDecision, createTools, TOOL_FORGET, TOOL_SAVE, TOOL_SEARCH } from '../lib/tools.js'
+import { confirmDecision, createTools, TOOL_FORGET, TOOL_READ, TOOL_SAVE, TOOL_SEARCH } from '../lib/tools.js'
 import { handleMemoryRequest } from '../lib/route.js'
 import { Config } from '../index.js'
 
@@ -16,7 +17,7 @@ const uuid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const ME = uuid(1), OTHER = uuid(2)
 
 /** Stateful stand-in for the cognee-ai4a HTTP API (only what the plugin uses). */
-function fakeCognee({ tokens = ['tok-1'] } = {}) {
+function fakeCognee({ tokens = ['tok-1'], leaveEndpoint = false } = {}) {
   const users = { [ME]: 'me@example.com', [OTHER]: 'other@example.com' }
   const byToken = { 'tok-1': ME, 'tok-2': ME, 'tok-other': OTHER }
   const datasets = [] // { id, name, ownerId }
@@ -72,6 +73,12 @@ function fakeCognee({ tokens = ['tok-1'] } = {}) {
       const ids = [...new Set(acl.filter((a) => a.dataset === m[1]).map((a) => a.user))]
       return json(200, ids.map((id) => ({ id, email: users[id], permissions: acl.filter((a) => a.dataset === m[1] && a.user === id).map((a) => a.permission).sort() })))
     }
+    // Proposed AI4A endpoint for a member leaving on their own; absent unless the test enables it.
+    m = /^\/api\/v1\/ai4a\/datasets\/([^/]+)\/members\/me$/.exec(path)
+    if (m && leaveEndpoint && init.method === 'DELETE') {
+      for (let i = acl.length - 1; i >= 0; i--) if (acl[i].user === user && acl[i].dataset === m[1]) acl.splice(i, 1)
+      return json(200, {})
+    }
     if (path === '/api/v1/users/get-user-id') {
       const id = Object.keys(users).find((k) => users[k] === body.email)
       return id ? json(200, { user_id: id }) : json(404, { detail: 'not found' })
@@ -98,6 +105,18 @@ function setup(options = {}) {
   const client = createCogneeClient({ endpoint: () => 'https://memory.example', identity: () => identity, fetcher: server.fetcher })
   const memory = createMemoryService({ client, cacheMs: 0 })
   return { server, client, memory }
+}
+
+/** Two accounts on one service: `me` (tok-1) creates a team and adds `other` (tok-other). */
+async function teamOfTwo(options = {}) {
+  const server = fakeCognee({ tokens: ['tok-1', 'tok-other'], ...options })
+  const as = (token) => createMemoryService({
+    client: createCogneeClient({ endpoint: () => 'https://memory.example', identity: () => ({ accessToken: async () => token }), fetcher: server.fetcher }), cacheMs: 0 })
+  const me = as('tok-1'), other = as('tok-other')
+  await me.createTeam('量化组')
+  const team = (await me.load()).scopes.find((s) => s.scope === 'team')
+  await me.addMember(team.id, 'other@example.com')
+  return { server, me, other, team }
 }
 
 const projectA = { key: 'aaaaaaaaaaaaaaaa', label: 'workbench' }
@@ -144,12 +163,12 @@ test('project key comes from the Git remote, so different checkouts of one repo 
 
 test('save creates the scope on first use; recall covers personal, own project, project and team only for the current project', async () => {
   const { memory, server } = setup()
-  await memory.save({ content: 'pref: answer in Chinese', scope: 'personal', project: projectA })
-  await memory.save({ content: 'mine A note', project: projectA })
-  await memory.save({ content: 'mine B note', project: projectB })
-  await memory.save({ content: 'project A note', scope: 'project', project: projectA })
+  await memory.save({ title: 'pref: answer in Chinese', content: 'pref: answer in Chinese', scope: 'personal', project: projectA })
+  await memory.save({ title: 'mine A note', content: 'mine A note', project: projectA })
+  await memory.save({ title: 'mine B note', content: 'mine B note', project: projectB })
+  await memory.save({ title: 'project A note', content: 'project A note', scope: 'project', project: projectA })
   await memory.createTeam('量化组')
-  await memory.save({ content: 'team note', scope: 'team', project: projectA })
+  await memory.save({ title: 'team note', content: 'team note', scope: 'team', project: projectA })
   assert.equal(server.datasets.length, 5)
   const inA = await memory.search('note pref', { project: projectA, topK: 20 })
   assert.deepEqual(inA.map((h) => h.text).sort(), ['mine A note', 'pref: answer in Chinese', 'project A note', 'team note'])
@@ -157,39 +176,99 @@ test('save creates the scope on first use; recall covers personal, own project, 
   assert.deepEqual(inB.map((h) => h.text).sort(), ['mine B note', 'pref: answer in Chinese', 'team note'])
   const teamOnly = await memory.search('note', { project: projectA, scope: 'team' })
   assert.deepEqual(teamOnly.map((h) => h.scope.scope), ['team'])
-  assert.deepEqual(server.data.find((d) => d.text === 'team note').meta, { source: 'workbench', author: 'me@example.com' })
+  const meta = server.data.find((d) => d.text === 'team note').meta
+  assert.deepEqual({ ...meta, memoryId: 'm', createdAt: 't', updatedAt: 't' }, {
+    source: 'workbench', format: 2, memoryId: 'm', title: 'team note', description: '', author: 'me@example.com',
+    contentHash: createHash('sha256').update('team note').digest('hex'), sessionIds: [], sourcePaths: [], createdAt: 't', updatedAt: 't',
+  })
 })
 
 test('team saves need a team; several teams need a name', async () => {
   const { memory } = setup()
-  await assert.rejects(memory.save({ content: 'x', scope: 'team', project: projectA }), (e) => e.code === 'NO_TEAM')
+  await assert.rejects(memory.save({ title: 'x', content: 'x', scope: 'team', project: projectA }), (e) => e.code === 'NO_TEAM')
   await memory.createTeam('甲')
   await memory.createTeam('乙')
-  await assert.rejects(memory.save({ content: 'x', scope: 'team', project: projectA }), (e) => e.code === 'TEAM_REQUIRED' && /甲/.test(e.message))
-  const saved = await memory.save({ content: 'x', scope: 'team', team: '乙', project: projectA })
+  await assert.rejects(memory.save({ title: 'x', content: 'x', scope: 'team', project: projectA }), (e) => e.code === 'TEAM_REQUIRED' && /甲/.test(e.message))
+  const saved = await memory.save({ title: 'x', content: 'x', scope: 'team', team: '乙', project: projectA })
   assert.equal(saved.scope.label, '乙')
-  await assert.rejects(memory.save({ content: ' ', project: projectA }), (e) => e.code === 'BAD_REQUEST')
-  await assert.rejects(memory.save({ content: 'x', scope: 'nope', project: projectA }), (e) => e.code === 'BAD_REQUEST')
+  await assert.rejects(memory.save({ title: ' ', content: ' ', project: projectA }), (e) => e.code === 'BAD_REQUEST')
+  await assert.rejects(memory.save({ title: 'x', content: 'x', scope: 'nope', project: projectA }), (e) => e.code === 'BAD_REQUEST')
 })
 
 test('members: add by email, other user sees the shared scope, removal revokes access', async () => {
   const owner = setup()
   await owner.memory.createTeam('量化组')
-  await owner.memory.save({ content: 'team rule', scope: 'team', project: projectA })
+  await owner.memory.save({ title: 'team rule', content: 'team rule', scope: 'team', project: projectA })
   const team = (await owner.memory.load()).scopes.find((s) => s.scope === 'team')
   await assert.rejects(owner.memory.addMember(team.id, 'nobody@example.com'), (e) => e.code === 'PRINCIPAL_NOT_FOUND')
   await assert.rejects(owner.memory.addMember(team.id, 'me@example.com'), (e) => e.code === 'SELF_SHARE')
   await owner.memory.addMember(team.id, 'Other@Example.com')
-  assert.deepEqual((await owner.memory.members(team.id)).map((m) => [m.email, m.role]), [['me@example.com', 'owner'], ['other@example.com', 'writer']])
+  assert.deepEqual((await owner.memory.members(team.id)).map((m) => [m.email, m.role]), [['me@example.com', 'admin'], ['other@example.com', 'writer']])
   assert.ok(owner.server.can(OTHER, team.id, 'read'))
   await owner.memory.removeMember(team.id, OTHER)
   assert.ok(!owner.server.can(OTHER, team.id, 'read'))
   await assert.rejects(owner.memory.removeMember(team.id, ME), (e) => e.code === 'BAD_REQUEST')
 })
 
+test('admin role: an admin makes a member admin or plain member; the only admin cannot step down', async () => {
+  const { server, me, other, team } = await teamOfTwo()
+  await assert.rejects(other.setRole(team.id, OTHER, 'admin'), (e) => e.code === 'FORBIDDEN') // a plain member cannot manage
+  await assert.rejects(me.setRole(team.id, ME, 'writer'), (e) => e.code === 'LAST_ADMIN')
+  await me.setRole(team.id, OTHER, 'admin')
+  assert.deepEqual(['read', 'write', 'delete', 'share'].map((p) => server.can(OTHER, team.id, p)), [true, true, true, true])
+  assert.deepEqual((await me.members(team.id)).map((m) => m.role), ['admin', 'admin'])
+  // The new admin manages too: steps the creator down to a plain member.
+  await other.setRole(team.id, ME, 'writer')
+  assert.deepEqual(['read', 'write', 'delete', 'share'].map((p) => server.can(ME, team.id, p)), [true, true, false, false])
+  await assert.rejects(other.setRole(team.id, OTHER, 'writer'), (e) => e.code === 'LAST_ADMIN')
+  await assert.rejects(other.setRole(team.id, uuid(99), 'admin'), (e) => e.code === 'NOT_FOUND')
+  await assert.rejects(other.setRole(team.id, ME, 'owner'), (e) => e.code === 'BAD_REQUEST')
+})
+
+test('leave: an admin leaves through the permission API unless last; a member needs the service leave endpoint', async () => {
+  const { server, me, other, team } = await teamOfTwo()
+  await assert.rejects(me.leave(team.id), (e) => e.code === 'LAST_ADMIN')
+  // A plain member cannot revoke their own permissions; without the AI4A endpoint the service answers 404.
+  await assert.rejects(other.leave(team.id), (e) => e.code === 'LEAVE_UNSUPPORTED')
+  assert.ok(server.calls.some((c) => c.method === 'DELETE' && c.path === `/api/v1/ai4a/datasets/${team.id}/members/me`))
+  assert.ok(server.can(OTHER, team.id, 'read'))
+  await me.setRole(team.id, OTHER, 'admin')
+  await me.leave(team.id)
+  assert.ok(!['read', 'write', 'delete', 'share'].some((p) => server.can(ME, team.id, p)))
+  assert.equal((await me.load()).scopes.find((s) => s.id === team.id), undefined)
+  assert.deepEqual((await other.members(team.id)).map((m) => [m.email, m.role]), [['other@example.com', 'admin']])
+
+  const withEndpoint = await teamOfTwo({ leaveEndpoint: true })
+  await withEndpoint.other.leave(withEndpoint.team.id)
+  assert.ok(!withEndpoint.server.can(OTHER, withEndpoint.team.id, 'read'))
+  assert.deepEqual((await withEndpoint.me.members(withEndpoint.team.id)).map((m) => m.email), ['me@example.com'])
+})
+
+test('a plain member cannot edit or upgrade shared memories, so no duplicate is left behind', async () => {
+  const { server, me, other, team } = await teamOfTwo()
+  await me.add(team.id, { title: 'rule', content: 'rule' })
+  const [entry] = await other.entries(team.id)
+  await assert.rejects(other.edit(team.id, entry.id, { title: 'rule 2', content: 'rule 2' }), (e) => e.code === 'FORBIDDEN')
+  server.data.push({ id: uuid(90), dataset: team.id, text: 'old note', createdAt: '2026-12-01T00:00:00', meta: { source: 'workbench' } })
+  await assert.rejects(other.upgrade(team.id, [uuid(90)]), (e) => e.code === 'FORBIDDEN')
+  assert.deepEqual(server.data.filter((d) => d.dataset === team.id).map((d) => d.text), ['rule', 'old note'])
+  assert.deepEqual(await me.upgrade(team.id, [uuid(90)]), { upgraded: 1, failed: [] })
+})
+
+test('summary: memory count of every space and members of shared ones', async () => {
+  const { me, team } = await teamOfTwo()
+  await me.add(team.id, { title: 'one', content: 'one' })
+  await me.add(team.id, { title: 'two', content: 'two' })
+  await me.save({ title: 'pref', content: 'pref', scope: 'personal', project: projectA })
+  const personal = (await me.load()).scopes.find((s) => s.scope === 'personal')
+  const summary = await me.summary()
+  assert.deepEqual(summary[team.id], { count: 2, members: [{ id: ME, email: 'me@example.com', role: 'admin' }, { id: OTHER, email: 'other@example.com', role: 'writer' }] })
+  assert.deepEqual(summary[personal.id], { count: 1 })
+})
+
 test('client: token only in the Authorization header, one forced refresh after 401, clear errors', async () => {
   const { memory, server } = setup({ tokens: ['tok-2'], token: 'tok-1', refreshTo: 'tok-2' })
-  await memory.save({ content: 'x', scope: 'personal', project: projectA })
+  await memory.save({ title: 'x', content: 'x', scope: 'personal', project: projectA })
   assert.equal(server.calls[0].auth, 'Bearer tok-1')
   assert.ok(server.calls.some((c) => c.auth === 'Bearer tok-2'))
   assert.equal(server.data.length, 1)
@@ -210,12 +289,13 @@ test('client: token only in the Authorization header, one forced refresh after 4
   assert.equal(serviceBase('https://u:p@x.example'), '')
 })
 
-const recallSettings = { topK: 5, recallTimeoutMs: 2000, residentMemory: true, residentChars: 2000 }
+const recallSettings = { topK: 5, recallTimeoutMs: 2000, residentMemory: true, residentChars: 2000, indexChars: 4000 }
 
-test('each turn starts with resident personal memory plus recall, once, and skips quietly on failure', async () => {
+test('each turn starts with resident personal memory plus the memory index, once, and skips quietly on failure', async () => {
   const { memory } = setup()
-  await memory.save({ content: 'always answer in Chinese', scope: 'personal', project: projectA })
-  await memory.save({ content: 'slippage is two basis points', scope: 'personal_project', project: projectA })
+  await memory.save({ title: 'always answer in Chinese', content: 'always answer in Chinese', scope: 'personal', project: projectA })
+  await memory.save({ title: 'Slippage', description: 'Backtest slippage setting', content: 'slippage is two basis points', scope: 'personal_project', project: projectA })
+  await memory.save({ title: 'Deploy host', content: 'deploys target the lab host', scope: 'personal_project', project: projectA })
   const shown = []
   const step = createRecallStep({ memory, projectFor: async () => projectA, enabled: () => true, settings: () => recallSettings,
     onContext: (_agent, turn, context) => shown.push({ turn, ...context }) })
@@ -227,18 +307,22 @@ test('each turn starts with resident personal memory plus recall, once, and skip
   const text = added.content[0].text
   // Resident memory is included although the question is unrelated to it.
   assert.match(text, /Personal memory[^\n]*\n- always answer in Chinese/)
-  assert.match(text, /Recalled for this turn:\n- \[个人项目「workbench」\] slippage is two basis points/)
+  // The index lists titles and descriptions, not bodies: the matching memory first, then the others.
+  assert.match(text, /Likely relevant to this turn:\n- #[0-9a-f]{8} \[个人项目「workbench」\] Slippage — Backtest slippage setting \(\d{4}-\d\d-\d\d\)\nOther memories:\n- #[0-9a-f]{8} \[个人项目「workbench」\] Deploy host/)
+  assert.doesNotMatch(text, /two basis points|lab host/)
   assert.equal(shown[0].turn, 1)
   assert.equal(shown[0].resident.length, 1)
   assert.equal(shown[0].recalled.length, 1)
+  assert.equal(shown[0].recalled[0].text, 'Slippage — Backtest slippage setting')
   const later = await step({}, { step: 2, turn: 1, messages: [user] }, async () => ({ kind: 'enter', messages: [user] }))
   assert.equal(later.messages.length, 1)
-  // An unrelated question still gets the resident memory.
+  // An unrelated question still gets the resident memory and the index, with nothing marked relevant.
   const other = { ...user, content: [{ type: 'text', text: 'unrelated' }] }
   const residentOnly = await step({}, { step: 1, turn: 2, messages: [other] }, async () => ({ kind: 'enter', messages: [other] }))
-  assert.doesNotMatch(residentOnly.messages[1].content[0].text, /Recalled for this turn/)
-  // Without resident memory and without hits nothing is added.
-  const quiet = createRecallStep({ memory, projectFor: async () => projectA, enabled: () => true, settings: () => ({ ...recallSettings, residentMemory: false }) })
+  assert.doesNotMatch(residentOnly.messages[1].content[0].text, /Likely relevant/)
+  assert.match(residentOnly.messages[1].content[0].text, /\nMemories:\n/)
+  // Without resident memory and without any other memory nothing is added.
+  const quiet = createRecallStep({ memory, projectFor: async () => projectB, enabled: () => true, settings: () => ({ ...recallSettings, residentMemory: false }) })
   assert.equal((await quiet({}, { step: 1, turn: 3, messages: [other] }, async () => ({ kind: 'enter', messages: [other] }))).messages.length, 1)
   const failing = createRecallStep({
     memory: { search: async () => { throw new MemoryError('UNAVAILABLE', 'down') }, resident: async () => { throw new MemoryError('UNAVAILABLE', 'down') } },
@@ -251,17 +335,20 @@ test('each turn starts with resident personal memory plus recall, once, and skip
   assert.equal(userQuery([{ role: 'user', source: { kind: 'dsh-mnemon' }, content: [{ type: 'text', text: 'x' }] }]), '')
 })
 
-test('resident memory keeps the newest within its budget and is not repeated in the recall', () => {
+test('resident memory keeps the newest within its budget and is not repeated in the index', () => {
   const resident = [{ id: 'r2', text: 'newest rule' }, { id: 'r1', text: 'x'.repeat(5000) }]
+  const team = { scope: 'team', label: '量化组' }
   const hits = [
     { text: 'newest rule', dataId: 'r2', scope: { scope: 'personal', label: '个人全局' } },
-    { text: 'team fact', dataId: 't1', scope: { scope: 'team', label: '量化组' } },
+    { text: 'team fact body', dataId: 't1aaaaaa-0000', scope: team },
   ]
-  const out = renderContext({ project: projectA, resident, hits, inherited: ['- [团队「量化组」] team fact', '- [项目「workbench」] parent only'], residentChars: 1000 })
+  const catalog = [{ id: 't1aaaaaa-0000', title: 'team fact', description: '', scope: team, updatedAt: '2026-12-01T00:00:00Z' }]
+  const out = renderContext({ project: projectA, resident, hits, catalog, inherited: ['- #t1aaaaaa [团队「量化组」] team fact (2026-12-01)', '- [项目「workbench」] parent only'], residentChars: 1000 })
   assert.deepEqual(out.resident.map((r) => r.id), ['r2'])
-  assert.deepEqual(out.recalled.map((h) => h.dataId), ['t1'])
+  assert.deepEqual(out.recalled.map((h) => h.dataId), ['t1aaaaaa-0000'])
   assert.match(out.text, /Recalled for the parent conversation:\n- \[项目「workbench」\] parent only$/)
   assert.equal(out.text.match(/team fact/g).length, 1)
+  assert.equal(out.text.match(/newest rule/g).length, 1)
 })
 
 test('the memory service lists resident memory and refreshes it after a write', async () => {
@@ -269,7 +356,7 @@ test('the memory service lists resident memory and refreshes it after a write', 
   const client = createCogneeClient({ endpoint: () => 'https://memory.example', identity: () => ({ accessToken: async () => 'tok-1' }), fetcher: server.fetcher })
   const memory = createMemoryService({ client, cacheMs: 60000 })
   assert.deepEqual((await memory.resident()).items, [])
-  await memory.save({ content: 'prefers concise answers', scope: 'personal', project: projectA })
+  await memory.save({ title: 'prefers concise answers', content: 'prefers concise answers', scope: 'personal', project: projectA })
   const first = await memory.resident()
   assert.deepEqual(first.items.map((i) => i.text), ['prefers concise answers'])
   const calls = server.calls.length
@@ -278,16 +365,31 @@ test('the memory service lists resident memory and refreshes it after a write', 
   assert.equal(memory.cachedScope(first.scope.id).scope, 'personal')
 })
 
-test('tools search and save in the conversation project; shared saves and deletes ask first', async () => {
+test('tools search, read and save in the conversation project; shared saves and deletes ask first', async () => {
   const { memory } = setup()
-  const tools = Object.fromEntries(createTools({ memory, projectFor: async () => projectA }).map((tool) => [tool.name, tool]))
-  assert.deepEqual(Object.keys(tools).sort(), [TOOL_FORGET, TOOL_SAVE, TOOL_SEARCH].sort())
-  const saved = await tools[TOOL_SAVE].execute({ content: 'use UTC+8 dates' }, {})
+  const tools = Object.fromEntries(createTools({ memory, projectFor: async () => projectA, sessionOf: () => 'session-1' }).map((tool) => [tool.name, tool]))
+  assert.deepEqual(Object.keys(tools).sort(), [TOOL_FORGET, TOOL_READ, TOOL_SAVE, TOOL_SEARCH].sort())
+  const saved = await tools[TOOL_SAVE].execute({ title: 'Date format', description: 'Dates in reports', content: 'use UTC+8 dates' }, {})
   assert.equal(saved.scope, 'personal_project')
   const found = await tools[TOOL_SEARCH].execute({ query: 'dates' }, {})
-  assert.equal(found.results[0].text, 'use UTC+8 dates')
-  const deleted = await tools[TOOL_FORGET].execute({ dataset_id: found.results[0].dataset_id, memory_id: found.results[0].memory_id }, {})
+  assert.deepEqual([found.results[0].title, found.results[0].description, found.results[0].excerpts, found.results[0].source_sessions], ['Date format', 'Dates in reports', ['use UTC+8 dates'], ['session-1']])
+  // Titles match by keyword too.
+  const byTitle = await tools[TOOL_SEARCH].execute({ query: 'format' }, {})
+  assert.deepEqual(byTitle.results.map((r) => [r.title, r.matched]), [['Date format', 'title']])
+  const read = await tools[TOOL_READ].execute({ ids: [found.results[0].memory_id.slice(0, 8)] }, {})
+  assert.deepEqual([read.memories[0].body, read.memories[0].title, read.memories[0].source_sessions], ['use UTC+8 dates', 'Date format', ['session-1']])
+  // An update keeps the memory's id, creation time and sources, and adds this conversation.
+  const firstId = found.results[0].memory_id
+  const before = (await memory.read([firstId]))[0]
+  const tools2 = Object.fromEntries(createTools({ memory, projectFor: async () => projectA, sessionOf: () => 'session-2' }).map((tool) => [tool.name, tool]))
+  const updated = await tools2[TOOL_SAVE].execute({ title: 'Date format', content: 'use UTC+8 dates, YYYY-MM-DD', replaces: firstId }, {})
+  assert.equal(updated.updated, true)
+  const [after] = await memory.read([before.memoryId])
+  assert.deepEqual([after.body, after.memoryId, after.createdAt, after.sessionIds], ['use UTC+8 dates, YYYY-MM-DD', before.memoryId, before.createdAt, ['session-1', 'session-2']])
+  assert.notEqual(after.id, before.id)
+  const deleted = await tools[TOOL_FORGET].execute({ dataset_id: found.results[0].dataset_id, memory_id: after.id }, {})
   assert.equal(deleted.deleted, true)
+  await assert.rejects(tools[TOOL_SAVE].execute({ content: 'no title' }, {}), (e) => e.code === 'BAD_REQUEST')
   assert.equal(confirmDecision({ name: TOOL_SAVE, arguments: { content: 'x' } }), undefined)
   assert.equal(confirmDecision({ name: TOOL_SAVE, arguments: { content: 'x', scope: 'personal' } }), undefined)
   const askTeam = confirmDecision({ name: TOOL_SAVE, arguments: { content: 'shared fact', scope: 'team', team: '量化组' } })
@@ -313,16 +415,26 @@ test('page route: overview, add, items, edit, delete, team and members; no token
   assert.equal(overview.me.email, 'me@example.com')
   const team = overview.scopes.find((s) => s.scope === 'team')
   assert.equal(team.label, '量化组')
-  assert.equal((await call({ op: 'add', datasetId: team.id, text: 'first' })).ok, true)
+  assert.equal((await call({ op: 'add', datasetId: team.id, title: 'first', text: 'first' })).ok, true)
   let items = (await call({ op: 'items', datasetId: team.id })).items
   assert.deepEqual(items.map((i) => i.text), ['first'])
-  assert.equal((await call({ op: 'edit', datasetId: team.id, id: items[0].id, text: 'second' })).ok, true)
+  assert.equal((await call({ op: 'edit', datasetId: team.id, id: items[0].id, title: 'second', text: 'second' })).ok, true)
   items = (await call({ op: 'items', datasetId: team.id })).items
   assert.deepEqual(items.map((i) => i.text), ['second'])
   assert.equal((await call({ op: 'search', query: 'second' })).results[0].scope.scope, 'team')
   assert.equal((await call({ op: 'delete', datasetId: team.id, id: items[0].id })).ok, true)
   const added = await call({ op: 'addMember', datasetId: team.id, email: 'other@example.com' })
   assert.equal(added.members.length, 2)
+  assert.equal(overview.me.id, ME)
+  const summary = await call({ op: 'summary' })
+  assert.deepEqual(summary.scopes[team.id].members.map((m) => m.role), ['admin', 'writer'])
+  const promoted = await call({ op: 'setRole', datasetId: team.id, userId: OTHER, role: 'admin' })
+  assert.deepEqual(promoted.members.map((m) => m.role), ['admin', 'admin'])
+  const demoted = await call({ op: 'setRole', datasetId: team.id, userId: OTHER, role: 'writer' })
+  assert.deepEqual(demoted.members.map((m) => m.role), ['admin', 'writer'])
+  assert.equal((await call({ op: 'setRole', datasetId: team.id, userId: OTHER, role: 'owner' })).status, 400)
+  const last = await call({ op: 'leave', datasetId: team.id })
+  assert.deepEqual([last.status, last.error.code], [409, 'LAST_ADMIN'])
   const missing = await call({ op: 'addMember', datasetId: team.id, email: 'x@example.com' })
   assert.equal(missing.status, 404)
   assert.equal(missing.error.code, 'PRINCIPAL_NOT_FOUND')
@@ -337,6 +449,7 @@ test('config: defaults, https only (http for loopback), bounded numbers', () => 
   const v = (input) => Config['~standard'].validate(input)
   assert.deepEqual(v(undefined).value, {
     endpoint: '', autoRecall: true, topK: 6, recallTimeoutMs: 4000, residentMemory: true, residentChars: 4000,
+    indexChars: 4000,
     autoReview: true, reviewDelayMs: 30000, reviewMinIntervalMs: 300000, reviewMaxPerSession: 20, reviewMaxContextChars: 24000, reviewMaxTokens: 16384,
   })
   assert.ok(v({ autoReview: 'yes' }).issues)

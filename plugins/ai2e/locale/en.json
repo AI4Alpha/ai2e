@@ -29,6 +29,6 @@
     "modelSaveFailed": "Could not save. Check that the model is available and try again.",
     "modelUnavailable": "The default model or level is unavailable. Choose another.",
     "modelNoCatalog": "No model catalog is available. Configure a model provider first.",
-    "adLabel": "Ad"
+    "adLabel": "Recommended"
   }
 }

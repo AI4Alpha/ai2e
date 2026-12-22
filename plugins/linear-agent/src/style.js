@@ -2,10 +2,11 @@
     // 只用宿主 --dsw-alias-* token。页面内不用原生 select / checkbox：选择器、tag 输入、开关、分段控件都在下面自写（WAI-ARIA APG）。
     const STYLE = WbCss.WB_CSS + WbPage.WB_PAGE_CSS + WbTabsKit.WB_TABS_CSS + WbTable.WB_TABLE_CSS + WbSettings.WB_SETTINGS_CSS + WbDrop.WB_DROP_CSS + `
 .lna-page{width:100%;height:100%;min-height:0;overflow:auto;scrollbar-gutter:stable;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-base);font-size:13px;line-height:20px;container-type:inline-size;container-name:lnapage}
-.lna-content{padding:12px 24px 48px;container-type:inline-size;container-name:lna}
+.lna-content{display:flex;flex-direction:column;box-sizing:border-box;min-height:100%;padding:12px 24px 48px;container-type:inline-size;container-name:lna}
+.lna-main{min-width:0}
 @container lnapage (max-width:640px){.lna-content{padding-left:16px;padding-right:16px}}
 [data-platform=darwin] .lna-content{padding-top:calc(12px + var(--dsh-frame-top-clearance,0px))}
-.lna-ad{margin-top:20px}.lna-ad:empty{display:none}
+.lna-ad{margin-top:auto;padding-top:20px}.lna-ad:empty{display:none}
 /* 原生配置页：骨架、字段行、提示、折叠块都用共享的 wb-settings（plugins/ui-kit）；这里只有自有容器下的微调 */
 .lna-prefs{width:100%;height:100%;max-width:760px;min-width:0;container-type:inline-size;container-name:lna}
 .lna-prefs .wb-settings-head .lna-notice{flex:0 1 auto;max-width:50%;min-height:0;max-height:36px;margin:0;overflow:hidden;line-height:18px}

@@ -37,7 +37,7 @@ const ICON_TTL_MS = 24 * 60 * 60 * 1000
 const ICON_RETRY_MS = 60 * 60 * 1000
 
 /**
- * 云服务器等返佣推广：{ id, title, text, url, icon?, titleEn?, textEn? }。url 必须是 https，缺失或无效的条目跳过，
+ * 云服务器等返佣推广：{ id, title, text, url, offer?, icon?, titleEn?, textEn?, offerEn? }；offer 是卡片下方高亮的优惠行。url 必须是 https，缺失或无效的条目跳过，
  * 所以没填推广链接的条目不会显示；icon 可选，为 https 图片地址。
  */
 export function normalizePromotions(list) {
@@ -54,8 +54,14 @@ export function normalizePromotions(list) {
     const promo = { id: item.id, title, text: body, url }
     const icon = httpsUrl(item.icon)
     if (icon) promo.icon = icon
+    const offer = text(item.offer, 32)
+    if (offer) promo.offer = offer
     const titleEn = text(item.titleEn, 40), textEn = text(item.textEn, 120)
-    if (titleEn && textEn) Object.assign(promo, { titleEn, textEn })
+    if (titleEn && textEn) {
+      Object.assign(promo, { titleEn, textEn })
+      const offerEn = text(item.offerEn, 60)
+      if (offerEn) promo.offerEn = offerEn
+    }
     out.push(promo)
     if (out.length >= MAX_PROMOTIONS) break
   }

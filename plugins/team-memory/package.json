@@ -9,7 +9,8 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "check": "node --check index.js && node --check client.js && for f in lib/*.js test/*.mjs; do node --check \"$f\" || exit 1; done",
+    "build": "node build.mjs",
+    "check": "node --check index.js && node --check client.js && node --check build.mjs && node --check src/client.src.js && node build.mjs --check && for f in lib/*.js test/*.mjs; do node --check \"$f\" || exit 1; done",
     "test": "node --test test/*.test.mjs"
   },
   "exports": {

@@ -73,6 +73,8 @@ test('normalizePromotions keeps only complete https entries, deduplicated and ca
   assert.deepEqual(normalizePromotions([{ ...good, url: '' }, { ...good, url: 'http://x' }, { ...good, url: 'javascript:alert(1)' }, { ...good, id: 'Bad Id' }, { ...good, title: '' }]), [])
   assert.equal(normalizePromotions([good, good]).length, 1)
   assert.deepEqual(Object.keys(normalizePromotions([{ ...good, textEn: '' }])[0]), ['id', 'title', 'text', 'url'], 'English text only as a pair')
+  assert.deepEqual(normalizePromotions([{ ...good, offer: '新用户特惠', offerEn: 'New-user offers' }])[0], { ...good, offer: '新用户特惠', offerEn: 'New-user offers' }, 'optional offer line')
+  assert.equal('offerEn' in normalizePromotions([{ ...good, textEn: '', offerEn: 'x' }])[0], false, 'English offer only with English text')
   assert.equal(normalizePromotions(Array.from({ length: 20 }, (_, i) => ({ ...good, id: 'p' + i }))).length, 12)
   assert.deepEqual(normalizePromotions('x'), [])
 })

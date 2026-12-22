@@ -1790,7 +1790,7 @@ return { wbIconParts, WB_ICON_SIZE, hasWbIcon, wbIcon };
 .s2aa-key-open{font:inherit;text-align:left;border:0;background:none;color:inherit;padding:8px 0;cursor:pointer}.s2aa-key-row{cursor:pointer}.s2aa-dialog h3{margin:0 0 16px}.s2aa-dialog li{overflow-wrap:anywhere}
 
 .s2aa-page{width:100%;height:100%;min-height:0;overflow:auto;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);scrollbar-gutter:stable;container-type:inline-size;container-name:s2aapage}
-.s2aa{display:flex;flex-direction:column;gap:14px;box-sizing:border-box;min-width:0;padding:12px 24px 48px;color:var(--dsw-alias-label-primary);font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
+.s2aa{display:flex;flex-direction:column;gap:14px;box-sizing:border-box;min-width:0;min-height:100%;padding:12px 24px 48px;color:var(--dsw-alias-label-primary);font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
 @container s2aapage (max-width:640px){.s2aa{padding-left:16px;padding-right:16px}}
 .s2aa>.wb-page-head{margin:0}
 .s2aa-heading{display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -1814,6 +1814,7 @@ return { wbIconParts, WB_ICON_SIZE, hasWbIcon, wbIcon };
 .s2aa-big{font-size:16px;line-height:24px;font-weight:600}
 .s2aa-actions{display:flex;flex-wrap:wrap;gap:6px}
 .s2aa-sec{display:flex;flex-direction:column;gap:8px;min-width:0}
+.s2aa-ad{margin-top:auto;padding-top:10px}
 .s2aa-sec>h4{margin:0;font-size:12px;line-height:18px;font-weight:500;color:var(--dsw-alias-label-secondary)}
 .s2aa-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
 .s2aa-stat{display:flex;flex-direction:column;gap:0;padding:6px 10px;border-radius:8px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-interactive-bg-hover))}
@@ -2458,7 +2459,7 @@ return { wbIconParts, WB_ICON_SIZE, hasWbIcon, wbIcon };
         h(WbTabs, { idPrefix, label: t('account.title'), value: tab, onChange: setTab, items: ['plan', 'usage', 'agents'].map((v) => ({ id: v, label: t('account.tab.' + v) })) }),
         h('div', { id: idPrefix + '-panel', role: 'tabpanel', 'aria-labelledby': idPrefix + '-tab-' + tab, className: 's2aa-sec' }, tab === 'usage' ? h(Segmented, { label: t('account.tab.usage'), value: range, onChange: setRange, options: ['today', '7d', '30d'].map((v) => ({ value: v, label: t('usage.range.' + v) })) }) : null, body,
           view.data && view.error ? h('div', { className: 's2aa-row' }, h('span', { className: 's2aa-err' }, t('account.reason.' + (['unavailable', 'login', 'mcp-disabled', 'readonly'].includes(view.error) ? view.error : 'error'))), h('button', { type: 'button', className: 'wb-btn wb-btn-sm', onClick: refresh }, t('account.retry'))) : null),
-        AdSlot ? h('div', { className: 's2aa-sec' }, h(AdSlot, { placement: 'ai2e-account' })) : null)));
+        AdSlot ? h('div', { className: 's2aa-ad' }, h(AdSlot, { placement: 'ai2e-account' })) : null)));
     }
     function accountOpener(ctx) {
       const layout = ctx.get('layout');

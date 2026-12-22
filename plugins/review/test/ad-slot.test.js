@@ -84,6 +84,9 @@ function assertAdLast(page, placement) {
   assert.deepEqual(ads.map((n) => n.getAttribute('data-ad')), [placement])
   const content = page.$('.rvw-content')
   assert.equal(content.lastElementChild, ads[0].parentElement, 'ad wrapper is the last child of the content')
+  const css = [...page.$$('style')].map((n) => n.textContent).join('\n')
+  assert.match(css, /\.rvw-content\{[^}]*min-height:100%/, 'content fills the page height')
+  assert.match(css, /\.rvw-ad\{margin-top:auto;/, 'the recommendation sits at the bottom of the page')
 }
 
 test('侧栏审核主页面：列表末尾出现 review-list 广告位；进入详情页不显示', options, async (t) => {

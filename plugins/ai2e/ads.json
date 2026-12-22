@@ -7,17 +7,21 @@
     {
       "id": "aliyun-ecs",
       "title": "阿里云服务器",
-      "text": "ECS 与轻量应用服务器新用户特惠",
+      "text": "云服务器 ECS · 轻量应用服务器",
+      "offer": "新用户特惠",
       "titleEn": "Alibaba Cloud servers",
-      "textEn": "New-user offers on ECS and Simple Application Server",
+      "textEn": "ECS · Simple Application Server",
+      "offerEn": "New-user offers",
       "url": "https://www.aliyun.com/minisite/goods?userCode=pdubjx5n"
     },
     {
       "id": "tencent-lighthouse",
       "title": "腾讯云服务器",
-      "text": "轻量应用服务器与云服务器 CVM 新用户特惠",
+      "text": "轻量应用服务器 · 云服务器 CVM",
+      "offer": "新用户特惠",
       "titleEn": "Tencent Cloud servers",
-      "textEn": "New-user offers on Lighthouse and CVM",
+      "textEn": "Lighthouse · CVM",
+      "offerEn": "New-user offers",
       "url": "https://curl.qcloud.com/wZiI1hGP"
     }
   ]

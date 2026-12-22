@@ -1,40 +1,35 @@
-// 广告位（FDE-8）。由 ai2e client 内联，经 ctx.reflect.provide('workbenchAds') 提供给自研插件：
+// 推荐位（FDE-8，代码里沿用 AdSlot 名称）。由 ai2e client 内联，经 ctx.reflect.provide('workbenchAds') 提供给自研插件：
 //   const Ad = ctx.get('workbenchAds')?.AdSlot; Ad ? h(Ad, { placement: 'review-list' }) : null
 // 同一个框里轮流显示 Carbon 广告和 ads.json 里的返佣推广（云服务器等），框在视野内且页面在前台时每 30 秒换一条。
 // Carbon 部分按其 API integration 文档：每次显示一条 Carbon 广告就请求一次（不复用旧响应）；没有投放时显示自己的推广；
-// 整条广告一个链接（新标签、rel="sponsored noopener"），链接外显示「ads via Carbon」；图片不裁剪；
+// 样式是与页面其他卡片一致的推荐卡片（标识、标题、说明、右上角「推荐」、可选的优惠行）；整张卡片一个链接（新标签、rel="sponsored noopener"），
+// Carbon 的「ads via Carbon」是卡片内单独的链接，不在主链接里；图片不裁剪；
 // 图片显示后触发 pixel；在视野内满一秒才记 statview。
-// 都没有内容时不渲染任何东西，所以广告位只放在内容末尾，出现时不推动上方内容。
+// 都没有内容时不渲染任何东西，所以广告位只放在内容末尾，出现时不推动上方内容；框在宿主容器内靠右（margin-left:auto），放在页面末尾即位于右下角。
 export const AD_SLOT_CSS = `
-.wb-ad-slot{display:flex;flex-direction:column;gap:4px;width:100%;max-width:420px;min-width:0;container-type:inline-size;font-family:inherit}
-.wb-ad-box{position:relative;min-height:116px;display:flex}
-.wb-ad-box[data-format=cover]{min-height:204px}
-.wb-ad-item{display:flex;flex:1;min-width:0;animation:wb-ad-in .2s ease-out}
+.wb-ad-slot{width:100%;max-width:480px;min-width:0;margin-left:auto;font-family:inherit}
+.wb-ad-item{animation:wb-ad-in .2s ease-out}
 @keyframes wb-ad-in{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.wb-ad-item{animation:none}}
-.wb-ad{display:flex;gap:12px;align-items:flex-start;box-sizing:border-box;width:100%;padding:8px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-1,transparent);color:var(--dsw-alias-label-primary);text-decoration:none;transition:border-color .12s}
-.wb-ad:hover,.wb-ad:focus-visible{border-color:var(--dsw-alias-border-l3)}
-.wb-ad-img{flex:none;display:flex;align-items:center;justify-content:center;border-radius:4px;overflow:hidden}
-.wb-ad-img img{display:block;max-width:100%;height:auto}
-.wb-ad-text{flex:1;min-width:0;margin:0;font-size:12px;line-height:18px;overflow-wrap:anywhere}
-.wb-ad-promo-icon{width:130px;height:100px;background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.08));color:var(--dsw-alias-label-secondary)}
-.wb-ad-promo-icon img{width:40px;height:40px;object-fit:contain}
-.wb-ad-promo-body{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
-.wb-ad-promo-title{font-size:13px;line-height:20px;font-weight:600}
-.wb-ad-meta{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-height:16px;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary)}
-.wb-ad-meta a{color:inherit;text-decoration:none}
-.wb-ad-meta a:hover{text-decoration:underline}
-.wb-ad-cover{position:relative;isolation:isolate;display:grid;grid-template-columns:180px minmax(0,1fr);gap:12px;box-sizing:border-box;width:100%;padding:12px;border-radius:8px;overflow:hidden;color:#fff;text-decoration:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--art) center/cover}
-.wb-ad-cover::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.wb-ad-cover-image{display:block;width:180px;height:180px;border-radius:4px}
-.wb-ad-cover-text{display:flex;flex-direction:column;gap:8px;min-width:0}
-.wb-ad-cover-logo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
-.wb-ad-cover-logo p{flex:1 1 120px}
-.wb-ad-cover-logo img{flex:none;width:125px;height:50px}
-.wb-ad-cover-logo p,.wb-ad-cover-desc{margin:0;font-size:12px;line-height:18px;overflow-wrap:anywhere}
-.wb-ad-cover-desc{flex:1}
-.wb-ad-cta{align-self:flex-start;padding:4px 12px;border-radius:6px;background:#fff;color:#111;font-size:12px;line-height:20px;font-weight:600;white-space:nowrap}
-@container (width < 360px){.wb-ad-cover{grid-template-columns:1fr;justify-items:center}.wb-ad-cover-text{width:100%}}
+.wb-ad-card{position:relative;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;padding:16px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);transition:border-color .12s}
+.wb-ad-card:hover,.wb-ad-card:focus-within{border-color:var(--dsw-alias-border-l3)}
+.wb-ad-link{position:absolute;inset:0;z-index:1;border-radius:inherit}
+.wb-ad-link:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px}
+.wb-ad-head{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.wb-ad-logo{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;box-sizing:border-box;border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-secondary);overflow:hidden}
+.wb-ad-logo img{display:block;width:28px;height:28px;object-fit:contain}
+.wb-ad-logo[data-kind=carbon]{width:72px;height:56px;border:0;border-radius:6px;background:transparent}
+.wb-ad-logo[data-kind=carbon] img{width:100%;height:100%}
+.wb-ad-body{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.wb-ad-title{font-size:15px;line-height:22px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wb-ad-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}
+.wb-ad-side{flex:none;align-self:stretch;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:8px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary)}
+.wb-ad-tag{display:flex;gap:4px;white-space:nowrap}
+.wb-ad-tag a{position:relative;z-index:2;color:inherit;text-decoration:none}
+.wb-ad-tag a:hover{text-decoration:underline}
+.wb-ad-go{display:flex;transition:color .12s}
+.wb-ad-card:hover .wb-ad-go{color:var(--dsw-alias-label-primary)}
+.wb-ad-offer{display:flex;align-items:baseline;gap:6px;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 8%,transparent);color:var(--dsw-alias-state-business-primary);font-size:13px;line-height:20px;font-weight:600;overflow-wrap:anywhere}
 `;
 
 const HEX = /^#[0-9a-f]{3,8}$/i;
@@ -94,13 +89,17 @@ export function watchVisible(el, onChange) {
 }
 
 function CloudIcon(h) {
-  return h('svg', { width: 40, height: 40, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
-    h('path', { d: 'M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 8.97V18H7Z' }),
-    h('path', { d: 'M9 14.5h6M12 11.5v6' }));
+  return h('svg', { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+    h('path', { d: 'M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 8.97V18H7Z' }));
+}
+
+function GoIcon(h) {
+  return h('svg', { width: 16, height: 16, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+    h('path', { d: 'M5 11 11 5M6 5h5v5' }));
 }
 
 /**
- * request(body) => Promise<json>：POST /api/workbench/ads。label() 返回本地化的「广告」，english() 为 true 时优先用英文推广文案。
+ * request(body) => Promise<json>：POST /api/workbench/ads。label() 返回本地化的「推荐」，english() 为 true 时优先用英文推广文案。
  * options.random、options.tickMs 只供测试替换。
  */
 export function createAdSlot(React, request, label, english = () => false, options = {}) {
@@ -177,15 +176,16 @@ export function createAdSlot(React, request, label, english = () => false, optio
     if (!valid || !current) return null;
     const linkProps = (href) => ({ href, target: '_blank', rel: 'sponsored noopener' });
     const key = current.kind === 'carbon' ? current.ad.token : current.promo.id + ':' + index;
-    let unit, format = 'classic', via = null;
+    let card;
     if (current.kind === 'promo') {
       const p = current.promo;
       const en = english() && p.titleEn && p.textEn;
-      unit = h('a', { ...linkProps(p.url), className: 'wb-ad wb-ad-promo', 'data-promo': p.id },
-        h('span', { className: 'wb-ad-img wb-ad-promo-icon' }, current.icon ? h('img', { src: current.icon, alt: '' }) : CloudIcon(h)),
-        h('span', { className: 'wb-ad-promo-body' },
-          h('span', { className: 'wb-ad-promo-title' }, en ? p.titleEn : p.title),
-          h('span', { className: 'wb-ad-text' }, en ? p.textEn : p.text)));
+      card = {
+        kind: 'promo', href: p.url, promo: p.id,
+        logo: current.icon ? h('img', { src: current.icon, alt: '' }) : CloudIcon(h),
+        title: en ? p.titleEn : p.title, desc: en ? p.textEn : p.text,
+        offer: en ? (p.offerEn || '') : (p.offer || ''),
+      };
     } else {
       const { ad, image, logo } = current;
       const onImageLoad = () => {
@@ -193,26 +193,29 @@ export function createAdSlot(React, request, label, english = () => false, optio
         renderedSent.current = ad.token;
         request({ op: 'rendered', token: ad.token }).catch(() => {});
       };
-      via = ad.viaLink ? h('a', { href: ad.viaLink, target: '_blank', rel: 'noopener' }, 'ads via Carbon') : h('span', null, 'ads via Carbon');
-      if (ad.format === 'cover') {
-        format = 'cover';
-        unit = h('a', { ...linkProps(ad.link), className: 'wb-ad-cover', style: { '--bg': ad.backgroundColor, '--art': 'url("' + image + '")' } },
-          h('img', { className: 'wb-ad-cover-image', src: image, alt: ad.company || '', width: 180, height: 180, onLoad: onImageLoad }),
-          h('div', { className: 'wb-ad-cover-text' },
-            h('div', { className: 'wb-ad-cover-logo' }, h('img', { src: logo, alt: '', width: 125, height: 50 }), h('p', null, ad.tagline)),
-            h('p', { className: 'wb-ad-cover-desc' }, ad.description),
-            h('span', { className: 'wb-ad-cta' }, ad.callToAction)));
-      } else {
-        unit = h('a', { ...linkProps(ad.link), className: 'wb-ad' },
-          h('span', { className: 'wb-ad-img', style: ad.image.ground && HEX.test(ad.image.ground) ? { background: ad.image.ground, padding: 4 } : undefined },
-            h('img', { src: image, alt: ad.company || '', width: ad.image.width, height: ad.image.ground ? undefined : ad.image.height, onLoad: onImageLoad })),
-          h('p', { className: 'wb-ad-text' }, ad.description));
-      }
+      const cover = ad.format === 'cover';
+      card = {
+        kind: 'carbon', href: ad.link,
+        logo: h('img', { src: cover ? logo : image, alt: ad.company || '', onLoad: onImageLoad }),
+        title: ad.company || (cover ? ad.tagline : '') || '', desc: ad.description || '',
+        offer: cover ? (ad.callToAction || '') : '',
+        via: ad.viaLink ? h('a', { href: ad.viaLink, target: '_blank', rel: 'noopener' }, 'ads via Carbon') : h('span', null, 'ads via Carbon'),
+      };
     }
     return h('aside', { ref: slot, className: 'wb-ad-slot', 'aria-label': label(), 'data-placement': placement },
       h('style', null, AD_SLOT_CSS),
-      h('div', { className: 'wb-ad-box', 'data-format': format }, h('div', { key, className: 'wb-ad-item' }, unit)),
-      h('div', { className: 'wb-ad-meta' }, h('span', null, label()), via ? h(React.Fragment, null, h('span', { 'aria-hidden': true }, '·'), via) : null));
+      h('div', { key, className: 'wb-ad-item' },
+        h('div', { className: 'wb-ad-card', 'data-kind': card.kind },
+          h('div', { className: 'wb-ad-head' },
+            h('span', { className: 'wb-ad-logo', 'data-kind': card.kind }, card.logo),
+            h('span', { className: 'wb-ad-body' },
+              card.title ? h('span', { className: 'wb-ad-title' }, card.title) : null,
+              card.desc ? h('span', { className: 'wb-ad-desc' }, card.desc) : null),
+            h('span', { className: 'wb-ad-side' },
+              h('span', { className: 'wb-ad-tag' }, h('span', null, label()), card.via ? h(React.Fragment, null, h('span', { 'aria-hidden': true }, '·'), card.via) : null),
+              h('span', { className: 'wb-ad-go' }, GoIcon(h)))),
+          card.offer ? h('span', { className: 'wb-ad-offer' }, h('span', { 'aria-hidden': true }, '✦'), h('span', null, card.offer)) : null,
+          h('a', { ...linkProps(card.href), className: 'wb-ad-link', 'data-promo': card.promo, 'aria-label': [card.title, card.desc, card.offer].filter(Boolean).join(' · ') }))));
   }
   return AdSlot;
 }

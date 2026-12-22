@@ -75,5 +75,9 @@ test('the AI2E account page ends with the ad, and has none without the service',
     const root = find(page, (n) => n.props && n.props.className === 's2aa')[0]
     const last = root.children.filter(Boolean).at(-1)
     assert.ok(find(last, (n) => n.props && n.props['data-ad']).length === 1, 'the ad is the last block of the page')
+    assert.equal(last.props.className, 's2aa-ad')
+    const css = find(page, (n) => n.type === 'style').map((n) => n.children.join('')).join('\n')
+    assert.match(css, /\.s2aa\{[^}]*min-height:100%/, 'page column fills the height')
+    assert.match(css, /\.s2aa-ad\{margin-top:auto;/, 'the recommendation sits at the bottom of the page')
   }
 })

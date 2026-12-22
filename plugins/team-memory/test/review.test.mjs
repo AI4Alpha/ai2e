@@ -111,7 +111,7 @@ test('runReview runs an isolated Agent limited to the memory tools, then dispose
   const [{ options, registered }] = host.created
   assert.ok(options.sessionId.startsWith(REVIEW_SESSION_PREFIX))
   assert.deepEqual(options.agentOptions, { provider: 'p', model: 'm', maxTokens: 4096 })
-  assert.deepEqual(registered.tools, ['workbench_memory_search', 'workbench_memory_add', 'workbench_memory_remove'])
+  assert.deepEqual(registered.tools, ['workbench_memory_search', 'workbench_memory_read', 'workbench_memory_add', 'workbench_memory_remove'])
   assert.equal(registered.sections[0].name, 'deployment:persona-prefix')
   assert.deepEqual(host.archived, [options.sessionId])
 })

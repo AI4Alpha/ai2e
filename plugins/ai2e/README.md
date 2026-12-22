@@ -60,23 +60,23 @@ ctx.slots.inject('workbench.component.settings', () => ctx.slots.register({
 
 宿主的 context 级 `ctx.slots.renderSlot` 仅可渲染 root，不能直接渲染 manager 独占的 `plugins.row.config`。因此 ai2e 的 `plugins.bundle.config` 注册通过 `children: { 'workbench.component.settings': { kind: 'keyed', scope: 'root' } }` 声明自己拥有的共享槽，组件只用该注册派生的 props `renderSlot('workbench.component.settings', { view: 'page' }, { entryKey: rowId })` 渲染。所有 entry 探测通过公开 `slots.entriesOfSlot` 检查 key，不读取 renderer、私有路由或 DOM。业务组件继续使用自己的 store/API 与保存权限；桥不读取 config/秘密，不调用写 API，不传普通 `form.mutate`，不改变原生标题或隐私 summary。
 
-### 广告位（Carbon Ads 与返佣推广）
+### 推荐位（Carbon Ads 与返佣推广）
 
-Linear FDE-8。一个广告位只有一个框：Carbon 广告和 [ads.json](ads.json) 里的返佣推广（云服务器等）在同一个框里轮流显示。启用 Carbon 时它排第一，推广条目随机排序；框在视野内（面积 ≥ 242500px² 时 30%，否则 50%）且页面在前台时每 30 秒换下一条，只有一条时不换。Classic 与推广的框高度相同（116px），Cover 用 204px 的框。
+Linear FDE-8（代码里沿用 `AdSlot`、`workbenchAds` 名称）。一个推荐位是一张与页面其他卡片一致的卡片（最宽 480px）：左侧网站标识，标题与说明，右上角「推荐」和打开图标，可选的高亮优惠行。Carbon 广告和 [ads.json](ads.json) 里的返佣推广（云服务器等）在同一张卡片里轮流显示。启用 Carbon 时它排第一，推广条目随机排序；卡片在视野内（面积 ≥ 242500px² 时 30%，否则 50%）且页面在前台时每 30 秒换下一条，只有一条时不换。
 
 `ads.json` 随版本发布：
 
 - `carbon.zone`：发布者 zone key，为空时不请求 Carbon。`carbon.test: true` 时请求带 `ignore=yes`（能取到广告但不计展示）。开发时可用环境变量 `WORKBENCH_CARBON_ZONE`、`WORKBENCH_CARBON_TEST=1` 覆盖，Carbon 演示 zone 为 `CVAIKKQM`（Classic）和 `CWYIC2QJ`（Cover）。
-- `promotions`：`{ id, title, text, url, titleEn?, textEn? }`，`url` 为返佣推广链接，必须是 https；没填链接的条目不显示。英文文案成对填写时在英文界面使用。
+- `promotions`：`{ id, title, text, offer?, url, icon?, titleEn?, textEn?, offerEn? }`，`url` 为返佣推广链接，必须是 https；没填链接的条目不显示。`text` 是卡片说明，`offer` 是下方高亮的优惠行（不填则没有这一行）。`icon` 可选；不填时 Host 读推广落地页的图标。英文文案成对填写时在英文界面使用。
 
 Carbon 部分按其 API integration 规则：
 
 - Host 路由 `POST /api/workbench/ads`：`{op:'slot'}` 返回 Carbon 是否启用与推广条目；`{op:'serve', placement}` 每次调用请求一次 Carbon（不重试、不缓存），附带调用方的 useragent 与 placement，图片由 Host 下载后以 base64 返回，统计地址留在 Host；`{op:'rendered', token}` 触发广告主 pixel，`{op:'viewed', token}` 请求 statview，每条广告各一次。
-- 每次轮到 Carbon 都重新请求；没有投放（无 statlink）、失败或未知形态时本次挂载不再请求 Carbon，改显示推广。Cover 六个字段齐全才按 Cover 展示，否则按 largeImage → smallImage → logo 选 Classic 图片。
+- 每次轮到 Carbon 都重新请求；没有投放（无 statlink）、失败或未知形态时本次挂载不再请求 Carbon，改显示推广。Cover 六个字段齐全才按 Cover 处理（卡片用其 logo、公司名、描述和行动号召），否则按 largeImage → smallImage → logo 选 Classic 图片（不裁剪，按比例缩放在标识位）。
 - 发给 Carbon 的只有广告位名称与 useragent，不含会话内容、路径或账号。
-- 整条广告一个链接（新标签、`rel="sponsored noopener"`），框下方显示「广告」，Carbon 广告另加链接外的「ads via Carbon」；图片显示后上报 rendered，在视野内满一秒（后台标签页重新计时）上报 viewed；换走或卸载时释放图片对象 URL。
+- 整张卡片一个链接（新标签、`rel="sponsored noopener"`），右上角标「推荐」，Carbon 另加不在主链接内的「ads via Carbon」链接；图片显示后上报 rendered，在视野内满一秒（后台标签页重新计时）上报 viewed；换走或卸载时释放图片对象 URL。
 
-都没有内容时不渲染任何东西，所以广告位只放在内容末尾。自研插件可选调用，不要把 `workbenchAds` 加进必需 inject：
+都没有内容时不渲染任何东西，所以推荐位只放在内容末尾。自研插件可选调用，不要把 `workbenchAds` 加进必需 inject：
 
 ```js
 const Ad = ctx.get('workbenchAds')?.AdSlot
