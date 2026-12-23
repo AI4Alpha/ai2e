@@ -2,7 +2,7 @@
   "name": "@ai4a/ai2e",
   "version": "0.1.0",
   "private": true,
-  "description": "ai2e：AI2E 的 DSH 插件集，一次安装 AI4A 账号与 AI2E 余额、审核、Linear 委托、架构图、Agent 技能、团队记忆等插件；在插件详情里逐个开关。",
+  "description": "ai2e：AI2E 的 DSH 插件集，一次安装 AI4A 账号与 AI2E 余额、审核、Linear 委托、架构图、Agent 技能等插件；在插件详情里逐个开关。",
   "type": "module",
   "engines": {
     "dsh": ">=0.2.0-rc.1 <0.4.0-0",

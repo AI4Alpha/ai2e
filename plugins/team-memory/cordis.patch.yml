@@ -1,5 +1,0 @@
-# ai2e 记忆 @ai4a/team-memory（Linear A4A-2320）：接入自部署的 cognee（cognee-ai4a），
-# 个人全局、个人项目、项目、团队四种记忆。服务地址在本行 config.endpoint（也可在左侧栏「记忆」页面、「设置 → 记忆」或本组件配置页填写）。
-- insert:
-    - id: team-memory
-      name: '@ai4a/team-memory'

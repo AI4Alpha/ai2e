@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "Memory",
-    "description": "Connects to a self-hosted cognee memory service with your AI4A account and offers four memory scopes: personal (only you, every project), personal project (only you, one project), project (shared by the project's members) and team (shared by a team, every project). Relevant memories are recalled automatically each turn for the conversation's project; the agent can search and save, and asks you before saving to project or team memory. The Memory sidebar page browses, searches and edits memories, creates teams and adds or removes members by account email."
-  }
-}

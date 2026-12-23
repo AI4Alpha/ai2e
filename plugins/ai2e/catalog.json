@@ -114,16 +114,6 @@
         "@ai4a/hide-contact-feedback:main",
         "@dsh-local/hide-contact-feedback:main"
       ]
-    },
-    "team-memory": {
-      "default": true,
-      "setup": {
-        "panel": "@ai4a/team-memory:memory",
-        "hint": "先在左下角登录 AI4A 账号，再在左侧栏「记忆」页面（或「设置 → 记忆」、本组件配置页）填写记忆服务（cognee-ai4a）地址；之后每轮自动召回个人、项目和团队记忆，团队在同一页面创建并按邮箱加成员"
-      },
-      "legacyNames": [
-        "@dsh-local/team-memory"
-      ]
     }
   }
 }

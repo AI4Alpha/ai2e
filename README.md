@@ -1,8 +1,8 @@
 # ai2e
 
-AI2E 的 DeepSeek Harness（DSH）插件集，一次安装一组插件：AI4A 账号与 AI2E 余额、审核、Linear 委托、架构图、Agent 技能、团队记忆等。
+AI2E 的 DeepSeek Harness（DSH）插件集，一次安装一组插件：AI4A 账号与 AI2E 余额、审核、Linear 委托、架构图、Agent 技能等。
 
-DeepSeek Harness (DSH) plugins from AI2E, installed as one bundle: AI4A account sign-in with the AI2E balance and API keys, a review gate for consequential agent actions, Linear delegation, architecture maps, agent skills, team memory and more.
+DeepSeek Harness (DSH) plugins from AI2E, installed as one bundle: AI4A account sign-in with the AI2E balance and API keys, a review gate for consequential agent actions, Linear delegation, architecture maps, agent skills and more.
 
 只需要账号登录与 AI2E 余额、用量、密钥时，安装 [ai2e-auth](https://github.com/AI4Alpha/ai2e-auth)。本插件集已包含它，两者不要同时安装。
 
@@ -23,7 +23,6 @@ DeepSeek Harness (DSH) plugins from AI2E, installed as one bundle: AI4A account 
 | 环境迁移 | 把插件状态、插件数据、工作区与对话导出为迁移包，在另一台机器导入；凭据不导出 |
 | 布局整理 | 侧栏与标签按钮长按拖动排序、收纳（基于 [TLEWA/dsh-sidebar-organizer](https://github.com/TLEWA/dsh-sidebar-organizer) 0.11.2 修改，MIT） |
 | ai2e 补丁 | 只读显示对第三方插件的本地补丁状态，由用户显式运行脚本维护；默认关闭 |
-| 记忆 | 接入自部署的 cognee，用 AI4A 账号访问个人、项目、团队记忆并每轮自动召回 |
 
 各插件的配置与限制见 `plugins/<目录>/README.md`。
 
@@ -39,7 +38,7 @@ DeepSeek Harness (DSH) plugins from AI2E, installed as one bundle: AI4A account 
   dsh plugin --profile <profile 名称> add @ai4a/ai2e
   ```
 
-- **Release 安装包**：在「插件 → 添加插件」填入 `https://github.com/AI4Alpha/ai2e/releases/download/v0.1.8/ai2e-0.1.8.tgz`（或把它放在上面命令里的 `@ai4a/ai2e` 位置）。
+- **Release 安装包**：在「插件 → 添加插件」填入 `https://github.com/AI4Alpha/ai2e/releases/download/v0.1.9/ai2e-0.1.9.tgz`（或把它放在上面命令里的 `@ai4a/ai2e` 位置）。
 - **从源码链接**（开发用）：clone 本仓库后在根目录运行，先预览再执行：
 
   ```bash
@@ -57,7 +56,6 @@ DeepSeek Harness (DSH) plugins from AI2E, installed as one bundle: AI4A account 
 
 - AI4A 账号：在侧栏账号菜单登录，授权 ai2e 时操作权限选「读写」；默认连接 `account.ai4a.dev` 与 `ai2e.ai4a.dev`，可在组件配置里修改。
 - 审核、Linear 委托、架构图：先在组件配置里选择所用的提供商、模型和思考等级（没有默认值）。
-- 记忆：先登录 AI4A 账号，再填写记忆服务地址。
 
 ## 开发
 

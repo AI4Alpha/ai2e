@@ -80,19 +80,19 @@ test('merged ai2e-balance into account: old row override follows the new row, st
 });
 test('scope rename @dsh-local → @ai4a: old links, bundle selection and override module names move to the new names; repeat is idempotent', async t => {
  const h = makeHome(); t.after(() => fs.rmSync(h.home, { recursive: true, force: true }));
- const memory = plugins.find(p => p.id === 'team-memory'), arch = plugins.find(p => p.id === 'architecture-map');
+ const limits = plugins.find(p => p.id === 'image-limits'), arch = plugins.find(p => p.id === 'architecture-map');
  const pkg = readPkg(h.dir);
  pkg.dependencies['@dsh-local/workbench'] = 'link:' + plugins.find(p => p.self).dir;
- pkg.dependencies['@dsh-local/team-memory'] = 'link:' + memory.dir;
+ pkg.dependencies['@dsh-local/image-limits'] = 'link:' + limits.dir;
  pkg.dsh.profile.workbenchComposition = 1; pkg.dsh.profile.bundles.push('@dsh-local/workbench'); writePkg(h.dir, pkg);
- fs.writeFileSync(join(h.dir, 'cordis.patch.yml'), '- id: team-memory\n  name: "@dsh-local/team-memory"\n  config:\n    endpoint: https://memory.example\n- id: "@dsh-local/architecture-map:main"\n  disabled: true\n- id: ui-chat\n  config:\n    private: !!js doNotRun()\n');
+ fs.writeFileSync(join(h.dir, 'cordis.patch.yml'), '- id: image-limits\n  name: "@dsh-local/image-limits"\n  config:\n    maxEdge: 2000\n- id: "@dsh-local/architecture-map:main"\n  disabled: true\n- id: ui-chat\n  config:\n    private: !!js doNotRun()\n');
  const invoke = () => run(['--dsh-home', h.home, '--pnpm', h.fake, '--skip-default-third-party'], { out() {}, err(s) { assert.fail(s); } });
  assert.equal(await invoke(), 0);
- assert.equal(fs.readFileSync(join(h.dir, 'cordis.patch.yml'), 'utf8'), '- id: team-memory\n  name: "@ai4a/team-memory"\n  config:\n    endpoint: https://memory.example\n- id: "@ai4a/architecture-map:main"\n  disabled: true\n- id: ui-chat\n  config:\n    private: !!js doNotRun()\n');
+ assert.equal(fs.readFileSync(join(h.dir, 'cordis.patch.yml'), 'utf8'), '- id: image-limits\n  name: "@ai4a/image-limits"\n  config:\n    maxEdge: 2000\n- id: "@ai4a/architecture-map:main"\n  disabled: true\n- id: ui-chat\n  config:\n    private: !!js doNotRun()\n');
  const after = readPkg(h.dir);
  assert.equal(after.dependencies['@dsh-local/workbench'], undefined);
- assert.equal(after.dependencies['@dsh-local/team-memory'], undefined);
- assert.equal(after.dependencies[memory.name], 'link:' + memory.dir);
+ assert.equal(after.dependencies['@dsh-local/image-limits'], undefined);
+ assert.equal(after.dependencies[limits.name], 'link:' + limits.dir);
  assert.equal(after.dependencies[arch.name], 'link:' + arch.dir);
  assert.deepEqual(after.dsh.profile.bundles, ['@deepseek-ai/dsh-base', SELF]);
  const before = snapshot(h.dir); assert.equal(await invoke(), 0); assert.deepEqual(snapshot(h.dir), before);
