@@ -54,8 +54,32 @@ DeepSeek Harness (DSH) plugins from AI2E, installed as one bundle: AI4A account 
 
 凭据只由用户在对应组件的配置页填写，存进 DSH 凭据，不写进插件配置。
 
-- AI4A 账号：在侧栏账号菜单登录，授权 ai2e 时操作权限选「读写」；默认连接 `account.ai4a.dev` 与 `ai2e.ai4a.dev`，可在组件配置里修改。
+- AI4A 账号：注册与登录见下方「注册与登录」；默认连接 `account.ai4a.dev` 与 `ai2e.ai4a.dev`，可在组件配置里修改。
 - 审核、Linear 委托、架构图：先在组件配置里选择所用的提供商、模型和思考等级（没有默认值）。
+
+## 注册与登录
+
+1. 在 DSH 左下角打开账号菜单，点「登录」，浏览器会打开 AI4A 账号登录页。
+
+   ![在 DSH 账号菜单点「登录」](plugins/ai2e/assets/guide-1-login.webp)
+
+2. 已有账号：输入用户名或邮箱和密码，点「登录」。登录后回到 DSH，账号菜单显示昵称、邮箱和余额。如果浏览器打开的是 ai2e 授权页，操作权限选「读写」再确认。
+
+   ![AI4A 账号登录页](plugins/ai2e/assets/guide-2-signin.webp)
+
+3. 还没有账号：在登录页点「立即注册」，填写用户名、显示名称、密码和邮箱（QQ、Gmail、iCloud 或 edu.cn 邮箱），获取邮箱验证码后点「注册」。
+
+   ![AI4A 账号注册页](plugins/ai2e/assets/guide-3-signup.webp)
+
+## AI2E 账户页
+
+账号菜单「API 管理」打开「AI2E 账户」页：「套餐」看余额与订阅用量、充值；「用量」看明细；「密钥」选 Agent 协议创建 API Key，插件把 Key 存进 DSH 凭据并写入模型线路。
+
+![套餐](plugins/ai2e/assets/screenshot-plan.webp)
+
+![用量](plugins/ai2e/assets/screenshot-usage.webp)
+
+![密钥](plugins/ai2e/assets/screenshot-keys.webp)
 
 ## 开发
 
