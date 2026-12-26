@@ -11,7 +11,7 @@ export const publicError = error => ({
   ...(error instanceof AccountError && error.httpStatus ? { httpStatus: error.httpStatus } : {}),
 })
 export class AccountController {
-  constructor({ credentials, authorization, baseUrl, fetcher = accountFetch, timeoutMs = 180000, allowHttp = false, openUrl }) {
+  constructor({ credentials, authorization, baseUrl, fetcher = accountFetch, timeoutMs = 300000, allowHttp = false, openUrl }) {
     this.credentials = credentials
     this.authorization = authorization
     this.base = allowHttp ? baseUrl : normalizeBase(baseUrl)

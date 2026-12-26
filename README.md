@@ -59,11 +59,11 @@ DeepSeek Harness (DSH) plugins from AI2E, installed as one bundle: AI4A account 
 
 ## 注册与登录
 
-1. 在 DSH 左下角打开账号菜单，点「登录」，浏览器会打开 AI4A 账号登录页。
+1. 首次使用时 DSH 左下角的账号菜单会自动展开（之后可随时点开），点「登录」。桌面版在 DSH 右侧打开 AI4A 账号登录页，网页版在系统浏览器打开；请在 5 分钟内完成登录。
 
    ![在 DSH 账号菜单点「登录」](plugins/ai2e/assets/guide-1-login.webp)
 
-2. 已有账号：输入用户名或邮箱和密码，点「登录」。登录后回到 DSH，账号菜单显示昵称、邮箱和余额。如果浏览器打开的是 ai2e 授权页，操作权限选「读写」再确认。
+2. 已有账号：输入用户名或邮箱和密码，点「登录」。登录后回到 DSH，账号菜单显示昵称、邮箱和余额。如果打开的是 ai2e 授权页，操作权限选「读写」再确认。
 
    ![AI4A 账号登录页](plugins/ai2e/assets/guide-2-signin.webp)
 

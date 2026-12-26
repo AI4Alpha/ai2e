@@ -16,15 +16,17 @@ ai2e 组件：用 AI4A 账号（Casdoor OIDC）登录，并由此授权 ai2e MCP
 
 **Host 代码更新须重载**：运行 `node plugins/ai2e/bootstrap.mjs --reload account` 或重启 DSH；首次安装后若服务端尚未就绪，菜单会自动重试读取状态。
 
+**首次使用**：第一次打开 DSH 且尚未登录时，账号菜单自动展开一次（启动时的弹窗关闭后才展开）。标记存在 `$DSH_HOME/ai2e-account/onboarding.json`，每台机器只展开一次，重装插件不会重复；已登录过的用户不会展开。
+
 打开侧栏底部「账号与设置」，点击「登录」：
 
-1. **AI4A 账号登录（Casdoor OIDC）**：自动在默认浏览器打开 Casdoor 登录页；登录后菜单显示昵称、邮箱。
+1. **AI4A 账号登录（Casdoor OIDC）**：在 DSH 右侧内置浏览器打开 Casdoor 登录页（DSH 桌面版默认启用内置浏览器；网页版默认关闭它，此时改用系统浏览器，没有打开的对话时也一样）；登录后菜单显示昵称、邮箱。
 2. **ai2e 授权（令牌交换）**：登录成功后，插件用这次登录的 ID Token 向 ai2e 的 MCP 令牌端点换取授权（RFC 8693 token exchange，`grant_type=urn:ietf:params:oauth:grant-type:token-exchange`、`subject_token_type=…:id_token`），直接得到普通用户、**读写**的 MCP 授权和 refresh token，不打开 ai2e 页面；ai2e 按 Casdoor 账号（issuer + sub，其次已验证邮箱）找到对应用户，没有时按站点注册规则自动建号。前提是 ai2e 在 discovery 的 `grant_types_supported` 中列出 token exchange，即服务端配置了 `MCP_TRUSTED_OIDC_AUDIENCES`（包含 DSH 的 Casdoor 客户端 ID，见下文「配置」）；ai2e 只接受 15 分钟内签发的 ID Token，插件只在内存中保留最近一次登录或刷新得到的 ID Token（10 分钟内使用），过期时先用 Casdoor refresh token 刷新取新的 ID Token。
 3. **回退：ai2e MCP 授权页**：ai2e 未开启令牌交换、或交换被拒（站点关闭注册、拿不到新 ID Token 等）时，改为打开 ai2e 的 MCP 授权页。请选择普通用户（user），并把「操作权限」从默认的「只读」改为**「读写」**，以便自动添加模型线路；只读授权也能显示余额。若跳过或失败，菜单提供「授权 ai2e」重新发起（同样先尝试令牌交换）。
 
 走授权页时两步共用同一个浏览器标签页：Casdoor 回调到本机后，该请求暂不返回，待 ai2e 授权链接生成后直接 302 跳转过去，因此授权结束时只留下 ai2e 的回调页。令牌交换成功或 20 秒内未拿到 ai2e 链接时，该页显示「已收到授权码」提示。
 
-浏览器未自动打开时，菜单内提供「在浏览器中继续」链接。退出会先移除本机保存的 ai2e 与 AI4A 登录授权，并分别尝试服务端撤销；服务端结果不能确认时不表示远端授权已失效。设置入口在未登录或登录失败时也可用。
+登录页未自动打开时，菜单内提供「打开登录页」链接。每次登录等待 5 分钟，超时后重新点「登录」。ai2e 授权页不允许嵌入网页版的内置浏览器，需要这一步时请点菜单里的链接在新窗口打开。退出会先移除本机保存的 ai2e 与 AI4A 登录授权，并分别尝试服务端撤销；服务端结果不能确认时不表示远端授权已失效。设置入口在未登录或登录失败时也可用。
 
 ### 退出登录与网站撤销
 
@@ -95,7 +97,8 @@ Key 只存于凭据库，不进入 `cordis.patch.yml`、插件配置或 Client�
 - `identity.issuer`：Casdoor 签发方地址（与其 OIDC discovery 中 `issuer` 完全一致），默认 `https://account.ai4a.dev`。
 - `identity.clientId`：Casdoor 中为 DSH 创建的**公开客户端** ID（Token 认证方式 `none`，回调地址 `http://127.0.0.1/callback`；Casdoor 按 RFC 8252 接受本机任意端口），默认 `9add067a62984a0f06c67c9fc438ab46`（应用 `admin/app-dsh`）。不需要、也不应配置 client secret。
 - `baseUrl`：ai2e 源站，默认 `https://ai2e.ai4a.dev`。
-- `openBrowser`：是否自动打开浏览器，默认开启。
+- `openBrowser`：登录时是否自动打开登录页，默认开启。
+- `timeoutMs`：一次登录最多等待的毫秒数，默认 `300000`（5 分钟）。
 
 所有地址只接受 HTTPS；仅 `localhost`/`127.0.0.1` 本机开发地址允许 HTTP。`cordis.patch.yml` 预置的是**正式环境**（Casdoor `https://account.ai4a.dev`，组织 `ai4a`、公开应用 `app-dsh`；ai2e `https://ai2e.ai4a.dev`）。Casdoor 与 ai2e 的部署及配置脚本（`prod-casdoor/`、本地联调用的 `local-casdoor/`、`local-ai2e/`）保留在原仓库 [AI4Alpha/ai4a-dsh-account](https://github.com/AI4Alpha/ai4a-dsh-account)，不随组件分发。本地联调时把配置改回 Casdoor `http://localhost:8000`、ai2e `http://localhost:8080` 及本地客户端 ID。
 

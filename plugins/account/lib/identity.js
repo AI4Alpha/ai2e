@@ -127,7 +127,7 @@ export async function revokeIdentity(grant, fetcher = accountFetch) {
 }
 
 export class IdentityController {
-  constructor({ credentials, authorization, issuer, clientId, fetcher = accountFetch, timeoutMs = 180000, openUrl }) {
+  constructor({ credentials, authorization, issuer, clientId, fetcher = accountFetch, timeoutMs = 300000, openUrl }) {
     this.credentials = credentials
     this.authorization = authorization
     this.issuer = issuer ? normalizeBase(issuer) : undefined

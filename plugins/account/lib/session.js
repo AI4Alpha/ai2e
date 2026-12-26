@@ -63,7 +63,22 @@ export class AccountSession {
       return
     }
     void this.releaseBrowser()
-    this.openUrl?.(url)
+    this.present(this.ai2e, url)
+  }
+  /**
+   * Show an authorization page that has no tab yet. A sign-in started from the account menu (the controller's own
+   * pending login) is opened by the Client in DSH's in-app browser; any other flow opens the system browser.
+   */
+  present(controller, url) {
+    if (!this.openUrl) return
+    if (controller.pending) this.presentUrl = url
+    else this.openUrl(url)
+  }
+  /** The Client has no in-app browser to show the page in: open the current one in the system browser. */
+  async openExternally() {
+    const status = await this.status()
+    if (status.authorizationUrl) this.openUrl?.(status.authorizationUrl)
+    return status
   }
   async status() {
     const [id, sub] = await Promise.all([this.identity.status(), this.ai2e.status()])
@@ -76,6 +91,8 @@ export class AccountSession {
       inFlight: Boolean(active),
       ...(active ? { phase: active === id ? 'identity' : 'ai2e' } : {}),
       ...(active?.authorizationUrl ? { authorizationUrl: active.authorizationUrl } : {}),
+      // The Client should open the page itself (it was neither redirected to nor opened here).
+      ...(active?.authorizationUrl && active.authorizationUrl === this.presentUrl ? { openInApp: true } : {}),
       ...(error ? { error } : {}),
       ...(id.connected && Object.keys(profile).length ? { profile } : {}),
       ai2e: {

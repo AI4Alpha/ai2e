@@ -9,9 +9,10 @@ import { migrateLegacyRecords } from './lib/migrate.js'
 import { createIdentityPort, IDENTITY_PORT } from './lib/identity-port.js'
 import { createAi2ePort, AI2E_PORT } from './lib/ai2e-port.js'
 import { applyBalance } from './lib/balance.js'
+import { createOnboarding } from './lib/onboarding.js'
 
 const initializers = []
-const METHODS = ['status', 'login', 'authorizeAi2e', 'cancel', 'logout', 'refresh', 'profile']
+const METHODS = ['status', 'login', 'authorizeAi2e', 'cancel', 'logout', 'refresh', 'profile', 'openExternally']
 // Remote namespace. `account` belongs to DSH's own DeepSeek account service.
 export const NAMESPACE = 'workbenchAccount'
 export default class WorkbenchAccount extends TypertRemoteService {
@@ -23,7 +24,7 @@ export default class WorkbenchAccount extends TypertRemoteService {
       clientId: Schema.string().default('9add067a62984a0f06c67c9fc438ab46'),
     }).default({}),
     openBrowser: Schema.boolean().default(true),
-    timeoutMs: Schema.number().min(1000).max(600000).default(180000),
+    timeoutMs: Schema.number().min(1000).max(600000).default(300000),
     // Balance under the composer and the AI2E account page (routes /api/ai2e.balance and /api/ai2e.account).
     cacheSeconds: Schema.number().min(0).default(20),
     refreshSeconds: Schema.number().min(10).default(60),
@@ -43,10 +44,13 @@ export default class WorkbenchAccount extends TypertRemoteService {
     const shared = { credentials: ctx.credentials, authorization: ctx.authorization, timeoutMs: config.timeoutMs, openUrl }
     // The ai2e step reuses the identity sign-in tab when it is still open.
     this.controller = new AccountController({ ...shared, baseUrl: config.baseUrl, openUrl: url => this.session.openBrowser(url) })
-    this.identity = new IdentityController({ ...shared, issuer: config.identity?.issuer, clientId: config.identity?.clientId })
+    this.identity = new IdentityController({ ...shared, openUrl: url => this.session.present(this.identity, url), issuer: config.identity?.issuer, clientId: config.identity?.clientId })
     // Settings is optional: without it the menu reports that routes cannot be added.
     this.routes = new ModelRoutes({ ai2e: this.controller, credentials: ctx.credentials, settings: () => ctx.get('settings') })
     this.session = new AccountSession({ identity: this.identity, ai2e: this.controller, routes: this.routes, openUrl })
+    this.onboarding = createOnboarding()
+    // Someone already signed in needs no first-run guide, also not after signing out later.
+    void this.ready().then(async () => { if ((await this.identity.status()).connected) await this.onboarding.claim() }).catch(() => {})
     ctx.effect(() => () => this.routes.dispose(), 'account: model routes')
     // Settings emits positional (namespace, revision) after persistence. Re-read only; never infer remote writes.
     ctx.effect(() => {
@@ -75,6 +79,7 @@ export default class WorkbenchAccount extends TypertRemoteService {
   logout() { return this.session.logout() }
   refresh() { return this.session.refresh() }
   profile() { return this.session.refresh() }
+  openExternally() { return this.session.openExternally() }
   /** Connection settings shown on the ai2e component page. */
   settingsView() {
     const editable = Boolean(this.pluginCtx.fiber?.entry && this.pluginCtx.get('configEditor'))
@@ -112,6 +117,11 @@ WorkbenchAccount.prototype.addModelRoutes = async function addModelRoutes(groupI
   try { await this.requireAi2e(); return await this.routes.add(groupIds) }
   catch (error) { return routeError(error) }
 }
+/** First-run guide: `show` is true once, for someone who is not signed in and has not been guided on this machine. */
+WorkbenchAccount.prototype.claimOnboarding = async function claimOnboarding() {
+  try { await this.ready(); const claimed = await this.onboarding.claim(); return { show: claimed && !(await this.identity.status()).connected } }
+  catch { return { show: false } }
+}
 WorkbenchAccount.prototype.connectionSettings = async function connectionSettings() {
   try { return this.settingsView() }
   catch (error) { return routeError(error) }
@@ -120,7 +130,7 @@ WorkbenchAccount.prototype.updateConnectionSettings = async function updateConne
   try { return await this.saveSettings(baseUrl, issuer, clientId, openBrowser) }
   catch (error) { return routeError(error) }
 }
-for (const name of ['modelGroups', 'addModelRoutes', 'connectionSettings', 'updateConnectionSettings']) {
+for (const name of ['claimOnboarding', 'modelGroups', 'addModelRoutes', 'connectionSettings', 'updateConnectionSettings']) {
   Remote(WorkbenchAccount.prototype[name], { kind: 'method', name, static: false, private: false, addInitializer(fn) { initializers.push(fn) } })
 }
 // Use the public standard decorator API without requiring a TypeScript build.
