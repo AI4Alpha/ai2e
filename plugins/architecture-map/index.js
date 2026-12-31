@@ -28,6 +28,7 @@ import { routeKey } from './lib/model-route.js';
 import { createSessionHost } from './lib/session-host.js';
 import { readSettings, expandSettings, createInstallationSettings, handleSettingsRequest, SETTINGS_ROUTE } from './lib/installation-settings.js';
 import { createModelSettings, blockedMessage } from './lib/model-settings.js';
+import { withWorkspacePaths } from './lib/workspace-dirs.js';
 
 export const name = 'architecture-map';
 export const DEFAULT_ROOT = '~/.dsh/architecture-map';
@@ -72,7 +73,7 @@ function services(ctx) {
       return undefined;
     }
   };
-  return { sessions: get('sessions'), workingDirectory: get('workingDirectory'), sessionQuery: get('sessionQuery'), workspaceRegistry: get('workspaceRegistry') };
+  return { sessions: get('sessions'), workingDirectory: get('workingDirectory'), sessionQuery: get('sessionQuery'), workspaceRegistry: withWorkspacePaths(get('workspaceRegistry')) };
 }
 
 export function apply(ctx, config) {

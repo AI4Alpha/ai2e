@@ -38,3 +38,26 @@ test('工作区存储格式检查', () => {
   const noInit = base(); delete noInit.global.initialized
   assert.equal(workspaceStorageProblem(noInit), 'global')
 })
+
+test('DSH 0.4 的存储（v3）：新工作区带自己的环境，已有工作区与环境不变', () => {
+  const raw = {
+    unit: { name: 'workspace', version: 3 },
+    global: { initialized: true, workspaceIds: ['d'], archivedSessionIds: [], pinnedSessionIds: [] },
+    tables: {
+      workspaces: { d: { title: 'd', defaultEnvironmentId: 'e1', sessionIds: ['s9'], createdAt: 'x', updatedAt: 'x' } },
+      environments: { e1: { resources: [{ kind: 'dir', path: '/h/d' }], createdAt: 'x', updatedAt: 'x' } },
+    },
+  }
+  assert.equal(workspaceStorageProblem(raw), null)
+  mergeWorkspaceRaw(raw, [{ id: 'w1', title: 'site', target: '/h/site', registry: 'new', record: { path: '/old/site', defaultEnvironmentId: 'foreign', createdAt: '2026-01-01' } }], () => [{ id: 's1' }])
+  assert.equal(workspaceStorageProblem(raw), null)
+  const w = raw.tables.workspaces.w1
+  assert.equal(w.path, undefined)
+  assert.notEqual(w.defaultEnvironmentId, 'foreign')
+  assert.deepEqual(raw.tables.environments[w.defaultEnvironmentId].resources, [{ kind: 'dir', path: '/h/site' }])
+  assert.deepEqual(raw.tables.environments.e1.resources, [{ kind: 'dir', path: '/h/d' }])
+  w.defaultEnvironmentId = 'e1'
+  assert.match(workspaceStorageProblem(raw), /owned twice/)
+  w.defaultEnvironmentId = 'gone'
+  assert.match(workspaceStorageProblem(raw), /environment of w1/)
+})

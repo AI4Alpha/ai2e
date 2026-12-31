@@ -5,7 +5,7 @@ import { createSessionPermissions } from '../lib/session-permissions.js'
 
 test('linked host runtime resolution has an explicit canonical sandbox-policy peer', async () => {
   const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
-  assert.equal(manifest.peerDependencies['@deepseek-ai/dsh-sandbox-policy'], '>=0.2.1-rc.4 <0.4.0-0')
+  assert.equal(manifest.peerDependencies['@deepseek-ai/dsh-sandbox-policy'], '>=0.2.1-rc.4 <0.5.0-0')
 })
 
 function setup() {

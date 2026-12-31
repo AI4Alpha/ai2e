@@ -17,6 +17,7 @@ import { createSessionHost } from './session-host.js'
 import { createDescriber, runLlm } from '../describer.js'
 import { ReviewInstructions } from '../review-instructions.js'
 import { isGlobalModelChoice, readModelCatalog } from '../model-route.js'
+import { withWorkspacePaths } from '../workspace-dirs.js'
 
 /** 由网关调用上下文构造 actor。 */
 export function remoteActor(invocation) {
@@ -56,7 +57,7 @@ export function defineReviewRemote({ Base, Remote, registry, clock, sessionHost,
       const options = config && typeof config === 'object' ? config : {}
       const getRegistry = registry ?? (() => {
         try {
-          return this.ctx.get?.('workspaceRegistry')
+          return withWorkspacePaths(this.ctx.get?.('workspaceRegistry'))
         } catch {
           return undefined
         }

@@ -33,6 +33,7 @@ import { createCreation } from './lib/creation.js'
 import { createDiagnostic } from './lib/diagnostic.js'
 import { createGitLog, createPrList, WEEKLY_CHECK_MS, WEEKLY_FIRST_CHECK_MS, WeeklyReporter } from './lib/weekly.js'
 import { createCredentialVault } from './lib/vault.js'
+import { withWorkspacePaths } from './lib/workspace-dirs.js'
 
 export const name = 'linear-agent'
 // credentials 用 ctx.get 读取（同 ai2e-balance），缺失时页面显示错误而不是让插件无法加载
@@ -88,7 +89,7 @@ export function createLinearAgent(ctx, config, ports = {}) {
   const weeklyTicker = config.enabled ? new Poller({ run: () => weekly.runDue(), intervalMs: WEEKLY_CHECK_MS, firstDelayMs: WEEKLY_FIRST_CHECK_MS, logger, label: '项目周报检查' }) : null
   // 项目目录的工作区选项：DSH 已打开的工作区（workspaceRegistry.list()，同 architecture-map / config-board 的用法）
   const listWorkspaces = ports.listWorkspaces ?? (() => {
-    const registry = ctx.get?.('workspaceRegistry')
+    const registry = withWorkspacePaths(ctx.get?.('workspaceRegistry'))
     return typeof registry?.list === 'function' ? registry.list().map((w) => ({ id: w.id, title: w.title, path: w.path })) : null
   })
   const creation = createCreation({ api, auth, owner, coordinator, registry: () => ctx.get?.('workspaceRegistry') ?? null })

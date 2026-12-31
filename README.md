@@ -28,7 +28,7 @@ DeepSeek Harness (DSH) plugins from AI2E, installed as one bundle: AI4A account 
 
 ## 安装
 
-需要 DSH 0.2.1-rc.4 或更高、低于 0.4。
+需要 DSH 0.2.1-rc.4 或更高、低于 0.5。
 
 - **在 DSH 里安装（桌面版用这个）**：打开「插件 → 添加插件」，填入 npm 包名 `@ai4a/ai2e`。
 - **插件市场**：在 DSH 插件市场搜索 `ai2e` 安装。
@@ -38,7 +38,7 @@ DeepSeek Harness (DSH) plugins from AI2E, installed as one bundle: AI4A account 
   dsh plugin --profile <profile 名称> add @ai4a/ai2e
   ```
 
-- **Release 安装包**：在「插件 → 添加插件」填入 `https://github.com/AI4Alpha/ai2e/releases/download/v0.1.9/ai2e-0.1.9.tgz`（或把它放在上面命令里的 `@ai4a/ai2e` 位置）。
+- **Release 安装包**：在「插件 → 添加插件」填入 `https://github.com/AI4Alpha/ai2e/releases/download/v0.1.10/ai2e-0.1.10.tgz`（或把它放在上面命令里的 `@ai4a/ai2e` 位置）。
 - **从源码链接**（开发用）：clone 本仓库后在根目录运行，先预览再执行：
 
   ```bash

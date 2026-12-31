@@ -8,6 +8,7 @@ import { Readable } from 'node:stream'
 import { localRoots } from './lib/paths.js'
 import { findPnpm } from './lib/pnpm.js'
 import { ROUTE, TransferService } from './lib/service.js'
+import { withWorkspacePaths } from './lib/workspace-dirs.js'
 
 export const name = 'environment-transfer'
 export const inject = ['connection']
@@ -107,7 +108,7 @@ export function createEnv(ctx, overrides = {}) {
     dshVersion: dshVersion(),
     toolVersion: toolVersion(),
     persistence: () => ctx.get?.('sessionPersistence') || null,
-    workspaceRegistry: () => ctx.get?.('workspaceRegistry') || null,
+    workspaceRegistry: () => withWorkspacePaths(ctx.get?.('workspaceRegistry')) || null,
     projectionCache: () => ctx.get?.('sessionProjectionCache') || null,
     pnpm: () => findPnpm({ published: profile?.packageManager, dshHome: roots.dshHome }),
     logger: ctx.logger ? ctx.logger('environment-transfer') : console,

@@ -92,7 +92,7 @@ module.exports = {
 
     const hostTimer = (() => {
       try {
-        return typeof ctx.get === 'function' ? ctx.get('timer') : null;
+        return typeof ctx.get === 'function' ? (ctx.get('std:timer') ?? ctx.get('timer')) : null;
       } catch (_error) {
         return null;
       }

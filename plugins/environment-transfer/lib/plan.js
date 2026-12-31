@@ -241,7 +241,7 @@ export async function planMigration(stage, env, options) {
   const persistence = env.persistence?.()
   const registry = env.workspaceRegistry?.()
   const targetStorage = await readWorkspaceStorage(roots.dshHome)
-  const live = registry?.list ? registry.list() : Object.entries(targetStorage?.records || {}).map(([id, r]) => ({ id, path: r.path }))
+  const live = (registry?.list ? registry.list() : Object.entries(targetStorage?.records || {}).map(([id, r]) => ({ id, path: r.path }))).filter((x) => typeof x.path === 'string')
   const registryMode = manifest.workspaces?.unitVersion != null && targetStorage?.unitVersion === manifest.workspaces.unitVersion ? 'storage' : 'api'
   const wsTargets = new Map()
   for (const w of manifest.workspaces?.items || []) {

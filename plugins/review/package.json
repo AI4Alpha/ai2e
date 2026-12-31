@@ -5,7 +5,7 @@
   "description": "审核插件：AI 提交审核单，用户在面板通过或驳回；通过后 AI 执行 commit、push、PR 合并、任务标记等原操作并回报。",
   "type": "module",
   "engines": {
-    "dsh": ">=0.2.0-rc.1 <0.4.0-0",
+    "dsh": ">=0.2.0-rc.1 <0.5.0-0",
     "node": ">=22"
   },
   "scripts": {
@@ -38,7 +38,7 @@
     "README.md"
   ],
   "peerDependencies": {
-    "@deepseek-ai/dsh-typert-protocol": ">=0.2.0-rc.1 <0.4.0-0"
+    "@deepseek-ai/dsh-typert-protocol": ">=0.2.0-rc.1 <0.5.0-0"
   },
   "dsh": {
     "component": {

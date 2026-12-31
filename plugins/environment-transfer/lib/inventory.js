@@ -160,7 +160,14 @@ export async function readWorkspaceStorage(dshHome) {
   const file = path.join(dshHome, 'storages', 'workspace.json')
   const raw = await readJson(file)
   if (!raw || raw.unit?.name !== 'workspace' || typeof raw.tables?.workspaces !== 'object') return null
-  return { file, unitVersion: raw.unit.version, global: raw.global || {}, records: raw.tables.workspaces || {} }
+  // From version 3 a record names an environment; the first directory of that environment is the workspace's directory.
+  const environments = raw.tables.environments || {}
+  const records = {}
+  for (const [id, r] of Object.entries(raw.tables.workspaces || {})) {
+    const dir = typeof r?.path === 'string' ? r.path : environments[r?.defaultEnvironmentId]?.resources?.[0]?.path
+    records[id] = { ...r, path: dir }
+  }
+  return { file, unitVersion: raw.unit.version, global: raw.global || {}, records }
 }
 
 /** 工作区列表：优先宿主 workspaceRegistry，补充存储中的原始记录。 */
@@ -175,8 +182,9 @@ export async function workspaceList({ dshHome }, registry) {
     for (const [id, r] of Object.entries(storage.records)) out.push({ id, title: r.title, path: r.path, sessionIds: [...(r.sessionIds || [])], record: r })
   }
   const archived = registry?.archivedSessionIds ? [...registry.archivedSessionIds] : [...(storage?.global?.archivedSessionIds || [])]
+  const usable = out.filter((w) => typeof w.path === 'string' && w.path)
   const pinned = registry?.pinnedSessionIds ? [...registry.pinnedSessionIds] : [...(storage?.global?.pinnedSessionIds || [])]
-  return { items: out, storage, archived, pinned }
+  return { items: usable, storage, archived, pinned }
 }
 
 /** 已存储会话的头部快照。 */

@@ -1,7 +1,7 @@
 // 执行导入计划。顺序：先写回滚包（目标上会被覆盖的文件 + 工作区存储），再写本地插件、插件数据、
 // 工作区文件、附件、对话（SessionPersistence）、工作区登记，最后写 profile 并安装依赖。
 // 任一步失败即停止，返回已完成的部分与回滚包位置。
-import { createHash, randomBytes } from 'node:crypto'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { FORMAT, FORMAT_VERSION } from './exporter.js'
@@ -233,7 +233,9 @@ export async function mergeWorkspaceStorage(dshHome, items, sessionsFor, now = n
   const file = path.join(dshHome, 'storages', 'workspace.json')
   const raw = current ? JSON.parse(await fs.promises.readFile(file, 'utf8')) : null
   if (!raw) throw new Error('本机工作区存储不可读')
-  mergeWorkspaceRaw(raw, items, sessionsFor, now)
+  // Version 3 compares and stores physical directories.
+  const physical = await Promise.all(items.map(async (w) => ({ ...w, target: await fs.promises.realpath(w.target).catch(() => w.target) })))
+  mergeWorkspaceRaw(raw, raw.unit?.version >= 3 ? physical : items, sessionsFor, now)
   const problem = workspaceStorageProblem(raw)
   if (problem) throw new Error('合并后的工作区存储不符合格式（' + problem + '），未写入')
   await writeAtomic(file, JSON.stringify(raw, null, 2), { mode: 0o600 })
@@ -260,11 +262,16 @@ export function mergeWorkspaceRaw(raw, items, sessionsFor, now = new Date()) {
       rec.sessionIds = [...new Set([...sessionIds, ...(rec.sessionIds || [])])]
       rec.updatedAt = iso
     } else {
-      records[targetId] = {
-        ...(w.record && typeof w.record === 'object' ? w.record : {}),
-        path: w.target, title: w.title || path.basename(w.target),
-        sessionIds,
-        createdAt: w.record?.createdAt || iso, updatedAt: iso,
+      const title = w.title || path.basename(w.target)
+      const createdAt = w.record?.createdAt || iso
+      if (raw.unit.version >= 3) {
+        // A workspace owns its environment, so an imported one gets a new environment with only the mapped directory.
+        const environmentId = randomUUID()
+        const environments = raw.tables.environments || (raw.tables.environments = {})
+        environments[environmentId] = { resources: [{ kind: 'dir', path: w.target }], createdAt: iso, updatedAt: iso }
+        records[targetId] = { title, defaultEnvironmentId: environmentId, sessionIds, createdAt, updatedAt: iso }
+      } else {
+        records[targetId] = { ...(w.record && typeof w.record === 'object' ? w.record : {}), path: w.target, title, sessionIds, createdAt, updatedAt: iso }
       }
       if (!ids.includes(targetId)) ids.push(targetId)
     }
@@ -282,22 +289,32 @@ export function mergeWorkspaceRaw(raw, items, sessionsFor, now = new Date()) {
 }
 
 /**
- * 按 DSH workspace unit v2 的持久化格式检查（字段类型、会话唯一归属、归档与置顶互斥）。
+ * 按 DSH workspace unit v2 / v3 的持久化格式检查（字段类型、会话唯一归属、归档与置顶互斥）。
  * 格式不符的文件会让宿主工作区注册表整体加载失败，所以写入前必须通过。
  */
 export function workspaceStorageProblem(raw) {
   const strs = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string')
   const g = raw?.global
-  if (raw?.unit?.name !== 'workspace' || raw.unit.version !== 2) return 'unit'
+  if (raw?.unit?.name !== 'workspace' || ![2, 3].includes(raw.unit.version)) return 'unit'
   if (!g || typeof g.initialized !== 'boolean' || !strs(g.workspaceIds)) return 'global'
   if (g.defaultWorkspaceId !== undefined && typeof g.defaultWorkspaceId !== 'string') return 'defaultWorkspaceId'
   if ((g.archivedSessionIds !== undefined && !strs(g.archivedSessionIds)) || (g.pinnedSessionIds !== undefined && !strs(g.pinnedSessionIds))) return 'session sets'
   if ((g.pinnedSessionIds || []).some((id) => (g.archivedSessionIds || []).includes(id))) return 'pinned ∩ archived'
   const records = raw.tables?.workspaces
   if (!records || typeof records !== 'object') return 'tables'
+  const environments = raw.tables.environments
+  if (raw.unit.version === 3 && (!environments || typeof environments !== 'object')) return 'environments'
+  const environmentOwner = new Set()
   const owner = new Map()
   for (const [id, r] of Object.entries(records)) {
-    if (!r || typeof r.path !== 'string' || typeof r.title !== 'string' || !strs(r.sessionIds) || typeof r.createdAt !== 'string' || typeof r.updatedAt !== 'string') return 'record ' + id
+    if (!r || typeof r.title !== 'string' || !strs(r.sessionIds) || typeof r.createdAt !== 'string' || typeof r.updatedAt !== 'string') return 'record ' + id
+    // DSH rewrites version 2 records in a version 3 file at startup, so both forms may be present.
+    if (typeof r.path !== 'string') {
+      const resources = raw.unit.version === 3 ? environments[r.defaultEnvironmentId]?.resources : null
+      if (!Array.isArray(resources) || !resources.length || !resources.every((x) => x?.kind === 'dir' && typeof x.path === 'string')) return 'environment of ' + id
+      if (environmentOwner.has(r.defaultEnvironmentId)) return 'environment ' + r.defaultEnvironmentId + ' owned twice'
+      environmentOwner.add(r.defaultEnvironmentId)
+    }
     for (const s of r.sessionIds) { if (owner.has(s)) return 'session ' + s + ' owned twice'; owner.set(s, id) }
   }
   for (const id of g.workspaceIds) if (!records[id]) return 'order ' + id
